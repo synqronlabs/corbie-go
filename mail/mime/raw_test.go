@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/synqronlabs/mxraven-go/mail/webhook"
+	"github.com/synqronlabs/mxraven-go/mail/notify"
 )
 
 func TestFetchAndParseRawEmail(t *testing.T) {
@@ -23,7 +23,7 @@ func TestFetchAndParseRawEmail(t *testing.T) {
 	}))
 	defer server.Close()
 
-	email, err := FetchAndParseRawEmail(context.Background(), webhook.RawEmail{
+	email, err := FetchAndParseRawEmail(context.Background(), notify.RawEmail{
 		URL:         server.URL,
 		TokenType:   "Bearer",
 		AccessToken: "token",
@@ -48,7 +48,7 @@ func TestFetchAndParseRawEmailDigestMismatch(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := FetchAndParseRawEmail(context.Background(), webhook.RawEmail{
+	_, err := FetchAndParseRawEmail(context.Background(), notify.RawEmail{
 		URL:         server.URL,
 		AccessToken: "token",
 		SizeBytes:   int64(len(message)),

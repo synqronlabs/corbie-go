@@ -45,9 +45,8 @@ const testListenerJSON = `{
 	"display_name": "Outbound",
 	"listener_type": "submission",
 	"stream_type": "transactional",
-	"default_terminal_action_type": "DELIVER",
-	"default_terminal_action_payload": {},
-	"rspamd_scanning_enabled": false
+	"rspamd_scanning_enabled": false,
+	"script_body_access": false
 }`
 
 const testNotificationJSON = `{
@@ -481,7 +480,6 @@ func TestListenersListFilters(t *testing.T) {
 func TestListenersMutations(t *testing.T) {
 	var created atomic.Bool
 	var renamed atomic.Bool
-	var actionSet atomic.Bool
 
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
@@ -490,8 +488,8 @@ func TestListenersMutations(t *testing.T) {
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Errorf("decode request: %v", err)
 			}
-			if !body.DefaultTerminalActionPayload.Set {
-				t.Error("default_terminal_action_payload not set")
+			if got, want := body.DisplayName, "Outbound"; got != want {
+				t.Errorf("display_name = %q, want %q", got, want)
 			}
 			if !body.RspamdScanningEnabled.Set || body.RspamdScanningEnabled.Value {
 				t.Errorf("rspamd_scanning_enabled = %+v, want false and set", body.RspamdScanningEnabled)
@@ -519,19 +517,6 @@ func TestListenersMutations(t *testing.T) {
 				t.Error("rspamd enabled = false, want true")
 			}
 			writeJSON(w, http.StatusOK, testListenerJSON)
-		case r.Method == http.MethodPut && r.URL.Path == "/v2/tenants/acme/listeners/"+testListenerID+"/default-terminal-action":
-			var body api.UpdateListenerDefaultTerminalActionRequest
-			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-				t.Errorf("decode request: %v", err)
-			}
-			if got, want := body.ActionType, api.DefaultTerminalActionTypeREJECT; got != want {
-				t.Errorf("action_type = %q, want %q", got, want)
-			}
-			if !body.ActionPayload.Set || len(body.ActionPayload.Value) == 0 {
-				t.Errorf("action_payload = %+v, want non-empty payload", body.ActionPayload)
-			}
-			actionSet.Store(true)
-			writeJSON(w, http.StatusOK, testListenerJSON)
 		case r.Method == http.MethodDelete && r.URL.Path == "/v2/tenants/acme/listeners/"+testListenerID:
 			w.WriteHeader(http.StatusNoContent)
 		default:
@@ -546,12 +531,10 @@ func TestListenersMutations(t *testing.T) {
 
 	scanning := false
 	if _, err := ws.Listeners.Create(ctx, admin.CreateListenerInput{
-		DisplayName:                  "Outbound",
-		ListenerType:                 api.ListenerTypeSubmission,
-		StreamType:                   api.CreatableListenerStreamTypeTransactional,
-		DefaultTerminalActionType:    api.DefaultTerminalActionTypeDELIVER,
-		DefaultTerminalActionPayload: admin.DeliverPayload(),
-		RspamdScanningEnabled:        &scanning,
+		DisplayName:           "Outbound",
+		ListenerType:          api.ListenerTypeSubmission,
+		StreamType:            api.CreatableListenerStreamTypeTransactional,
+		RspamdScanningEnabled: &scanning,
 	}); err != nil {
 		t.Fatalf("Create() error: %v", err)
 	}
@@ -564,18 +547,11 @@ func TestListenersMutations(t *testing.T) {
 	if _, err := ws.Listeners.SetRspamdScanning(ctx, listenerID, true); err != nil {
 		t.Fatalf("SetRspamdScanning() error: %v", err)
 	}
-	payload, err := admin.RejectPayload(550, "5.1.1", "No such user")
-	if err != nil {
-		t.Fatalf("RejectPayload() error: %v", err)
-	}
-	if _, err := ws.Listeners.SetDefaultTerminalAction(ctx, listenerID, api.DefaultTerminalActionTypeREJECT, payload); err != nil {
-		t.Fatalf("SetDefaultTerminalAction() error: %v", err)
-	}
 	if err := ws.Listeners.Delete(ctx, listenerID); err != nil {
 		t.Fatalf("Delete() error: %v", err)
 	}
-	if !created.Load() || !renamed.Load() || !actionSet.Load() {
-		t.Errorf("requests created=%v renamed=%v action=%v, want all true", created.Load(), renamed.Load(), actionSet.Load())
+	if !created.Load() || !renamed.Load() {
+		t.Errorf("requests created=%v renamed=%v, want both true", created.Load(), renamed.Load())
 	}
 }
 

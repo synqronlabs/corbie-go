@@ -21,8 +21,6 @@ type ListListenersOptions struct {
 	ListenerType api.ListenerType
 	// StreamType restricts results to one mail stream.
 	StreamType api.ListenerStreamType
-	// DefaultTerminalActionType restricts results to one fallback action.
-	DefaultTerminalActionType api.DefaultTerminalActionType
 	// RspamdScanningEnabled restricts results by inbound scanning state.
 	RspamdScanningEnabled *bool
 }
@@ -45,9 +43,6 @@ func (o ListListenersOptions) apply(params *api.ListListenersParams) error {
 	if o.StreamType != "" {
 		params.StreamType = api.NewOptListenerStreamType(o.StreamType)
 	}
-	if o.DefaultTerminalActionType != "" {
-		params.DefaultTerminalActionType = api.NewOptDefaultTerminalActionType(o.DefaultTerminalActionType)
-	}
 	if o.RspamdScanningEnabled != nil {
 		params.RspamdScanningEnabled = api.NewOptBool(*o.RspamdScanningEnabled)
 	}
@@ -56,8 +51,10 @@ func (o ListListenersOptions) apply(params *api.ListListenersParams) error {
 
 // CreateListenerInput describes a listener to create.
 //
-// A nil DefaultTerminalActionPayload omits the payload field. A nil
-// RspamdScanningEnabled lets the control plane apply its listener-type default.
+// A new listener has no routing script and uses the listener-type default:
+// submission listeners deliver through the shared pool, and MTA listeners drop
+// after acceptance. Publish a script with [RoutingScriptsService] to replace
+// the default.
 type CreateListenerInput struct {
 	// DisplayName is the human-readable listener name.
 	DisplayName string
@@ -66,10 +63,6 @@ type CreateListenerInput struct {
 	// StreamType is the mail stream the listener serves. The system stream
 	// cannot be created through the API.
 	StreamType api.CreatableListenerStreamType
-	// DefaultTerminalActionType is the fallback action for unmatched mail.
-	DefaultTerminalActionType api.DefaultTerminalActionType
-	// DefaultTerminalActionPayload is action-specific data. Nil omits it.
-	DefaultTerminalActionPayload api.DefaultTerminalActionPayload
 	// RspamdScanningEnabled overrides the listener-type default when non-nil.
 	RspamdScanningEnabled *bool
 }
@@ -77,13 +70,9 @@ type CreateListenerInput struct {
 // request converts the input to the generated request model.
 func (in CreateListenerInput) request() api.CreateListenerRequest {
 	request := api.CreateListenerRequest{
-		DisplayName:               in.DisplayName,
-		ListenerType:              in.ListenerType,
-		StreamType:                in.StreamType,
-		DefaultTerminalActionType: in.DefaultTerminalActionType,
-	}
-	if in.DefaultTerminalActionPayload != nil {
-		request.DefaultTerminalActionPayload = api.NewOptDefaultTerminalActionPayload(in.DefaultTerminalActionPayload)
+		DisplayName:  in.DisplayName,
+		ListenerType: in.ListenerType,
+		StreamType:   in.StreamType,
 	}
 	if in.RspamdScanningEnabled != nil {
 		request.RspamdScanningEnabled = api.NewOptBool(*in.RspamdScanningEnabled)
@@ -200,28 +189,6 @@ func (s *ListenersService) Delete(ctx context.Context, listenerID uuid.UUID) err
 		return nil
 	}
 	return problemError(res)
-}
-
-// SetDefaultTerminalAction replaces a listener's fallback terminal action.
-//
-// A nil payload omits the action payload. Use [DeliverPayload],
-// [DeliverDedicatedPayload], [RelayPayload], [AutoReplyPayload], [DropPayload],
-// or [RejectPayload] to build one.
-func (s *ListenersService) SetDefaultTerminalAction(
-	ctx context.Context,
-	listenerID uuid.UUID,
-	actionType api.DefaultTerminalActionType,
-	payload api.DefaultTerminalActionPayload,
-) (*api.Listener, error) {
-	request := api.UpdateListenerDefaultTerminalActionRequest{ActionType: actionType}
-	if payload != nil {
-		request.ActionPayload = api.NewOptDefaultTerminalActionPayload(payload)
-	}
-	res, err := s.client.UpdateListenerDefaultTerminalAction(ctx, &request, api.UpdateListenerDefaultTerminalActionParams{
-		Slug:       api.TenantSlug(s.slug),
-		ListenerID: listenerID,
-	})
-	return listenerResult(res, err)
 }
 
 // SetRspamdScanning enables or disables inbound Rspamd scanning for a listener.

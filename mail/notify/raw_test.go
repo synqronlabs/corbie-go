@@ -1,4 +1,4 @@
-package webhook_test
+package notify
 
 import (
 	"context"
@@ -8,14 +8,12 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/synqronlabs/mxraven-go/mail/webhook"
 )
 
 const rawMessage = "From: sender@example.net\r\nSubject: Hello\r\n\r\nbody\r\n"
 
-func rawEmailPayload(serverURL, digest string, size int64) webhook.RawEmail {
-	return webhook.RawEmail{
+func rawEmailPayload(serverURL, digest string, size int64) RawEmail {
+	return RawEmail{
 		URL:          serverURL + "/messages/task-1.eml",
 		TokenType:    "Bearer",
 		AccessToken:  "short-lived-token",
@@ -62,7 +60,7 @@ func TestRawEmailFetchDefaultTokenType(t *testing.T) {
 	}))
 	defer server.Close()
 
-	payload := webhook.RawEmail{
+	payload := RawEmail{
 		URL:         server.URL + "/messages/task-1.eml",
 		AccessToken: "short-lived-token",
 	}
@@ -79,7 +77,7 @@ func TestRawEmailFetchIntegrityFailures(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		payload webhook.RawEmail
+		payload RawEmail
 	}{
 		{
 			name:    "digest mismatch",
@@ -106,7 +104,7 @@ func TestRawEmailFetchStatus(t *testing.T) {
 	}))
 	defer server.Close()
 
-	payload := webhook.RawEmail{
+	payload := RawEmail{
 		URL:         server.URL + "/messages/task-1.eml",
 		AccessToken: "expired",
 	}
@@ -120,10 +118,10 @@ func TestRawEmailFetchStatus(t *testing.T) {
 }
 
 func TestRawEmailFetchMissingFields(t *testing.T) {
-	if _, err := (webhook.RawEmail{AccessToken: "token"}).Fetch(context.Background(), nil); err == nil {
+	if _, err := (RawEmail{AccessToken: "token"}).Fetch(context.Background(), nil); err == nil {
 		t.Fatal("Fetch() with missing URL error = nil, want error")
 	}
-	if _, err := (webhook.RawEmail{URL: "https://example.com/messages/x.eml"}).Fetch(context.Background(), nil); err == nil {
+	if _, err := (RawEmail{URL: "https://example.com/messages/x.eml"}).Fetch(context.Background(), nil); err == nil {
 		t.Fatal("Fetch() with missing token error = nil, want error")
 	}
 }

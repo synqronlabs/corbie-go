@@ -4,20 +4,45 @@ import (
 	"errors"
 	"strings"
 	"testing"
-
-	"github.com/synqronlabs/mxraven-go/mail/webhook"
 )
 
 const (
 	acceptedBody = `{
-		"event_type": "inbound_email",
 		"task_id": "task-1",
 		"tenant_id": "tenant-1",
 		"listener_id": "listener-1",
+		"message_ref": "message-ref-1",
 		"attempt": 1,
 		"accepted_at_utc": 1700000000,
 		"occurred_at_utc": 1700000001,
-		"routing_decision": {"terminal_action": "TERMINAL_ACTION_TYPE_DELIVER_WEBHOOK", "used_listener_default": false},
+		"routing_decision": {
+			"terminal_action": "TERMINAL_ACTION_TYPE_RELAY",
+			"used_listener_default": false,
+			"script_revision_id": "revision-3",
+			"script_revision": 3,
+			"intents": [
+				{"kind": "header.set", "header": "X-Route", "value": "primary"},
+				{"kind": "forward.smtp", "ref": "forward-1", "reason": "policy"}
+			],
+			"skipped": [
+				{"intent": {"kind": "header.set", "header": "DKIM-Signature", "value": "x"}, "reason": "signed"}
+			],
+			"log": ["routed to primary"],
+			"fault": {"reason": "quarantined", "message": "held", "line": 4},
+			"http_calls": [
+				{"endpoint": "risk", "status": 200, "duration_ms": 12, "request_bytes": 64, "response_bytes": 8, "cached": true}
+			]
+		},
+		"verdicts": {
+			"action": "add header",
+			"score": 7.5,
+			"required_score": 6,
+			"is_spam": true,
+			"has_malware": false,
+			"malware_names": [],
+			"is_skipped": false,
+			"error": ""
+		},
 		"envelope": {"mail_from": "sender@example.com", "rcpt_to": ["rcpt@example.com"]},
 		"message": {"subject": "hi"},
 		"headers": [{"name": "Subject", "value": "hi"}],
@@ -54,8 +79,25 @@ const (
 		"correlation_task_id": "corr-1"
 	}`
 
+	faultBody = `{
+		"tenant_id": "tenant-1",
+		"listener_id": "listener-1",
+		"message_ref": "message-ref-1",
+		"occurred_at_utc": 1700000001,
+		"script_revision_id": "revision-3",
+		"script_revision": 3,
+		"mail_from": "sender@example.com",
+		"recipient": "rcpt@example.com",
+		"smtp_response": "451 4.3.0 temporarily unable to accept this message; try again later",
+		"fault": {"reason": "runtime_error", "message": "boom", "line": 4},
+		"log": ["start"],
+		"http_calls": [
+			{"endpoint": "risk", "status": 200, "duration_ms": 12, "request_bytes": 64, "response_bytes": 8}
+		],
+		"suppressed_faults": 7
+	}`
+
 	s3AttemptBody = `{
-		"event_type": "s3_egress_status",
 		"channel": "s3",
 		"task_id": "task-1",
 		"tenant_id": "tenant-1",
@@ -71,26 +113,6 @@ const (
 		"object_key": "inbound/a.eml",
 		"endpoint_host": "s3.example.com",
 		"status_code": 200
-	}`
-
-	webhookAttemptBody = `{
-		"event_type": "webhook_egress_status",
-		"channel": "webhook",
-		"task_id": "task-1",
-		"tenant_id": "tenant-1",
-		"listener_id": "listener-1",
-		"message_ref": "message-ref-1",
-		"correlation_id": "accepted-1",
-		"status": "failed",
-		"attempt": 1,
-		"status_code": 500,
-		"message": "boom",
-		"retry_after_ms": 1000,
-		"occurred_at_utc": 1700000001,
-		"target_url_host": "hooks.example.com",
-		"webhook_ref": "hook-1",
-		"signing_key_kid": "kid-1",
-		"raw_token_ttl_seconds": 90000
 	}`
 )
 
@@ -111,6 +133,67 @@ func TestDecodeAccepted(t *testing.T) {
 	if got, want := event.Accepted.RawEmail.AccessToken, "secret-token"; got != want {
 		t.Errorf("RawEmail.AccessToken = %q, want %q", got, want)
 	}
+	decision := event.Accepted.RoutingDecision
+	if got, want := decision.TerminalAction, TerminalActionRelay; got != want {
+		t.Errorf("TerminalAction = %q, want %q", got, want)
+	}
+	if got, want := decision.ScriptRevisionID, "revision-3"; got != want {
+		t.Errorf("ScriptRevisionID = %q, want %q", got, want)
+	}
+	if got, want := decision.ScriptRevision, int32(3); got != want {
+		t.Errorf("ScriptRevision = %d, want %d", got, want)
+	}
+	if got, want := len(decision.Intents), 2; got != want {
+		t.Fatalf("Intents = %d, want %d", got, want)
+	}
+	if got, want := decision.Intents[0].Kind, RoutingIntentHeaderSet; got != want {
+		t.Errorf("Intents[0].Kind = %q, want %q", got, want)
+	}
+	if got, want := decision.Skipped[0].Reason, "signed"; got != want {
+		t.Errorf("Skipped[0].Reason = %q, want %q", got, want)
+	}
+	if got, want := decision.Log[0], "routed to primary"; got != want {
+		t.Errorf("Log[0] = %q, want %q", got, want)
+	}
+	if decision.Fault == nil || decision.Fault.Reason != "quarantined" {
+		t.Errorf("Fault = %+v, want quarantined fault", decision.Fault)
+	}
+	if got, want := decision.HTTPCalls[0].Endpoint, "risk"; got != want {
+		t.Errorf("HTTPCalls[0].Endpoint = %q, want %q", got, want)
+	}
+	if !decision.HTTPCalls[0].Cached {
+		t.Error("HTTPCalls[0].Cached = false, want true")
+	}
+	if event.Accepted.Verdicts == nil || !event.Accepted.Verdicts.IsSpam {
+		t.Errorf("Verdicts = %+v, want spam verdict", event.Accepted.Verdicts)
+	}
+}
+
+func TestDecodeAcceptedWithoutOptionalCollections(t *testing.T) {
+	body := `{
+		"task_id": "task-1",
+		"tenant_id": "tenant-1",
+		"listener_id": "listener-1",
+		"attempt": 1,
+		"accepted_at_utc": 1700000000,
+		"occurred_at_utc": 1700000001,
+		"routing_decision": {"terminal_action": "TERMINAL_ACTION_TYPE_DELIVER", "used_listener_default": true},
+		"envelope": {"mail_from": ""}
+	}`
+	event, err := decodeEvent("x.accepted", []byte(body))
+	if err != nil {
+		t.Fatalf("decodeEvent() error = %v", err)
+	}
+	if event.Accepted.RoutingDecision.Intents == nil || event.Accepted.RoutingDecision.Skipped == nil ||
+		event.Accepted.RoutingDecision.Log == nil {
+		t.Error("optional collections = nil, want empty slices")
+	}
+	if event.Accepted.Headers == nil || event.Accepted.Envelope.RcptTo == nil {
+		t.Error("normalized collections = nil, want empty slices")
+	}
+	if event.Accepted.RawEmail.AccessToken != "" {
+		t.Error("RawEmail.AccessToken is set, want empty without raw-message access")
+	}
 }
 
 func TestDecodeAttemptChannels(t *testing.T) {
@@ -118,11 +201,10 @@ func TestDecodeAttemptChannels(t *testing.T) {
 		name    string
 		body    string
 		channel Channel
-		status  webhook.StatusOutcome
+		status  StatusOutcome
 	}{
-		{name: "smtp", body: smtpAttemptBody, channel: ChannelSMTP, status: webhook.StatusDeferred},
-		{name: "s3", body: s3AttemptBody, channel: ChannelS3, status: webhook.StatusDelivered},
-		{name: "webhook", body: webhookAttemptBody, channel: ChannelWebhook, status: webhook.StatusFailed},
+		{name: "smtp", body: smtpAttemptBody, channel: ChannelSMTP, status: StatusDeferred},
+		{name: "s3", body: s3AttemptBody, channel: ChannelS3, status: StatusDelivered},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -168,15 +250,83 @@ func TestDecodeAttemptChannelDetails(t *testing.T) {
 		t.Errorf("NextRetryAtUTC = %d, want %d", got, want)
 	}
 
-	event, err = decodeEvent("x.events.attempt", []byte(webhookAttemptBody))
+	event, err = decodeEvent("x.events.attempt", []byte(s3AttemptBody))
 	if err != nil {
 		t.Fatalf("decodeEvent() error = %v", err)
 	}
-	if got, want := event.Attempt.RetryAfterMS, int64(1000); got != want {
-		t.Errorf("RetryAfterMS = %d, want %d", got, want)
+	if got, want := event.Attempt.StatusCode, 200; got != want {
+		t.Errorf("StatusCode = %d, want %d", got, want)
 	}
-	if got, want := event.Attempt.SigningKeyKID, "kid-1"; got != want {
-		t.Errorf("SigningKeyKID = %q, want %q", got, want)
+	if got, want := event.Attempt.StorageRef, "storage-1"; got != want {
+		t.Errorf("StorageRef = %q, want %q", got, want)
+	}
+}
+
+func TestDecodeFault(t *testing.T) {
+	event, err := decodeEvent("tenant.t.listener.l.events.fault", []byte(faultBody))
+	if err != nil {
+		t.Fatalf("decodeEvent() error = %v", err)
+	}
+	if event.Kind != KindFault {
+		t.Fatalf("Kind = %q, want %q", event.Kind, KindFault)
+	}
+	if event.Fault == nil || event.Accepted != nil || event.Attempt != nil {
+		t.Fatalf("payloads = accepted %v, attempt %v, fault %v; want fault only",
+			event.Accepted, event.Attempt, event.Fault)
+	}
+	fault := event.Fault
+	if got, want := fault.MessageRef, "message-ref-1"; got != want {
+		t.Errorf("MessageRef = %q, want %q", got, want)
+	}
+	if got, want := fault.Recipient, "rcpt@example.com"; got != want {
+		t.Errorf("Recipient = %q, want %q", got, want)
+	}
+	if got, want := fault.ScriptRevision, int32(3); got != want {
+		t.Errorf("ScriptRevision = %d, want %d", got, want)
+	}
+	if got, want := fault.Fault.Reason, "runtime_error"; got != want {
+		t.Errorf("Fault.Reason = %q, want %q", got, want)
+	}
+	if got, want := fault.SuppressedFaults, uint64(7); got != want {
+		t.Errorf("SuppressedFaults = %d, want %d", got, want)
+	}
+	if got, want := len(fault.HTTPCalls), 1; got != want {
+		t.Errorf("HTTPCalls = %d, want %d", got, want)
+	}
+}
+
+func TestDecodeFaultWithoutOptionalHTTPCalls(t *testing.T) {
+	body := `{
+		"tenant_id": "tenant-1",
+		"listener_id": "listener-1",
+		"message_ref": "message-ref-1",
+		"occurred_at_utc": 1700000001,
+		"script_revision_id": "revision-3",
+		"script_revision": 3,
+		"mail_from": "",
+		"recipient": "rcpt@example.com",
+		"smtp_response": "451 4.3.0 try again",
+		"fault": {"reason": "quarantined", "message": "held"},
+		"log": [],
+		"suppressed_faults": 0
+	}`
+	event, err := decodeEvent("x.fault", []byte(body))
+	if err != nil {
+		t.Fatalf("decodeEvent() error = %v", err)
+	}
+	if event.Fault.HTTPCalls != nil {
+		t.Errorf("HTTPCalls = %v, want nil", event.Fault.HTTPCalls)
+	}
+}
+
+func TestDecodeIgnoresLegacyEventType(t *testing.T) {
+	legacyAccepted := strings.Replace(acceptedBody, "{", `{"event_type": "inbound_email",`, 1)
+	if _, err := decodeEvent("x.accepted", []byte(legacyAccepted)); err != nil {
+		t.Fatalf("decodeEvent() with legacy accepted event_type error = %v", err)
+	}
+	legacyS3 := strings.Replace(s3AttemptBody, "{", `{"event_type": "s3_egress_status",`, 1)
+	if _, err := decodeEvent("x.attempt", []byte(legacyS3)); err != nil {
+		t.Fatalf("decodeEvent() with legacy s3 event_type error = %v", err)
 	}
 }
 
@@ -184,10 +334,55 @@ func TestDecodeFallsBackToBodyShape(t *testing.T) {
 	for name, body := range map[string]string{
 		"accepted": acceptedBody,
 		"attempt":  s3AttemptBody,
+		"fault":    faultBody,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := decodeEvent("", []byte(body)); err != nil {
 				t.Fatalf("decodeEvent() error = %v", err)
+			}
+		})
+	}
+}
+
+func TestDecodeRejectsMissingRequiredFields(t *testing.T) {
+	tests := []struct {
+		name string
+		body string
+	}{
+		{
+			name: "accepted without routing decision",
+			body: `{"task_id":"task-1","tenant_id":"tenant-1","listener_id":"listener-1","attempt":1,"accepted_at_utc":1,"occurred_at_utc":2,"envelope":{"mail_from":""}}`,
+		},
+		{
+			name: "accepted without terminal action",
+			body: `{"task_id":"task-1","tenant_id":"tenant-1","listener_id":"listener-1","attempt":1,"accepted_at_utc":1,"occurred_at_utc":2,"routing_decision":{"used_listener_default":false},"envelope":{"mail_from":""}}`,
+		},
+		{
+			name: "attempt without channel",
+			body: `{"task_id":"task-1","tenant_id":"tenant-1","listener_id":"listener-1","status":"delivered","attempt":1,"occurred_at_utc":2}`,
+		},
+		{
+			name: "attempt without status",
+			body: `{"channel":"smtp","task_id":"task-1","tenant_id":"tenant-1","listener_id":"listener-1","attempt":1,"occurred_at_utc":2}`,
+		},
+		{
+			name: "fault without fault",
+			body: `{"tenant_id":"tenant-1","listener_id":"listener-1","message_ref":"ref","occurred_at_utc":2,"script_revision_id":"rev","script_revision":1,"mail_from":"","recipient":"r@example.com","smtp_response":"451","log":[],"suppressed_faults":0}`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			subject := "x.accepted"
+			switch {
+			case strings.Contains(tt.name, "attempt"):
+				subject = "x.attempt"
+			case strings.Contains(tt.name, "fault"):
+				subject = "x.fault"
+			}
+			_, err := decodeEvent(subject, []byte(tt.body))
+			var decodeErr *DecodeError
+			if !errors.As(err, &decodeErr) {
+				t.Fatalf("decodeEvent() error = %v, want *DecodeError", err)
 			}
 		})
 	}

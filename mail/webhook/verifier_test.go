@@ -8,6 +8,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"strconv"
 	"strings"
 	"testing"
@@ -58,54 +59,16 @@ func signedRequest(t *testing.T, secret, body, timestamp string) *http.Request {
 	req.Header.Set(webhook.HeaderTimestamp, timestamp)
 	req.Header.Set(webhook.HeaderSignatureKID, testKID)
 	req.Header.Set(webhook.HeaderSignature, signRequest(t, secret, req, []byte(body), timestamp, "task-123"))
+	req.Header.Set(webhook.HeaderListener, "listener-1")
+	req.Header.Set(webhook.HeaderRevision, "revision-1")
 	return req
 }
 
-const inboundBody = `{
-	"event_type": "inbound_email",
-	"task_id": "task-123",
-	"tenant_id": "tenant-1",
-	"listener_id": "listener-1",
-	"attempt": 1,
-	"accepted_at_utc": 1789302600,
-	"occurred_at_utc": 1789302601,
-	"routing_decision": {"terminal_action": "TERMINAL_ACTION_TYPE_RELAY", "used_listener_default": false},
-	"envelope": {"mail_from": "sender@example.net", "rcpt_to": ["support@example.com"]},
-	"message": {"subject": "Hello"},
-	"headers": [{"name": "From", "value": "sender@example.net"}],
-	"raw_email": {"url": "https://raw.example.com/messages/task-123.eml", "token_type": "Bearer", "access_token": "token"}
-}`
-
-func TestVerifierVerifyAndDecode(t *testing.T) {
-	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	req := signedRequest(t, testSecret, inboundBody, timestamp)
-
-	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
-	if err != nil {
-		t.Fatalf("NewVerifier() error = %v", err)
-	}
-
-	event, err := verifier.VerifyAndDecode(req)
-	if err != nil {
-		t.Fatalf("VerifyAndDecode() error = %v", err)
-	}
-	if event.Type != webhook.EventTypeInboundEmail {
-		t.Fatalf("Type = %q, want %q", event.Type, webhook.EventTypeInboundEmail)
-	}
-	if event.InboundEmail == nil {
-		t.Fatal("InboundEmail = nil")
-	}
-	if event.InboundEmail.TaskID != "task-123" {
-		t.Errorf("TaskID = %q", event.InboundEmail.TaskID)
-	}
-	if event.InboundEmail.RoutingDecision.TerminalAction != webhook.TerminalActionRelay {
-		t.Errorf("TerminalAction = %q", event.InboundEmail.RoutingDecision.TerminalAction)
-	}
-}
+const testBody = `{"from":"sender@example.net","score":91}`
 
 func TestVerifierRestoresBody(t *testing.T) {
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	req := signedRequest(t, testSecret, inboundBody, timestamp)
+	req := signedRequest(t, testSecret, testBody, timestamp)
 
 	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
 	if err != nil {
@@ -118,15 +81,50 @@ func TestVerifierRestoresBody(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read restored body: %v", err)
 	}
-	if string(body) != inboundBody {
+	if string(body) != testBody {
 		t.Errorf("restored body = %q", body)
+	}
+}
+
+func TestVerifierIgnoresUnsignedContextHeaders(t *testing.T) {
+	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
+	req := signedRequest(t, testSecret, testBody, timestamp)
+
+	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
+	if err != nil {
+		t.Fatalf("NewVerifier() error = %v", err)
+	}
+	// The listener and revision headers identify the call but are not signed.
+	req.Header.Set(webhook.HeaderListener, "another-listener")
+	req.Header.Set(webhook.HeaderRevision, "another-revision")
+	if err := verifier.Verify(req); err != nil {
+		t.Fatalf("Verify() error = %v, want nil", err)
+	}
+}
+
+func TestVerifierUsesRequestHost(t *testing.T) {
+	// An http.Server request keeps the authority in Request.Host while URL.Host
+	// stays empty. Verification must sign the host the sender called.
+	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
+	req := httptest.NewRequest(http.MethodPost, "https://hooks.example.com/mxraven?tenant=acme", strings.NewReader(testBody))
+	req.Header.Set(webhook.HeaderWebhookID, "task-123")
+	req.Header.Set(webhook.HeaderTimestamp, timestamp)
+	req.Header.Set(webhook.HeaderSignatureKID, testKID)
+	req.Header.Set(webhook.HeaderSignature, signRequest(t, testSecret, req, []byte(testBody), timestamp, "task-123"))
+
+	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
+	if err != nil {
+		t.Fatalf("NewVerifier() error = %v", err)
+	}
+	if err := verifier.Verify(req); err != nil {
+		t.Fatalf("Verify() error = %v", err)
 	}
 }
 
 func TestVerifierRejectsTamperedBody(t *testing.T) {
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	req := signedRequest(t, testSecret, inboundBody, timestamp)
-	req.Body = io.NopCloser(strings.NewReader(inboundBody + " "))
+	req := signedRequest(t, testSecret, testBody, timestamp)
+	req.Body = io.NopCloser(strings.NewReader(testBody + " "))
 
 	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
 	if err != nil {
@@ -139,7 +137,7 @@ func TestVerifierRejectsTamperedBody(t *testing.T) {
 
 func TestVerifierRejectsWrongSecret(t *testing.T) {
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	req := signedRequest(t, "whsec_other", inboundBody, timestamp)
+	req := signedRequest(t, "whsec_other", testBody, timestamp)
 
 	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
 	if err != nil {
@@ -159,7 +157,7 @@ func TestVerifierMissingHeaders(t *testing.T) {
 	for _, header := range headers {
 		t.Run(header, func(t *testing.T) {
 			timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-			req := signedRequest(t, testSecret, inboundBody, timestamp)
+			req := signedRequest(t, testSecret, testBody, timestamp)
 			req.Header.Del(header)
 
 			verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
@@ -175,7 +173,7 @@ func TestVerifierMissingHeaders(t *testing.T) {
 
 func TestVerifierTolerance(t *testing.T) {
 	timestamp := strconv.FormatInt(time.Now().Add(-10*time.Minute).Unix(), 10)
-	req := signedRequest(t, testSecret, inboundBody, timestamp)
+	req := signedRequest(t, testSecret, testBody, timestamp)
 
 	strict, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
 	if err != nil {
@@ -199,7 +197,7 @@ func TestVerifierTolerance(t *testing.T) {
 
 func TestVerifierWithKey(t *testing.T) {
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	req := signedRequest(t, testSecret, inboundBody, timestamp)
+	req := signedRequest(t, testSecret, testBody, timestamp)
 
 	verifier, err := webhook.NewVerifier(webhook.WithKey(testKID, testSecret))
 	if err != nil {
@@ -225,7 +223,7 @@ func TestVerifierWithKey(t *testing.T) {
 
 func TestVerifierMaxBody(t *testing.T) {
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	req := signedRequest(t, testSecret, inboundBody, timestamp)
+	req := signedRequest(t, testSecret, testBody, timestamp)
 
 	verifier, err := webhook.NewVerifier(
 		webhook.WithSecret(testSecret),
@@ -234,8 +232,8 @@ func TestVerifierMaxBody(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewVerifier() error = %v", err)
 	}
-	if err := verifier.Verify(req); err == nil {
-		t.Fatal("Verify() error = nil, want body size error")
+	if err := verifier.Verify(req); !errors.Is(err, webhook.ErrBodyTooLarge) {
+		t.Fatalf("Verify() error = %v, want ErrBodyTooLarge", err)
 	}
 }
 
@@ -269,7 +267,7 @@ func TestNewVerifierRejectsInvalidOptions(t *testing.T) {
 
 func TestVerifierRejectsUnsupportedScheme(t *testing.T) {
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	req := signedRequest(t, testSecret, inboundBody, timestamp)
+	req := signedRequest(t, testSecret, testBody, timestamp)
 	req.Header.Set(webhook.HeaderSignature, "sha1=deadbeef")
 
 	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
@@ -284,7 +282,7 @@ func TestVerifierRejectsUnsupportedScheme(t *testing.T) {
 func TestVerifierUsesRequestTarget(t *testing.T) {
 	// A signature over a different path must not verify.
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	req := signedRequest(t, testSecret, inboundBody, timestamp)
+	req := signedRequest(t, testSecret, testBody, timestamp)
 	req.URL.Path = "/different"
 
 	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))

@@ -21,9 +21,13 @@ func ExampleClient_Consume() {
 	err = client.Consume(context.Background(), func(_ context.Context, event notify.Event) error {
 		switch {
 		case event.Accepted != nil:
-			log.Printf("accepted %s", event.Accepted.TaskID)
+			log.Printf("accepted %s: %s", event.Accepted.TaskID,
+				event.Accepted.RoutingDecision.TerminalAction)
 		case event.Attempt != nil:
 			log.Printf("attempt %s: %s", event.Attempt.TaskID, event.Attempt.Status)
+		case event.Fault != nil:
+			log.Printf("script fault %s: %s", event.Fault.ScriptRevisionID,
+				event.Fault.Fault.Message)
 		}
 		return nil
 	})

@@ -14,6 +14,8 @@ type WorkspaceServices struct {
 	AuditLog *AuditLogService
 	// AutoReplyTemplates provides access to the Auto-reply Templates resource family.
 	AutoReplyTemplates *AutoReplyTemplatesService
+	// ConnectedApps provides access to the Connected Apps resource family.
+	ConnectedApps *ConnectedAppsService
 	// DedicatedIPPools provides access to the Dedicated IP Pools resource family.
 	DedicatedIPPools *DedicatedIPPoolsService
 	// Domains provides access to the Domains resource family.
@@ -34,8 +36,8 @@ type WorkspaceServices struct {
 	RecipientSets *RecipientSetsService
 	// ResourceSearch provides access to the Resource Search resource family.
 	ResourceSearch *ResourceSearchService
-	// RoutingRules provides access to the Routing Rules resource family.
-	RoutingRules *RoutingRulesService
+	// RoutingScripts provides access to the Routing Scripts resource family.
+	RoutingScripts *RoutingScriptsService
 	// SMTPForwardDestinations provides access to the SMTP Forward Destinations resource family.
 	SMTPForwardDestinations *SMTPForwardDestinationsService
 	// SMTPRelays provides access to the SMTP Relays resource family.
@@ -59,6 +61,7 @@ func newWorkspaceServices(client *Client, slug string) *WorkspaceServices {
 		AbuseControl:            &AbuseControlService{client: client, slug: slug},
 		AuditLog:                &AuditLogService{client: client, slug: slug},
 		AutoReplyTemplates:      &AutoReplyTemplatesService{client: client, slug: slug},
+		ConnectedApps:           &ConnectedAppsService{client: client, slug: slug},
 		DedicatedIPPools:        &DedicatedIPPoolsService{client: client, slug: slug},
 		Domains:                 &DomainsService{client: client, slug: slug},
 		IdentityProviders:       &IdentityProvidersService{client: client, slug: slug},
@@ -69,7 +72,7 @@ func newWorkspaceServices(client *Client, slug string) *WorkspaceServices {
 		Quotas:                  &QuotasService{client: client, slug: slug},
 		RecipientSets:           &RecipientSetsService{client: client, slug: slug},
 		ResourceSearch:          &ResourceSearchService{client: client, slug: slug},
-		RoutingRules:            &RoutingRulesService{client: client, slug: slug},
+		RoutingScripts:          &RoutingScriptsService{client: client, slug: slug},
 		SMTPForwardDestinations: &SMTPForwardDestinationsService{client: client, slug: slug},
 		SMTPRelays:              &SMTPRelaysService{client: client, slug: slug},
 		SendingDomainPolicies:   &SendingDomainPoliciesService{client: client, slug: slug},

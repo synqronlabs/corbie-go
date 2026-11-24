@@ -61,6 +61,21 @@ type Invoker interface {
 	//
 	// POST /v2/tenants/{slug}/auto-reply-templates
 	CreateAutoReplyTemplate(ctx context.Context, request *CreateAutoReplyTemplateRequest, params CreateAutoReplyTemplateParams) (CreateAutoReplyTemplateRes, error)
+	// CreateConnectedApp invokes createConnectedApp operation.
+	//
+	// Records the approving principal, the granted scopes, and the time of approval. The grant is a
+	// snapshot: it never widens retrospectively. Approval requires the full workspace owner scope set, so
+	// an operator or auditor token cannot grant access.
+	//
+	// Approval is idempotent per application and workspace: approving again replaces the live installation
+	// in place, keeping its id and re-recording the granted scopes, the approver, and the approval time.
+	// That is how a re-run device authorization completes and how a registration whose requested scopes
+	// have widened is accepted, so re-approval is never a conflict. A revoked installation does not
+	// conflict either; approving after a revocation records a new consent and keeps the revocation as
+	// history.
+	//
+	// POST /v2/tenants/{slug}/connected-apps
+	CreateConnectedApp(ctx context.Context, request *CreateConnectedAppInstallationRequest, params CreateConnectedAppParams) (CreateConnectedAppRes, error)
 	// CreateDomain invokes createDomain operation.
 	//
 	// Creates and provisions a new sending domain, or enables outbound sending on an existing inbound-only
@@ -83,18 +98,20 @@ type Invoker interface {
 	//
 	// POST /v2/tenants/{slug}/listeners
 	CreateListener(ctx context.Context, request *CreateListenerRequest, params CreateListenerParams) (CreateListenerRes, error)
+	// CreateListenerScriptRevision invokes createListenerScriptRevision operation.
+	//
+	// Saves a new draft revision, compiling and validating it immediately. A draft is created even when it
+	// has errors so work is never lost; publishable reports whether it can go live and diagnostics carry
+	// line and column locations.
+	//
+	// POST /v2/tenants/{slug}/listeners/{listener_id}/script/revisions
+	CreateListenerScriptRevision(ctx context.Context, request *CreateScriptRevisionRequest, params CreateListenerScriptRevisionParams) (CreateListenerScriptRevisionRes, error)
 	// CreateRecipientSet invokes createRecipientSet operation.
 	//
 	// Create a recipient set.
 	//
 	// POST /v2/tenants/{slug}/recipient-sets
 	CreateRecipientSet(ctx context.Context, request *CreateRecipientSetRequest, params CreateRecipientSetParams) (CreateRecipientSetRes, error)
-	// CreateRoutingRule invokes createRoutingRule operation.
-	//
-	// Create a routing rule.
-	//
-	// POST /v2/tenants/{slug}/listeners/{listener_id}/rules
-	CreateRoutingRule(ctx context.Context, request *CreateRoutingRuleRequest, params CreateRoutingRuleParams) (CreateRoutingRuleRes, error)
 	// CreateSMTPForwardDestination invokes createSMTPForwardDestination operation.
 	//
 	// Creates a pending destination and queues an ownership-verification email when delivery is
@@ -234,6 +251,16 @@ type Invoker interface {
 	//
 	// DELETE /v2/tenants/{slug}/listeners/{listener_id}/mta-rate-limit-override
 	DeleteListenerMTARateLimitOverride(ctx context.Context, params DeleteListenerMTARateLimitOverrideParams) (DeleteListenerMTARateLimitOverrideRes, error)
+	// DeleteListenerScript invokes deleteListenerScript operation.
+	//
+	// Unpublishes the listener's routing script so it runs the listener-type default again: submission
+	// delivers through the shared pool, and an MTA listener drops every message it accepts. The published
+	// revision becomes superseded and the revision history is kept, so rolling back to it restores the
+	// script. Idempotent: a listener with no published script is returned unchanged. Runtimes stop using
+	// the script within the 30 s publish propagation window.
+	//
+	// DELETE /v2/tenants/{slug}/listeners/{listener_id}/script
+	DeleteListenerScript(ctx context.Context, params DeleteListenerScriptParams) (DeleteListenerScriptRes, error)
 	// DeleteRecipientSet invokes deleteRecipientSet operation.
 	//
 	// Delete a recipient set and its members.
@@ -246,12 +273,6 @@ type Invoker interface {
 	//
 	// DELETE /v2/tenants/{slug}/recipient-sets/{set_ref}/members/{email_address}
 	DeleteRecipientSetMember(ctx context.Context, params DeleteRecipientSetMemberParams) (DeleteRecipientSetMemberRes, error)
-	// DeleteRoutingRule invokes deleteRoutingRule operation.
-	//
-	// Delete a routing rule.
-	//
-	// DELETE /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}
-	DeleteRoutingRule(ctx context.Context, params DeleteRoutingRuleParams) (DeleteRoutingRuleRes, error)
 	// DeleteSMTPForwardDestination invokes deleteSMTPForwardDestination operation.
 	//
 	// Delete an SMTP forward destination.
@@ -294,6 +315,19 @@ type Invoker interface {
 	//
 	// DELETE /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}
 	DeleteWebhookEndpoint(ctx context.Context, params DeleteWebhookEndpointParams) (DeleteWebhookEndpointRes, error)
+	// DeleteWebhookEndpointCredential invokes deleteWebhookEndpointCredential operation.
+	//
+	// Removes the stored credential, so mx.http calls are signed with the endpoint's signing secret again.
+	// Idempotent.
+	//
+	// DELETE /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}/credential
+	DeleteWebhookEndpointCredential(ctx context.Context, params DeleteWebhookEndpointCredentialParams) (DeleteWebhookEndpointCredentialRes, error)
+	// ExportListenerScript invokes exportListenerScript operation.
+	//
+	// Renders the currently published revision's source and manifest.
+	//
+	// POST /v2/tenants/{slug}/listeners/{listener_id}/script/export
+	ExportListenerScript(ctx context.Context, params ExportListenerScriptParams) (ExportListenerScriptRes, error)
 	// GetAutoReplyTemplate invokes getAutoReplyTemplate operation.
 	//
 	// Template content is summarised, never returned; read stored content with
@@ -317,6 +351,29 @@ type Invoker interface {
 	//
 	// GET /v2/tenants/{slug}/auto-reply-templates/{template_id}/content
 	GetAutoReplyTemplateContent(ctx context.Context, params GetAutoReplyTemplateContentParams) (GetAutoReplyTemplateContentRes, error)
+	// GetConnectedApp invokes getConnectedApp operation.
+	//
+	// Get a connected application installation.
+	//
+	// GET /v2/tenants/{slug}/connected-apps/{installation_id}
+	GetConnectedApp(ctx context.Context, params GetConnectedAppParams) (GetConnectedAppRes, error)
+	// GetConnectedAppAuthorizationRequest invokes getConnectedAppAuthorizationRequest operation.
+	//
+	// Validates a web client's authorization request against its registered redirect URIs and returns what
+	// an approval would grant. Nothing is approved here, and no authorization code is issued: the approval
+	// is `createConnectedApp`, after which the browser is handed to the identity provider to continue the
+	// standard authorization-code flow.
+	//
+	// GET /v2/tenants/{slug}/connected-apps/authorization-request
+	GetConnectedAppAuthorizationRequest(ctx context.Context, params GetConnectedAppAuthorizationRequestParams) (GetConnectedAppAuthorizationRequestRes, error)
+	// GetConnectedAppDeviceAuthorization invokes getConnectedAppDeviceAuthorization operation.
+	//
+	// Resolves the user code an application displayed to a pending request and returns the application
+	// identity plus the permissions an approval would grant. Nothing is approved here: the response is
+	// what the consent screen renders, and the approval itself is `createConnectedApp`.
+	//
+	// GET /v2/tenants/{slug}/connected-apps/device-authorization/{user_code}
+	GetConnectedAppDeviceAuthorization(ctx context.Context, params GetConnectedAppDeviceAuthorizationParams) (GetConnectedAppDeviceAuthorizationRes, error)
 	// GetDomain invokes getDomain operation.
 	//
 	// Get a tenant domain and its required DNS records.
@@ -348,6 +405,18 @@ type Invoker interface {
 	//
 	// GET /v2/tenants/{slug}/listeners/{listener_id}/notifications
 	GetListenerNotifications(ctx context.Context, params GetListenerNotificationsParams) (GetListenerNotificationsRes, error)
+	// GetListenerScript invokes getListenerScript operation.
+	//
+	// Returns the published revision, if any, and the listener's body-access setting.
+	//
+	// GET /v2/tenants/{slug}/listeners/{listener_id}/script
+	GetListenerScript(ctx context.Context, params GetListenerScriptParams) (GetListenerScriptRes, error)
+	// GetListenerScriptRevision invokes getListenerScriptRevision operation.
+	//
+	// Returns the revision's source, dependencies, and save-time diagnostics.
+	//
+	// GET /v2/tenants/{slug}/listeners/{listener_id}/script/revisions/{revision}
+	GetListenerScriptRevision(ctx context.Context, params GetListenerScriptRevisionParams) (GetListenerScriptRevisionRes, error)
 	// GetMailAnalyticsActivityHeatmap invokes getMailAnalyticsActivityHeatmap operation.
 	//
 	// Returns exactly 168 zero-filled weekday/hour cells for egress task-created facts. Weekdays use ISO
@@ -458,12 +527,6 @@ type Invoker interface {
 	//
 	// GET /v2/tenants/{slug}/recipient-sets/{set_ref}
 	GetRecipientSet(ctx context.Context, params GetRecipientSetParams) (GetRecipientSetRes, error)
-	// GetRoutingRule invokes getRoutingRule operation.
-	//
-	// Get a routing rule.
-	//
-	// GET /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}
-	GetRoutingRule(ctx context.Context, params GetRoutingRuleParams) (GetRoutingRuleRes, error)
 	// GetSMTPForwardDestination invokes getSMTPForwardDestination operation.
 	//
 	// Get an SMTP forward destination.
@@ -585,6 +648,12 @@ type Invoker interface {
 	//
 	// GET /v2/tenants/{slug}/auto-reply-templates
 	ListAutoReplyTemplates(ctx context.Context, params ListAutoReplyTemplatesParams) (ListAutoReplyTemplatesRes, error)
+	// ListConnectedApps invokes listConnectedApps operation.
+	//
+	// List applications connected to the workspace.
+	//
+	// GET /v2/tenants/{slug}/connected-apps
+	ListConnectedApps(ctx context.Context, params ListConnectedAppsParams) (ListConnectedAppsRes, error)
 	// ListDomainListenerGrants invokes listDomainListenerGrants operation.
 	//
 	// List submission listeners authorized to use a domain.
@@ -611,6 +680,13 @@ type Invoker interface {
 	//
 	// GET /v2/tenants/{slug}/inbound-routing-outcomes
 	ListInboundRoutingOutcomes(ctx context.Context, params ListInboundRoutingOutcomesParams) (ListInboundRoutingOutcomesRes, error)
+	// ListListenerScriptRevisions invokes listListenerScriptRevisions operation.
+	//
+	// Lists revisions newest first. Retained history is bounded by the max_script_revisions_per_listener
+	// quota.
+	//
+	// GET /v2/tenants/{slug}/listeners/{listener_id}/script/revisions
+	ListListenerScriptRevisions(ctx context.Context, params ListListenerScriptRevisionsParams) (ListListenerScriptRevisionsRes, error)
 	// ListListeners invokes listListeners operation.
 	//
 	// Results are ordered by case-insensitive display name and then listener ID.
@@ -630,12 +706,6 @@ type Invoker interface {
 	//
 	// GET /v2/tenants/{slug}/recipient-sets
 	ListRecipientSets(ctx context.Context, params ListRecipientSetsParams) (ListRecipientSetsRes, error)
-	// ListRoutingRules invokes listRoutingRules operation.
-	//
-	// List listener routing rules.
-	//
-	// GET /v2/tenants/{slug}/listeners/{listener_id}/rules
-	ListRoutingRules(ctx context.Context, params ListRoutingRulesParams) (ListRoutingRulesRes, error)
 	// ListSMTPForwardDestinations invokes listSMTPForwardDestinations operation.
 	//
 	// List SMTP forward destinations.
@@ -680,18 +750,20 @@ type Invoker interface {
 	//
 	// GET /v2/tenants/{slug}/suppressions
 	ListTenantSuppressions(ctx context.Context, params ListTenantSuppressionsParams) (ListTenantSuppressionsRes, error)
-	// ListWebhookEndpointDeliveries invokes listWebhookEndpointDeliveries operation.
-	//
-	// Lists retained delivery metadata without response bodies, request content, or raw upstream errors.
-	//
-	// GET /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}/deliveries
-	ListWebhookEndpointDeliveries(ctx context.Context, params ListWebhookEndpointDeliveriesParams) (ListWebhookEndpointDeliveriesRes, error)
 	// ListWebhookEndpoints invokes listWebhookEndpoints operation.
 	//
 	// List webhook endpoints.
 	//
 	// GET /v2/tenants/{slug}/webhook-endpoints
 	ListWebhookEndpoints(ctx context.Context, params ListWebhookEndpointsParams) (ListWebhookEndpointsRes, error)
+	// PublishListenerScriptRevision invokes publishListenerScriptRevision operation.
+	//
+	// Makes a publishable draft live by moving the listener's active pointer. Dependencies are re-resolved
+	// first, publication is audited with the source diff against the previously published revision, and
+	// any fault quarantine is lifted. Runtimes pick the change up within 30 seconds.
+	//
+	// POST /v2/tenants/{slug}/listeners/{listener_id}/script/revisions/{revision}/publish
+	PublishListenerScriptRevision(ctx context.Context, params PublishListenerScriptRevisionParams) (PublishListenerScriptRevisionRes, error)
 	// PutListenerMTARateLimitOverride invokes putListenerMTARateLimitOverride operation.
 	//
 	// Replace a listener MTA rate-limit override.
@@ -704,30 +776,30 @@ type Invoker interface {
 	//
 	// PUT /v2/tenants/{slug}/mta-rate-limit-override
 	PutTenantMTARateLimitOverride(ctx context.Context, request *MTARateLimitPolicy, params PutTenantMTARateLimitOverrideParams) (PutTenantMTARateLimitOverrideRes, error)
-	// ReorderRoutingRule invokes reorderRoutingRule operation.
-	//
-	// Reorder a routing rule.
-	//
-	// PUT /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}/priority
-	ReorderRoutingRule(ctx context.Context, request *ReorderRoutingRuleRequest, params ReorderRoutingRuleParams) (ReorderRoutingRuleRes, error)
 	// ReplaceDomain invokes replaceDomain operation.
 	//
 	// Replaces the nullable DMARC report address and queues verification. DNS-owned state is read-only.
 	//
 	// PUT /v2/tenants/{slug}/domains/{domain_id}
 	ReplaceDomain(ctx context.Context, request *ReplaceDomainRequest, params ReplaceDomainParams) (ReplaceDomainRes, error)
-	// ReplaceRoutingRule invokes replaceRoutingRule operation.
-	//
-	// Replace writable routing rule configuration.
-	//
-	// PUT /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}
-	ReplaceRoutingRule(ctx context.Context, request *ReplaceRoutingRuleRequest, params ReplaceRoutingRuleParams) (ReplaceRoutingRuleRes, error)
 	// ReplaceSendingDomainPolicy invokes replaceSendingDomainPolicy operation.
 	//
 	// Pending or suspended domains may be configured, but runtime sending requires verified status.
 	//
 	// PUT /v2/tenants/{slug}/listeners/{listener_id}/sending-domain-policy
 	ReplaceSendingDomainPolicy(ctx context.Context, request *ReplaceSendingDomainPolicyRequest, params ReplaceSendingDomainPolicyParams) (ReplaceSendingDomainPolicyRes, error)
+	// RevokeConnectedApp invokes revokeConnectedApp operation.
+	//
+	// Access ends immediately; the revoked grant is retained as history.
+	//
+	// DELETE /v2/tenants/{slug}/connected-apps/{installation_id}
+	RevokeConnectedApp(ctx context.Context, params RevokeConnectedAppParams) (RevokeConnectedAppRes, error)
+	// RollbackListenerScript invokes rollbackListenerScript operation.
+	//
+	// Points the listener at a previously published revision after re-resolving its dependencies.
+	//
+	// POST /v2/tenants/{slug}/listeners/{listener_id}/script/rollback
+	RollbackListenerScript(ctx context.Context, request *RollbackListenerScriptRequest, params RollbackListenerScriptParams) (RollbackListenerScriptRes, error)
 	// RotateWebhookEndpointSecret invokes rotateWebhookEndpointSecret operation.
 	//
 	// Replaces the signing key immediately and returns the new secret exactly once.
@@ -753,12 +825,6 @@ type Invoker interface {
 	//
 	// PUT /v2/tenants/{slug}/auto-reply-templates/{template_id}/active
 	SetAutoReplyTemplateActive(ctx context.Context, request *SetAutoReplyTemplateActiveRequest, params SetAutoReplyTemplateActiveParams) (SetAutoReplyTemplateActiveRes, error)
-	// SetRoutingRuleActive invokes setRoutingRuleActive operation.
-	//
-	// Replace routing rule active state.
-	//
-	// PUT /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}/active
-	SetRoutingRuleActive(ctx context.Context, request *SetRoutingRuleActiveRequest, params SetRoutingRuleActiveParams) (SetRoutingRuleActiveRes, error)
 	// SetSMTPRelayActive invokes setSMTPRelayActive operation.
 	//
 	// Replace SMTP relay active state.
@@ -783,6 +849,25 @@ type Invoker interface {
 	//
 	// PUT /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}/active
 	SetWebhookEndpointActive(ctx context.Context, request *SetIntegrationActiveRequest, params SetWebhookEndpointActiveParams) (SetWebhookEndpointActiveRes, error)
+	// SetWebhookEndpointCredential invokes setWebhookEndpointCredential operation.
+	//
+	// Stores a credential that routing-script mx.http calls to this endpoint send as a header, for a
+	// third-party API that authenticates with a key instead of verifying mxRaven's signature. The value is
+	// write-only. While a credential is set, calls carry only the script's headers and the credential:
+	// they are not signed and carry no X-MxRaven- headers. Replacing the credential takes effect within
+	// the 30 s endpoint cache window.
+	//
+	// PUT /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}/credential
+	SetWebhookEndpointCredential(ctx context.Context, request *SetWebhookEndpointCredentialRequest, params SetWebhookEndpointCredentialParams) (SetWebhookEndpointCredentialRes, error)
+	// SimulateListenerScriptRevision invokes simulateListenerScriptRevision operation.
+	//
+	// Runs the revision in the production sandbox against a synthesized fixture and returns the terminal
+	// outcome, intents, skipped intents, log lines, and host-call trace. No real HTTP request is made:
+	// mx.http answers from the supplied stubs, and recipient sets come from the request. Nothing is
+	// delivered or stored.
+	//
+	// POST /v2/tenants/{slug}/listeners/{listener_id}/script/revisions/{revision}/simulate
+	SimulateListenerScriptRevision(ctx context.Context, request *SimulateScriptRevisionRequest, params SimulateListenerScriptRevisionParams) (SimulateListenerScriptRevisionRes, error)
 	// UpdateAutoReplyTemplate invokes updateAutoReplyTemplate operation.
 	//
 	// Replaces all writable fields except the immutable template reference. The response summarises the
@@ -804,12 +889,6 @@ type Invoker interface {
 	//
 	// PUT /v2/tenants/{slug}/listeners/{listener_id}
 	UpdateListener(ctx context.Context, request *UpdateListenerRequest, params UpdateListenerParams) (UpdateListenerRes, error)
-	// UpdateListenerDefaultTerminalAction invokes updateListenerDefaultTerminalAction operation.
-	//
-	// Update a listener default terminal action.
-	//
-	// PUT /v2/tenants/{slug}/listeners/{listener_id}/default-terminal-action
-	UpdateListenerDefaultTerminalAction(ctx context.Context, request *UpdateListenerDefaultTerminalActionRequest, params UpdateListenerDefaultTerminalActionParams) (UpdateListenerDefaultTerminalActionRes, error)
 	// UpdateListenerNotifications invokes updateListenerNotifications operation.
 	//
 	// Enabling the setting creates the listener's durable consumer and starts event publishing. Disabling
@@ -824,6 +903,13 @@ type Invoker interface {
 	//
 	// PUT /v2/tenants/{slug}/listeners/{listener_id}/rspamd-scanning
 	UpdateListenerRspamdScanning(ctx context.Context, request *UpdateListenerRspamdScanningRequest, params UpdateListenerRspamdScanningParams) (UpdateListenerRspamdScanningRes, error)
+	// UpdateListenerScriptBodyAccess invokes updateListenerScriptBodyAccess operation.
+	//
+	// Opts an MTA listener in or out of mail.body:text(), a capped text/plain read of the spooled message.
+	// Submission listeners cannot enable it.
+	//
+	// PUT /v2/tenants/{slug}/listeners/{listener_id}/script/body-access
+	UpdateListenerScriptBodyAccess(ctx context.Context, request *UpdateListenerScriptBodyAccessRequest, params UpdateListenerScriptBodyAccessParams) (UpdateListenerScriptBodyAccessRes, error)
 	// UpdateRecipientSet invokes updateRecipientSet operation.
 	//
 	// Replace writable recipient-set metadata.
@@ -1619,6 +1705,125 @@ func (c *Client) sendCreateAutoReplyTemplate(ctx context.Context, request *Creat
 	return result, nil
 }
 
+// CreateConnectedApp invokes createConnectedApp operation.
+//
+// Records the approving principal, the granted scopes, and the time of approval. The grant is a
+// snapshot: it never widens retrospectively. Approval requires the full workspace owner scope set, so
+// an operator or auditor token cannot grant access.
+//
+// Approval is idempotent per application and workspace: approving again replaces the live installation
+// in place, keeping its id and re-recording the granted scopes, the approver, and the approval time.
+// That is how a re-run device authorization completes and how a registration whose requested scopes
+// have widened is accepted, so re-approval is never a conflict. A revoked installation does not
+// conflict either; approving after a revocation records a new consent and keeps the revocation as
+// history.
+//
+// POST /v2/tenants/{slug}/connected-apps
+func (c *Client) CreateConnectedApp(ctx context.Context, request *CreateConnectedAppInstallationRequest, params CreateConnectedAppParams) (CreateConnectedAppRes, error) {
+	res, err := c.sendCreateConnectedApp(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCreateConnectedApp(ctx context.Context, request *CreateConnectedAppInstallationRequest, params CreateConnectedAppParams) (res CreateConnectedAppRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connected-apps"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateConnectedAppRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, CreateConnectedAppOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeCreateConnectedAppResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateDomain invokes createDomain operation.
 //
 // Creates and provisions a new sending domain, or enables outbound sending on an existing inbound-only
@@ -1953,6 +2158,137 @@ func (c *Client) sendCreateListener(ctx context.Context, request *CreateListener
 	return result, nil
 }
 
+// CreateListenerScriptRevision invokes createListenerScriptRevision operation.
+//
+// Saves a new draft revision, compiling and validating it immediately. A draft is created even when it
+// has errors so work is never lost; publishable reports whether it can go live and diagnostics carry
+// line and column locations.
+//
+// POST /v2/tenants/{slug}/listeners/{listener_id}/script/revisions
+func (c *Client) CreateListenerScriptRevision(ctx context.Context, request *CreateScriptRevisionRequest, params CreateListenerScriptRevisionParams) (CreateListenerScriptRevisionRes, error) {
+	res, err := c.sendCreateListenerScriptRevision(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCreateListenerScriptRevision(ctx context.Context, request *CreateScriptRevisionRequest, params CreateListenerScriptRevisionParams) (res CreateListenerScriptRevisionRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script/revisions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateListenerScriptRevisionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, CreateListenerScriptRevisionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeCreateListenerScriptRevisionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CreateRecipientSet invokes createRecipientSet operation.
 //
 // Create a recipient set.
@@ -2056,135 +2392,6 @@ func (c *Client) sendCreateRecipientSet(ctx context.Context, request *CreateReci
 	}()
 
 	result, err := decodeCreateRecipientSetResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// CreateRoutingRule invokes createRoutingRule operation.
-//
-// Create a routing rule.
-//
-// POST /v2/tenants/{slug}/listeners/{listener_id}/rules
-func (c *Client) CreateRoutingRule(ctx context.Context, request *CreateRoutingRuleRequest, params CreateRoutingRuleParams) (CreateRoutingRuleRes, error) {
-	res, err := c.sendCreateRoutingRule(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendCreateRoutingRule(ctx context.Context, request *CreateRoutingRuleRequest, params CreateRoutingRuleParams) (res CreateRoutingRuleRes, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
-	pathParts[0] = "/v2/tenants/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Slug); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/listeners/"
-	{
-		// Encode "listener_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "listener_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/rules"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeCreateRoutingRuleRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-
-			switch err := c.securityBearerAuth(ctx, CreateRoutingRuleOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	result, err := decodeCreateRoutingRuleResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4779,6 +4986,127 @@ func (c *Client) sendDeleteListenerMTARateLimitOverride(ctx context.Context, par
 	return result, nil
 }
 
+// DeleteListenerScript invokes deleteListenerScript operation.
+//
+// Unpublishes the listener's routing script so it runs the listener-type default again: submission
+// delivers through the shared pool, and an MTA listener drops every message it accepts. The published
+// revision becomes superseded and the revision history is kept, so rolling back to it restores the
+// script. Idempotent: a listener with no published script is returned unchanged. Runtimes stop using
+// the script within the 30 s publish propagation window.
+//
+// DELETE /v2/tenants/{slug}/listeners/{listener_id}/script
+func (c *Client) DeleteListenerScript(ctx context.Context, params DeleteListenerScriptParams) (DeleteListenerScriptRes, error) {
+	res, err := c.sendDeleteListenerScript(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeleteListenerScript(ctx context.Context, params DeleteListenerScriptParams) (res DeleteListenerScriptRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, DeleteListenerScriptOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeDeleteListenerScriptResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // DeleteRecipientSet invokes deleteRecipientSet operation.
 //
 // Delete a recipient set and its members.
@@ -5023,141 +5351,6 @@ func (c *Client) sendDeleteRecipientSetMember(ctx context.Context, params Delete
 	}()
 
 	result, err := decodeDeleteRecipientSetMemberResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// DeleteRoutingRule invokes deleteRoutingRule operation.
-//
-// Delete a routing rule.
-//
-// DELETE /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}
-func (c *Client) DeleteRoutingRule(ctx context.Context, params DeleteRoutingRuleParams) (DeleteRoutingRuleRes, error) {
-	res, err := c.sendDeleteRoutingRule(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendDeleteRoutingRule(ctx context.Context, params DeleteRoutingRuleParams) (res DeleteRoutingRuleRes, err error) {
-
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [6]string
-	pathParts[0] = "/v2/tenants/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Slug); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/listeners/"
-	{
-		// Encode "listener_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "listener_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/rules/"
-	{
-		// Encode "rule_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "rule_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.RuleID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[5] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	r, err := ht.NewRequest(ctx, "DELETE", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-
-			switch err := c.securityBearerAuth(ctx, DeleteRoutingRuleOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	result, err := decodeDeleteRoutingRuleResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -5959,6 +6152,241 @@ func (c *Client) sendDeleteWebhookEndpoint(ctx context.Context, params DeleteWeb
 	return result, nil
 }
 
+// DeleteWebhookEndpointCredential invokes deleteWebhookEndpointCredential operation.
+//
+// Removes the stored credential, so mx.http calls are signed with the endpoint's signing secret again.
+// Idempotent.
+//
+// DELETE /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}/credential
+func (c *Client) DeleteWebhookEndpointCredential(ctx context.Context, params DeleteWebhookEndpointCredentialParams) (DeleteWebhookEndpointCredentialRes, error) {
+	res, err := c.sendDeleteWebhookEndpointCredential(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeleteWebhookEndpointCredential(ctx context.Context, params DeleteWebhookEndpointCredentialParams) (res DeleteWebhookEndpointCredentialRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/webhook-endpoints/"
+	{
+		// Encode "endpoint_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "endpoint_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.EndpointID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/credential"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, DeleteWebhookEndpointCredentialOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeDeleteWebhookEndpointCredentialResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ExportListenerScript invokes exportListenerScript operation.
+//
+// Renders the currently published revision's source and manifest.
+//
+// POST /v2/tenants/{slug}/listeners/{listener_id}/script/export
+func (c *Client) ExportListenerScript(ctx context.Context, params ExportListenerScriptParams) (ExportListenerScriptRes, error) {
+	res, err := c.sendExportListenerScript(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendExportListenerScript(ctx context.Context, params ExportListenerScriptParams) (res ExportListenerScriptRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script/export"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, ExportListenerScriptOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeExportListenerScriptResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // GetAutoReplyTemplate invokes getAutoReplyTemplate operation.
 //
 // Template content is summarised, never returned; read stored content with
@@ -6306,6 +6734,372 @@ func (c *Client) sendGetAutoReplyTemplateContent(ctx context.Context, params Get
 	}()
 
 	result, err := decodeGetAutoReplyTemplateContentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetConnectedApp invokes getConnectedApp operation.
+//
+// Get a connected application installation.
+//
+// GET /v2/tenants/{slug}/connected-apps/{installation_id}
+func (c *Client) GetConnectedApp(ctx context.Context, params GetConnectedAppParams) (GetConnectedAppRes, error) {
+	res, err := c.sendGetConnectedApp(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetConnectedApp(ctx context.Context, params GetConnectedAppParams) (res GetConnectedAppRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connected-apps/"
+	{
+		// Encode "installation_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "installation_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.InstallationID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, GetConnectedAppOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeGetConnectedAppResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetConnectedAppAuthorizationRequest invokes getConnectedAppAuthorizationRequest operation.
+//
+// Validates a web client's authorization request against its registered redirect URIs and returns what
+// an approval would grant. Nothing is approved here, and no authorization code is issued: the approval
+// is `createConnectedApp`, after which the browser is handed to the identity provider to continue the
+// standard authorization-code flow.
+//
+// GET /v2/tenants/{slug}/connected-apps/authorization-request
+func (c *Client) GetConnectedAppAuthorizationRequest(ctx context.Context, params GetConnectedAppAuthorizationRequestParams) (GetConnectedAppAuthorizationRequestRes, error) {
+	res, err := c.sendGetConnectedAppAuthorizationRequest(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetConnectedAppAuthorizationRequest(ctx context.Context, params GetConnectedAppAuthorizationRequestParams) (res GetConnectedAppAuthorizationRequestRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connected-apps/authorization-request"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "client_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "client_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.ClientID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "redirect_uri" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "redirect_uri",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.RedirectURI))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, GetConnectedAppAuthorizationRequestOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeGetConnectedAppAuthorizationRequestResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetConnectedAppDeviceAuthorization invokes getConnectedAppDeviceAuthorization operation.
+//
+// Resolves the user code an application displayed to a pending request and returns the application
+// identity plus the permissions an approval would grant. Nothing is approved here: the response is
+// what the consent screen renders, and the approval itself is `createConnectedApp`.
+//
+// GET /v2/tenants/{slug}/connected-apps/device-authorization/{user_code}
+func (c *Client) GetConnectedAppDeviceAuthorization(ctx context.Context, params GetConnectedAppDeviceAuthorizationParams) (GetConnectedAppDeviceAuthorizationRes, error) {
+	res, err := c.sendGetConnectedAppDeviceAuthorization(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetConnectedAppDeviceAuthorization(ctx context.Context, params GetConnectedAppDeviceAuthorizationParams) (res GetConnectedAppDeviceAuthorizationRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connected-apps/device-authorization/"
+	{
+		// Encode "user_code" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "user_code",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.UserCode))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, GetConnectedAppDeviceAuthorizationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeGetConnectedAppDeviceAuthorizationResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6889,6 +7683,258 @@ func (c *Client) sendGetListenerNotifications(ctx context.Context, params GetLis
 	}()
 
 	result, err := decodeGetListenerNotificationsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetListenerScript invokes getListenerScript operation.
+//
+// Returns the published revision, if any, and the listener's body-access setting.
+//
+// GET /v2/tenants/{slug}/listeners/{listener_id}/script
+func (c *Client) GetListenerScript(ctx context.Context, params GetListenerScriptParams) (GetListenerScriptRes, error) {
+	res, err := c.sendGetListenerScript(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetListenerScript(ctx context.Context, params GetListenerScriptParams) (res GetListenerScriptRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, GetListenerScriptOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeGetListenerScriptResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetListenerScriptRevision invokes getListenerScriptRevision operation.
+//
+// Returns the revision's source, dependencies, and save-time diagnostics.
+//
+// GET /v2/tenants/{slug}/listeners/{listener_id}/script/revisions/{revision}
+func (c *Client) GetListenerScriptRevision(ctx context.Context, params GetListenerScriptRevisionParams) (GetListenerScriptRevisionRes, error) {
+	res, err := c.sendGetListenerScriptRevision(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetListenerScriptRevision(ctx context.Context, params GetListenerScriptRevisionParams) (res GetListenerScriptRevisionRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script/revisions/"
+	{
+		// Encode "revision" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "revision",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int32ToString(params.Revision))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, GetListenerScriptRevisionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeGetListenerScriptRevisionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -8382,141 +9428,6 @@ func (c *Client) sendGetRecipientSet(ctx context.Context, params GetRecipientSet
 	}()
 
 	result, err := decodeGetRecipientSetResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// GetRoutingRule invokes getRoutingRule operation.
-//
-// Get a routing rule.
-//
-// GET /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}
-func (c *Client) GetRoutingRule(ctx context.Context, params GetRoutingRuleParams) (GetRoutingRuleRes, error) {
-	res, err := c.sendGetRoutingRule(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendGetRoutingRule(ctx context.Context, params GetRoutingRuleParams) (res GetRoutingRuleRes, err error) {
-
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [6]string
-	pathParts[0] = "/v2/tenants/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Slug); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/listeners/"
-	{
-		// Encode "listener_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "listener_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/rules/"
-	{
-		// Encode "rule_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "rule_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.RuleID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[5] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-
-			switch err := c.securityBearerAuth(ctx, GetRoutingRuleOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	result, err := decodeGetRoutingRuleResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -10949,6 +11860,104 @@ func (c *Client) sendListAutoReplyTemplates(ctx context.Context, params ListAuto
 	return result, nil
 }
 
+// ListConnectedApps invokes listConnectedApps operation.
+//
+// List applications connected to the workspace.
+//
+// GET /v2/tenants/{slug}/connected-apps
+func (c *Client) ListConnectedApps(ctx context.Context, params ListConnectedAppsParams) (ListConnectedAppsRes, error) {
+	res, err := c.sendListConnectedApps(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListConnectedApps(ctx context.Context, params ListConnectedAppsParams) (res ListConnectedAppsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connected-apps"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, ListConnectedAppsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeListConnectedAppsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ListDomainListenerGrants invokes listDomainListenerGrants operation.
 //
 // List submission listeners authorized to use a domain.
@@ -11697,6 +12706,161 @@ func (c *Client) sendListInboundRoutingOutcomes(ctx context.Context, params List
 	return result, nil
 }
 
+// ListListenerScriptRevisions invokes listListenerScriptRevisions operation.
+//
+// Lists revisions newest first. Retained history is bounded by the max_script_revisions_per_listener
+// quota.
+//
+// GET /v2/tenants/{slug}/listeners/{listener_id}/script/revisions
+func (c *Client) ListListenerScriptRevisions(ctx context.Context, params ListListenerScriptRevisionsParams) (ListListenerScriptRevisionsRes, error) {
+	res, err := c.sendListListenerScriptRevisions(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListListenerScriptRevisions(ctx context.Context, params ListListenerScriptRevisionsParams) (res ListListenerScriptRevisionsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script/revisions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_token" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_token",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageToken.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, ListListenerScriptRevisionsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeListListenerScriptRevisionsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ListListeners invokes listListeners operation.
 //
 // Results are ordered by case-insensitive display name and then listener ID.
@@ -11815,23 +12979,6 @@ func (c *Client) sendListListeners(ctx context.Context, params ListListenersPara
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.StreamType.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "default_terminal_action_type" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "default_terminal_action_type",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.DefaultTerminalActionType.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
 			}
 			return nil
@@ -12268,211 +13415,6 @@ func (c *Client) sendListRecipientSets(ctx context.Context, params ListRecipient
 	}()
 
 	result, err := decodeListRecipientSetsResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// ListRoutingRules invokes listRoutingRules operation.
-//
-// List listener routing rules.
-//
-// GET /v2/tenants/{slug}/listeners/{listener_id}/rules
-func (c *Client) ListRoutingRules(ctx context.Context, params ListRoutingRulesParams) (ListRoutingRulesRes, error) {
-	res, err := c.sendListRoutingRules(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendListRoutingRules(ctx context.Context, params ListRoutingRulesParams) (res ListRoutingRulesRes, err error) {
-
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
-	pathParts[0] = "/v2/tenants/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Slug); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/listeners/"
-	{
-		// Encode "listener_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "listener_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/rules"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "page_size" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page_size",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
-				return e.EncodeValue(conv.IntToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "page_token" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page_token",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageToken.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "q" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "q",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Q.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "action_type" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "action_type",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ActionType.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "is_active" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "is_active",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.IsActive.Get(); ok {
-				return e.EncodeValue(conv.BoolToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-
-			switch err := c.securityBearerAuth(ctx, ListRoutingRulesOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	result, err := decodeListRoutingRulesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -13461,160 +14403,6 @@ func (c *Client) sendListTenantSuppressions(ctx context.Context, params ListTena
 	return result, nil
 }
 
-// ListWebhookEndpointDeliveries invokes listWebhookEndpointDeliveries operation.
-//
-// Lists retained delivery metadata without response bodies, request content, or raw upstream errors.
-//
-// GET /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}/deliveries
-func (c *Client) ListWebhookEndpointDeliveries(ctx context.Context, params ListWebhookEndpointDeliveriesParams) (ListWebhookEndpointDeliveriesRes, error) {
-	res, err := c.sendListWebhookEndpointDeliveries(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendListWebhookEndpointDeliveries(ctx context.Context, params ListWebhookEndpointDeliveriesParams) (res ListWebhookEndpointDeliveriesRes, err error) {
-
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
-	pathParts[0] = "/v2/tenants/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Slug); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/webhook-endpoints/"
-	{
-		// Encode "endpoint_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "endpoint_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.EndpointID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/deliveries"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	q := uri.NewQueryEncoder()
-	{
-		// Encode "page_size" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page_size",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageSize.Get(); ok {
-				return e.EncodeValue(conv.IntToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
-		// Encode "page_token" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "page_token",
-			Style:   uri.QueryStyleForm,
-			Explode: true,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.PageToken.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	u.RawQuery = q.Values().Encode()
-
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-
-			switch err := c.securityBearerAuth(ctx, ListWebhookEndpointDeliveriesOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	result, err := decodeListWebhookEndpointDeliveriesResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // ListWebhookEndpoints invokes listWebhookEndpoints operation.
 //
 // List webhook endpoints.
@@ -13743,6 +14531,144 @@ func (c *Client) sendListWebhookEndpoints(ctx context.Context, params ListWebhoo
 	}()
 
 	result, err := decodeListWebhookEndpointsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PublishListenerScriptRevision invokes publishListenerScriptRevision operation.
+//
+// Makes a publishable draft live by moving the listener's active pointer. Dependencies are re-resolved
+// first, publication is audited with the source diff against the previously published revision, and
+// any fault quarantine is lifted. Runtimes pick the change up within 30 seconds.
+//
+// POST /v2/tenants/{slug}/listeners/{listener_id}/script/revisions/{revision}/publish
+func (c *Client) PublishListenerScriptRevision(ctx context.Context, params PublishListenerScriptRevisionParams) (PublishListenerScriptRevisionRes, error) {
+	res, err := c.sendPublishListenerScriptRevision(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendPublishListenerScriptRevision(ctx context.Context, params PublishListenerScriptRevisionParams) (res PublishListenerScriptRevisionRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script/revisions/"
+	{
+		// Encode "revision" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "revision",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int32ToString(params.Revision))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/publish"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, PublishListenerScriptRevisionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodePublishListenerScriptRevisionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -13989,154 +14915,6 @@ func (c *Client) sendPutTenantMTARateLimitOverride(ctx context.Context, request 
 	return result, nil
 }
 
-// ReorderRoutingRule invokes reorderRoutingRule operation.
-//
-// Reorder a routing rule.
-//
-// PUT /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}/priority
-func (c *Client) ReorderRoutingRule(ctx context.Context, request *ReorderRoutingRuleRequest, params ReorderRoutingRuleParams) (ReorderRoutingRuleRes, error) {
-	res, err := c.sendReorderRoutingRule(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendReorderRoutingRule(ctx context.Context, request *ReorderRoutingRuleRequest, params ReorderRoutingRuleParams) (res ReorderRoutingRuleRes, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [7]string
-	pathParts[0] = "/v2/tenants/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Slug); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/listeners/"
-	{
-		// Encode "listener_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "listener_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/rules/"
-	{
-		// Encode "rule_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "rule_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.RuleID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[5] = encoded
-	}
-	pathParts[6] = "/priority"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeReorderRoutingRuleRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-
-			switch err := c.securityBearerAuth(ctx, ReorderRoutingRuleOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	result, err := decodeReorderRoutingRuleResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // ReplaceDomain invokes replaceDomain operation.
 //
 // Replaces the nullable DMARC report address and queues verification. DNS-owned state is read-only.
@@ -14258,153 +15036,6 @@ func (c *Client) sendReplaceDomain(ctx context.Context, request *ReplaceDomainRe
 	}()
 
 	result, err := decodeReplaceDomainResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// ReplaceRoutingRule invokes replaceRoutingRule operation.
-//
-// Replace writable routing rule configuration.
-//
-// PUT /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}
-func (c *Client) ReplaceRoutingRule(ctx context.Context, request *ReplaceRoutingRuleRequest, params ReplaceRoutingRuleParams) (ReplaceRoutingRuleRes, error) {
-	res, err := c.sendReplaceRoutingRule(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendReplaceRoutingRule(ctx context.Context, request *ReplaceRoutingRuleRequest, params ReplaceRoutingRuleParams) (res ReplaceRoutingRuleRes, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [6]string
-	pathParts[0] = "/v2/tenants/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Slug); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/listeners/"
-	{
-		// Encode "listener_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "listener_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/rules/"
-	{
-		// Encode "rule_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "rule_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.RuleID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[5] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeReplaceRoutingRuleRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-
-			switch err := c.securityBearerAuth(ctx, ReplaceRoutingRuleOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	result, err := decodeReplaceRoutingRuleResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -14534,6 +15165,251 @@ func (c *Client) sendReplaceSendingDomainPolicy(ctx context.Context, request *Re
 	}()
 
 	result, err := decodeReplaceSendingDomainPolicyResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// RevokeConnectedApp invokes revokeConnectedApp operation.
+//
+// Access ends immediately; the revoked grant is retained as history.
+//
+// DELETE /v2/tenants/{slug}/connected-apps/{installation_id}
+func (c *Client) RevokeConnectedApp(ctx context.Context, params RevokeConnectedAppParams) (RevokeConnectedAppRes, error) {
+	res, err := c.sendRevokeConnectedApp(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendRevokeConnectedApp(ctx context.Context, params RevokeConnectedAppParams) (res RevokeConnectedAppRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connected-apps/"
+	{
+		// Encode "installation_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "installation_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.InstallationID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, RevokeConnectedAppOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeRevokeConnectedAppResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// RollbackListenerScript invokes rollbackListenerScript operation.
+//
+// Points the listener at a previously published revision after re-resolving its dependencies.
+//
+// POST /v2/tenants/{slug}/listeners/{listener_id}/script/rollback
+func (c *Client) RollbackListenerScript(ctx context.Context, request *RollbackListenerScriptRequest, params RollbackListenerScriptParams) (RollbackListenerScriptRes, error) {
+	res, err := c.sendRollbackListenerScript(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendRollbackListenerScript(ctx context.Context, request *RollbackListenerScriptRequest, params RollbackListenerScriptParams) (res RollbackListenerScriptRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script/rollback"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeRollbackListenerScriptRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, RollbackListenerScriptOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeRollbackListenerScriptResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -15071,145 +15947,6 @@ func (c *Client) sendSetAutoReplyTemplateActive(ctx context.Context, request *Se
 	return result, nil
 }
 
-// SetRoutingRuleActive invokes setRoutingRuleActive operation.
-//
-// Replace routing rule active state.
-//
-// PUT /v2/tenants/{slug}/listeners/{listener_id}/rules/{rule_id}/active
-func (c *Client) SetRoutingRuleActive(ctx context.Context, request *SetRoutingRuleActiveRequest, params SetRoutingRuleActiveParams) (SetRoutingRuleActiveRes, error) {
-	res, err := c.sendSetRoutingRuleActive(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendSetRoutingRuleActive(ctx context.Context, request *SetRoutingRuleActiveRequest, params SetRoutingRuleActiveParams) (res SetRoutingRuleActiveRes, err error) {
-
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [7]string
-	pathParts[0] = "/v2/tenants/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Slug); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/listeners/"
-	{
-		// Encode "listener_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "listener_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/rules/"
-	{
-		// Encode "rule_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "rule_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.RuleID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[5] = encoded
-	}
-	pathParts[6] = "/active"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSetRoutingRuleActiveRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-
-			switch err := c.securityBearerAuth(ctx, SetRoutingRuleActiveOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	result, err := decodeSetRoutingRuleActiveResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // SetSMTPRelayActive invokes setSMTPRelayActive operation.
 //
 // Replace SMTP relay active state.
@@ -15690,6 +16427,290 @@ func (c *Client) sendSetWebhookEndpointActive(ctx context.Context, request *SetI
 	return result, nil
 }
 
+// SetWebhookEndpointCredential invokes setWebhookEndpointCredential operation.
+//
+// Stores a credential that routing-script mx.http calls to this endpoint send as a header, for a
+// third-party API that authenticates with a key instead of verifying mxRaven's signature. The value is
+// write-only. While a credential is set, calls carry only the script's headers and the credential:
+// they are not signed and carry no X-MxRaven- headers. Replacing the credential takes effect within
+// the 30 s endpoint cache window.
+//
+// PUT /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}/credential
+func (c *Client) SetWebhookEndpointCredential(ctx context.Context, request *SetWebhookEndpointCredentialRequest, params SetWebhookEndpointCredentialParams) (SetWebhookEndpointCredentialRes, error) {
+	res, err := c.sendSetWebhookEndpointCredential(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSetWebhookEndpointCredential(ctx context.Context, request *SetWebhookEndpointCredentialRequest, params SetWebhookEndpointCredentialParams) (res SetWebhookEndpointCredentialRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/webhook-endpoints/"
+	{
+		// Encode "endpoint_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "endpoint_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.EndpointID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/credential"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSetWebhookEndpointCredentialRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, SetWebhookEndpointCredentialOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSetWebhookEndpointCredentialResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SimulateListenerScriptRevision invokes simulateListenerScriptRevision operation.
+//
+// Runs the revision in the production sandbox against a synthesized fixture and returns the terminal
+// outcome, intents, skipped intents, log lines, and host-call trace. No real HTTP request is made:
+// mx.http answers from the supplied stubs, and recipient sets come from the request. Nothing is
+// delivered or stored.
+//
+// POST /v2/tenants/{slug}/listeners/{listener_id}/script/revisions/{revision}/simulate
+func (c *Client) SimulateListenerScriptRevision(ctx context.Context, request *SimulateScriptRevisionRequest, params SimulateListenerScriptRevisionParams) (SimulateListenerScriptRevisionRes, error) {
+	res, err := c.sendSimulateListenerScriptRevision(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSimulateListenerScriptRevision(ctx context.Context, request *SimulateScriptRevisionRequest, params SimulateListenerScriptRevisionParams) (res SimulateListenerScriptRevisionRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script/revisions/"
+	{
+		// Encode "revision" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "revision",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.Int32ToString(params.Revision))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/simulate"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSimulateListenerScriptRevisionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, SimulateListenerScriptRevisionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeSimulateListenerScriptRevisionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // UpdateAutoReplyTemplate invokes updateAutoReplyTemplate operation.
 //
 // Replaces all writable fields except the immutable template reference. The response summarises the
@@ -16077,135 +17098,6 @@ func (c *Client) sendUpdateListener(ctx context.Context, request *UpdateListener
 	return result, nil
 }
 
-// UpdateListenerDefaultTerminalAction invokes updateListenerDefaultTerminalAction operation.
-//
-// Update a listener default terminal action.
-//
-// PUT /v2/tenants/{slug}/listeners/{listener_id}/default-terminal-action
-func (c *Client) UpdateListenerDefaultTerminalAction(ctx context.Context, request *UpdateListenerDefaultTerminalActionRequest, params UpdateListenerDefaultTerminalActionParams) (UpdateListenerDefaultTerminalActionRes, error) {
-	res, err := c.sendUpdateListenerDefaultTerminalAction(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendUpdateListenerDefaultTerminalAction(ctx context.Context, request *UpdateListenerDefaultTerminalActionRequest, params UpdateListenerDefaultTerminalActionParams) (res UpdateListenerDefaultTerminalActionRes, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [5]string
-	pathParts[0] = "/v2/tenants/"
-	{
-		// Encode "slug" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "slug",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.Slug); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/listeners/"
-	{
-		// Encode "listener_id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "listener_id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/default-terminal-action"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeUpdateListenerDefaultTerminalActionRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-
-			switch err := c.securityBearerAuth(ctx, UpdateListenerDefaultTerminalActionOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	result, err := decodeUpdateListenerDefaultTerminalActionResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // UpdateListenerNotifications invokes updateListenerNotifications operation.
 //
 // Enabling the setting creates the listener's durable consumer and starts event publishing. Disabling
@@ -16441,6 +17333,127 @@ func (c *Client) sendUpdateListenerRspamdScanning(ctx context.Context, request *
 	}()
 
 	result, err := decodeUpdateListenerRspamdScanningResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UpdateListenerScriptBodyAccess invokes updateListenerScriptBodyAccess operation.
+//
+// Opts an MTA listener in or out of mail.body:text(), a capped text/plain read of the spooled message.
+// Submission listeners cannot enable it.
+//
+// PUT /v2/tenants/{slug}/listeners/{listener_id}/script/body-access
+func (c *Client) UpdateListenerScriptBodyAccess(ctx context.Context, request *UpdateListenerScriptBodyAccessRequest, params UpdateListenerScriptBodyAccessParams) (UpdateListenerScriptBodyAccessRes, error) {
+	res, err := c.sendUpdateListenerScriptBodyAccess(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateListenerScriptBodyAccess(ctx context.Context, request *UpdateListenerScriptBodyAccessRequest, params UpdateListenerScriptBodyAccessParams) (res UpdateListenerScriptBodyAccessRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v2/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/script/body-access"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateListenerScriptBodyAccessRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, UpdateListenerScriptBodyAccessOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeUpdateListenerScriptBodyAccessResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

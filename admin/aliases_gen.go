@@ -7,9 +7,6 @@ import "github.com/synqronlabs/mxraven-go/admin/api"
 // APIKey is an alias for [api.APIKey].
 type APIKey = api.APIKey
 
-// AddRecipientActionActionType is an alias for [api.AddRecipientActionActionType].
-type AddRecipientActionActionType = api.AddRecipientActionActionType
-
 // AuditLog is an alias for [api.AuditLog].
 type AuditLog = api.AuditLog
 
@@ -18,9 +15,6 @@ type AuditLogActorKind = api.AuditLogActorKind
 
 // AuditLogStatus is an alias for [api.AuditLogStatus].
 type AuditLogStatus = api.AuditLogStatus
-
-// AutoReplyActionActionType is an alias for [api.AutoReplyActionActionType].
-type AutoReplyActionActionType = api.AutoReplyActionActionType
 
 // AutoReplySenderReadinessStatus is an alias for [api.AutoReplySenderReadinessStatus].
 type AutoReplySenderReadinessStatus = api.AutoReplySenderReadinessStatus
@@ -31,11 +25,26 @@ type AutoReplyTemplate = api.AutoReplyTemplate
 // AutoReplyTemplateContent is an alias for [api.AutoReplyTemplateContent].
 type AutoReplyTemplateContent = api.AutoReplyTemplateContent
 
+// ConnectedAppAuthorizationRequest is an alias for [api.ConnectedAppAuthorizationRequest].
+type ConnectedAppAuthorizationRequest = api.ConnectedAppAuthorizationRequest
+
+// ConnectedAppDeviceAuthorization is an alias for [api.ConnectedAppDeviceAuthorization].
+type ConnectedAppDeviceAuthorization = api.ConnectedAppDeviceAuthorization
+
+// ConnectedAppInstallation is an alias for [api.ConnectedAppInstallation].
+type ConnectedAppInstallation = api.ConnectedAppInstallation
+
+// ConnectedAppInstallationStatus is an alias for [api.ConnectedAppInstallationStatus].
+type ConnectedAppInstallationStatus = api.ConnectedAppInstallationStatus
+
 // CreatableListenerStreamType is an alias for [api.CreatableListenerStreamType].
 type CreatableListenerStreamType = api.CreatableListenerStreamType
 
 // CreateAutoReplyTemplateRequest is an alias for [api.CreateAutoReplyTemplateRequest].
 type CreateAutoReplyTemplateRequest = api.CreateAutoReplyTemplateRequest
+
+// CreateConnectedAppInstallationRequest is an alias for [api.CreateConnectedAppInstallationRequest].
+type CreateConnectedAppInstallationRequest = api.CreateConnectedAppInstallationRequest
 
 // CreateDomainRequest is an alias for [api.CreateDomainRequest].
 type CreateDomainRequest = api.CreateDomainRequest
@@ -49,14 +58,14 @@ type CreateListenerRequest = api.CreateListenerRequest
 // CreateRecipientSetRequest is an alias for [api.CreateRecipientSetRequest].
 type CreateRecipientSetRequest = api.CreateRecipientSetRequest
 
-// CreateRoutingRuleRequest is an alias for [api.CreateRoutingRuleRequest].
-type CreateRoutingRuleRequest = api.CreateRoutingRuleRequest
-
 // CreateSMTPForwardDestinationRequest is an alias for [api.CreateSMTPForwardDestinationRequest].
 type CreateSMTPForwardDestinationRequest = api.CreateSMTPForwardDestinationRequest
 
 // CreateSMTPRelayRequest is an alias for [api.CreateSMTPRelayRequest].
 type CreateSMTPRelayRequest = api.CreateSMTPRelayRequest
+
+// CreateScriptRevisionRequest is an alias for [api.CreateScriptRevisionRequest].
+type CreateScriptRevisionRequest = api.CreateScriptRevisionRequest
 
 // CreateStorageIntegrationRequest is an alias for [api.CreateStorageIntegrationRequest].
 type CreateStorageIntegrationRequest = api.CreateStorageIntegrationRequest
@@ -121,21 +130,6 @@ type CreateWebhookEndpointRequest = api.CreateWebhookEndpointRequest
 // DNSInstructionRecordType is an alias for [api.DNSInstructionRecordType].
 type DNSInstructionRecordType = api.DNSInstructionRecordType
 
-// DefaultTerminalActionPayload is an alias for [api.DefaultTerminalActionPayload].
-type DefaultTerminalActionPayload = api.DefaultTerminalActionPayload
-
-// DefaultTerminalActionType is an alias for [api.DefaultTerminalActionType].
-type DefaultTerminalActionType = api.DefaultTerminalActionType
-
-// DeliverActionActionType is an alias for [api.DeliverActionActionType].
-type DeliverActionActionType = api.DeliverActionActionType
-
-// DeliverDedicatedActionActionType is an alias for [api.DeliverDedicatedActionActionType].
-type DeliverDedicatedActionActionType = api.DeliverDedicatedActionActionType
-
-// DeliverWebhookActionActionType is an alias for [api.DeliverWebhookActionActionType].
-type DeliverWebhookActionActionType = api.DeliverWebhookActionActionType
-
 // Domain is an alias for [api.Domain].
 type Domain = api.Domain
 
@@ -151,8 +145,8 @@ type DomainListenerGrantStreamType = api.DomainListenerGrantStreamType
 // DomainStatus is an alias for [api.DomainStatus].
 type DomainStatus = api.DomainStatus
 
-// DropActionActionType is an alias for [api.DropActionActionType].
-type DropActionActionType = api.DropActionActionType
+// ExportedListenerScript is an alias for [api.ExportedListenerScript].
+type ExportedListenerScript = api.ExportedListenerScript
 
 // IdentityAccessClaim is an alias for [api.IdentityAccessClaim].
 type IdentityAccessClaim = api.IdentityAccessClaim
@@ -192,6 +186,9 @@ type Listener = api.Listener
 
 // ListenerNotificationSetting is an alias for [api.ListenerNotificationSetting].
 type ListenerNotificationSetting = api.ListenerNotificationSetting
+
+// ListenerScript is an alias for [api.ListenerScript].
+type ListenerScript = api.ListenerScript
 
 // ListenerStreamType is an alias for [api.ListenerStreamType].
 type ListenerStreamType = api.ListenerStreamType
@@ -283,20 +280,11 @@ type MailAnalyticsTaskSizeStatistics = api.MailAnalyticsTaskSizeStatistics
 // MailAnalyticsTaskSizeStatisticsBucketGranularity is an alias for [api.MailAnalyticsTaskSizeStatisticsBucketGranularity].
 type MailAnalyticsTaskSizeStatisticsBucketGranularity = api.MailAnalyticsTaskSizeStatisticsBucketGranularity
 
-// ModifyHeaderActionActionType is an alias for [api.ModifyHeaderActionActionType].
-type ModifyHeaderActionActionType = api.ModifyHeaderActionActionType
-
-// ModifyHeaderOperationOp is an alias for [api.ModifyHeaderOperationOp].
-type ModifyHeaderOperationOp = api.ModifyHeaderOperationOp
-
 // NonNegativeInt64 is an alias for [api.NonNegativeInt64].
 type NonNegativeInt64 = api.NonNegativeInt64
 
 // NonNegativeNumber is an alias for [api.NonNegativeNumber].
 type NonNegativeNumber = api.NonNegativeNumber
-
-// NotifyWebhookActionActionType is an alias for [api.NotifyWebhookActionActionType].
-type NotifyWebhookActionActionType = api.NotifyWebhookActionActionType
 
 // PositiveInt32 is an alias for [api.PositiveInt32].
 type PositiveInt32 = api.PositiveInt32
@@ -328,38 +316,14 @@ type RecipientSetMemberRequest = api.RecipientSetMemberRequest
 // RecipientSetMembersBatchRequest is an alias for [api.RecipientSetMembersBatchRequest].
 type RecipientSetMembersBatchRequest = api.RecipientSetMembersBatchRequest
 
-// RejectActionActionType is an alias for [api.RejectActionActionType].
-type RejectActionActionType = api.RejectActionActionType
-
-// RelayActionActionType is an alias for [api.RelayActionActionType].
-type RelayActionActionType = api.RelayActionActionType
-
-// ReorderRoutingRuleRequest is an alias for [api.ReorderRoutingRuleRequest].
-type ReorderRoutingRuleRequest = api.ReorderRoutingRuleRequest
-
 // ReplaceDomainRequest is an alias for [api.ReplaceDomainRequest].
 type ReplaceDomainRequest = api.ReplaceDomainRequest
-
-// ReplaceRoutingRuleRequest is an alias for [api.ReplaceRoutingRuleRequest].
-type ReplaceRoutingRuleRequest = api.ReplaceRoutingRuleRequest
 
 // ReplaceSendingDomainPolicyRequest is an alias for [api.ReplaceSendingDomainPolicyRequest].
 type ReplaceSendingDomainPolicyRequest = api.ReplaceSendingDomainPolicyRequest
 
-// RoutingRule is an alias for [api.RoutingRule].
-type RoutingRule = api.RoutingRule
-
-// RoutingRuleActionKind is an alias for [api.RoutingRuleActionKind].
-type RoutingRuleActionKind = api.RoutingRuleActionKind
-
-// RoutingRuleActionType is an alias for [api.RoutingRuleActionType].
-type RoutingRuleActionType = api.RoutingRuleActionType
-
-// S3StoreActionActionType is an alias for [api.S3StoreActionActionType].
-type S3StoreActionActionType = api.S3StoreActionActionType
-
-// SMTPForwardActionActionType is an alias for [api.SMTPForwardActionActionType].
-type SMTPForwardActionActionType = api.SMTPForwardActionActionType
+// RollbackListenerScriptRequest is an alias for [api.RollbackListenerScriptRequest].
+type RollbackListenerScriptRequest = api.RollbackListenerScriptRequest
 
 // SMTPForwardDestination is an alias for [api.SMTPForwardDestination].
 type SMTPForwardDestination = api.SMTPForwardDestination
@@ -379,6 +343,27 @@ type SMTPRelay = api.SMTPRelay
 // ScoreInt32 is an alias for [api.ScoreInt32].
 type ScoreInt32 = api.ScoreInt32
 
+// ScriptDiagnosticSeverity is an alias for [api.ScriptDiagnosticSeverity].
+type ScriptDiagnosticSeverity = api.ScriptDiagnosticSeverity
+
+// ScriptFaultReason is an alias for [api.ScriptFaultReason].
+type ScriptFaultReason = api.ScriptFaultReason
+
+// ScriptIntentKind is an alias for [api.ScriptIntentKind].
+type ScriptIntentKind = api.ScriptIntentKind
+
+// ScriptRevision is an alias for [api.ScriptRevision].
+type ScriptRevision = api.ScriptRevision
+
+// ScriptRevisionStatus is an alias for [api.ScriptRevisionStatus].
+type ScriptRevisionStatus = api.ScriptRevisionStatus
+
+// ScriptRevisionSummary is an alias for [api.ScriptRevisionSummary].
+type ScriptRevisionSummary = api.ScriptRevisionSummary
+
+// ScriptSimulationResult is an alias for [api.ScriptSimulationResult].
+type ScriptSimulationResult = api.ScriptSimulationResult
+
 // SendingDomainPolicy is an alias for [api.SendingDomainPolicy].
 type SendingDomainPolicy = api.SendingDomainPolicy
 
@@ -391,11 +376,11 @@ type SetAutoReplyTemplateActiveRequest = api.SetAutoReplyTemplateActiveRequest
 // SetIntegrationActiveRequest is an alias for [api.SetIntegrationActiveRequest].
 type SetIntegrationActiveRequest = api.SetIntegrationActiveRequest
 
-// SetRoutingRuleActiveRequest is an alias for [api.SetRoutingRuleActiveRequest].
-type SetRoutingRuleActiveRequest = api.SetRoutingRuleActiveRequest
+// SetWebhookEndpointCredentialRequest is an alias for [api.SetWebhookEndpointCredentialRequest].
+type SetWebhookEndpointCredentialRequest = api.SetWebhookEndpointCredentialRequest
 
-// SmarthostRelayActionActionType is an alias for [api.SmarthostRelayActionActionType].
-type SmarthostRelayActionActionType = api.SmarthostRelayActionActionType
+// SimulateScriptRevisionRequest is an alias for [api.SimulateScriptRevisionRequest].
+type SimulateScriptRevisionRequest = api.SimulateScriptRevisionRequest
 
 // StorageIntegration is an alias for [api.StorageIntegration].
 type StorageIntegration = api.StorageIntegration
@@ -469,9 +454,6 @@ type UpdateIdentityProvisioningRequest = api.UpdateIdentityProvisioningRequest
 // UpdateInboundRouteRequest is an alias for [api.UpdateInboundRouteRequest].
 type UpdateInboundRouteRequest = api.UpdateInboundRouteRequest
 
-// UpdateListenerDefaultTerminalActionRequest is an alias for [api.UpdateListenerDefaultTerminalActionRequest].
-type UpdateListenerDefaultTerminalActionRequest = api.UpdateListenerDefaultTerminalActionRequest
-
 // UpdateListenerNotificationsRequest is an alias for [api.UpdateListenerNotificationsRequest].
 type UpdateListenerNotificationsRequest = api.UpdateListenerNotificationsRequest
 
@@ -480,6 +462,9 @@ type UpdateListenerRequest = api.UpdateListenerRequest
 
 // UpdateListenerRspamdScanningRequest is an alias for [api.UpdateListenerRspamdScanningRequest].
 type UpdateListenerRspamdScanningRequest = api.UpdateListenerRspamdScanningRequest
+
+// UpdateListenerScriptBodyAccessRequest is an alias for [api.UpdateListenerScriptBodyAccessRequest].
+type UpdateListenerScriptBodyAccessRequest = api.UpdateListenerScriptBodyAccessRequest
 
 // UpdateRecipientSetRequest is an alias for [api.UpdateRecipientSetRequest].
 type UpdateRecipientSetRequest = api.UpdateRecipientSetRequest
@@ -496,20 +481,10 @@ type UpdateTenantSuppressionRequest = api.UpdateTenantSuppressionRequest
 // UpdateWebhookEndpointRequest is an alias for [api.UpdateWebhookEndpointRequest].
 type UpdateWebhookEndpointRequest = api.UpdateWebhookEndpointRequest
 
-// WebhookDelivery is an alias for [api.WebhookDelivery].
-type WebhookDelivery = api.WebhookDelivery
-
-// WebhookDeliveryDeliveryKind is an alias for [api.WebhookDeliveryDeliveryKind].
-type WebhookDeliveryDeliveryKind = api.WebhookDeliveryDeliveryKind
-
 // WebhookEndpoint is an alias for [api.WebhookEndpoint].
 type WebhookEndpoint = api.WebhookEndpoint
 
 const (
-	// AddRecipientActionActionTypeADDRECIPIENT is an alias for [api.AddRecipientActionActionTypeADDRECIPIENT].
-	AddRecipientActionActionTypeADDRECIPIENT = api.AddRecipientActionActionTypeADDRECIPIENT
-	// AddRecipientActionRoutingRuleAction is an alias for [api.AddRecipientActionRoutingRuleAction].
-	AddRecipientActionRoutingRuleAction = api.AddRecipientActionRoutingRuleAction
 	// AuditLogActorKindHuman is an alias for [api.AuditLogActorKindHuman].
 	AuditLogActorKindHuman = api.AuditLogActorKindHuman
 	// AuditLogActorKindMachine is an alias for [api.AuditLogActorKindMachine].
@@ -520,10 +495,6 @@ const (
 	AuditLogStatusFailure = api.AuditLogStatusFailure
 	// AuditLogStatusSuccess is an alias for [api.AuditLogStatusSuccess].
 	AuditLogStatusSuccess = api.AuditLogStatusSuccess
-	// AutoReplyActionActionTypeAUTOREPLY is an alias for [api.AutoReplyActionActionTypeAUTOREPLY].
-	AutoReplyActionActionTypeAUTOREPLY = api.AutoReplyActionActionTypeAUTOREPLY
-	// AutoReplyActionRoutingRuleAction is an alias for [api.AutoReplyActionRoutingRuleAction].
-	AutoReplyActionRoutingRuleAction = api.AutoReplyActionRoutingRuleAction
 	// AutoReplySenderReadinessStatusDkimNotVerified is an alias for [api.AutoReplySenderReadinessStatusDkimNotVerified].
 	AutoReplySenderReadinessStatusDkimNotVerified = api.AutoReplySenderReadinessStatusDkimNotVerified
 	// AutoReplySenderReadinessStatusDomainNotFound is an alias for [api.AutoReplySenderReadinessStatusDomainNotFound].
@@ -536,6 +507,12 @@ const (
 	AutoReplySenderReadinessStatusReady = api.AutoReplySenderReadinessStatusReady
 	// AutoReplySenderReadinessStatusSendingNotEnabled is an alias for [api.AutoReplySenderReadinessStatusSendingNotEnabled].
 	AutoReplySenderReadinessStatusSendingNotEnabled = api.AutoReplySenderReadinessStatusSendingNotEnabled
+	// ConnectedAppInstallationStatusActive is an alias for [api.ConnectedAppInstallationStatusActive].
+	ConnectedAppInstallationStatusActive = api.ConnectedAppInstallationStatusActive
+	// ConnectedAppInstallationStatusPending is an alias for [api.ConnectedAppInstallationStatusPending].
+	ConnectedAppInstallationStatusPending = api.ConnectedAppInstallationStatusPending
+	// ConnectedAppInstallationStatusRevoked is an alias for [api.ConnectedAppInstallationStatusRevoked].
+	ConnectedAppInstallationStatusRevoked = api.ConnectedAppInstallationStatusRevoked
 	// CreatableListenerStreamTypeMarketing is an alias for [api.CreatableListenerStreamTypeMarketing].
 	CreatableListenerStreamTypeMarketing = api.CreatableListenerStreamTypeMarketing
 	// CreatableListenerStreamTypeTransactional is an alias for [api.CreatableListenerStreamTypeTransactional].
@@ -578,32 +555,6 @@ const (
 	DNSInstructionRecordTypeMX = api.DNSInstructionRecordTypeMX
 	// DNSInstructionRecordTypeTXT is an alias for [api.DNSInstructionRecordTypeTXT].
 	DNSInstructionRecordTypeTXT = api.DNSInstructionRecordTypeTXT
-	// DefaultTerminalActionTypeAUTOREPLY is an alias for [api.DefaultTerminalActionTypeAUTOREPLY].
-	DefaultTerminalActionTypeAUTOREPLY = api.DefaultTerminalActionTypeAUTOREPLY
-	// DefaultTerminalActionTypeDELIVER is an alias for [api.DefaultTerminalActionTypeDELIVER].
-	DefaultTerminalActionTypeDELIVER = api.DefaultTerminalActionTypeDELIVER
-	// DefaultTerminalActionTypeDELIVERDEDICATED is an alias for [api.DefaultTerminalActionTypeDELIVERDEDICATED].
-	DefaultTerminalActionTypeDELIVERDEDICATED = api.DefaultTerminalActionTypeDELIVERDEDICATED
-	// DefaultTerminalActionTypeDROP is an alias for [api.DefaultTerminalActionTypeDROP].
-	DefaultTerminalActionTypeDROP = api.DefaultTerminalActionTypeDROP
-	// DefaultTerminalActionTypeREJECT is an alias for [api.DefaultTerminalActionTypeREJECT].
-	DefaultTerminalActionTypeREJECT = api.DefaultTerminalActionTypeREJECT
-	// DefaultTerminalActionTypeRELAY is an alias for [api.DefaultTerminalActionTypeRELAY].
-	DefaultTerminalActionTypeRELAY = api.DefaultTerminalActionTypeRELAY
-	// DefaultTerminalActionTypeSMARTHOSTRELAY is an alias for [api.DefaultTerminalActionTypeSMARTHOSTRELAY].
-	DefaultTerminalActionTypeSMARTHOSTRELAY = api.DefaultTerminalActionTypeSMARTHOSTRELAY
-	// DeliverActionActionTypeDELIVER is an alias for [api.DeliverActionActionTypeDELIVER].
-	DeliverActionActionTypeDELIVER = api.DeliverActionActionTypeDELIVER
-	// DeliverActionRoutingRuleAction is an alias for [api.DeliverActionRoutingRuleAction].
-	DeliverActionRoutingRuleAction = api.DeliverActionRoutingRuleAction
-	// DeliverDedicatedActionActionTypeDELIVERDEDICATED is an alias for [api.DeliverDedicatedActionActionTypeDELIVERDEDICATED].
-	DeliverDedicatedActionActionTypeDELIVERDEDICATED = api.DeliverDedicatedActionActionTypeDELIVERDEDICATED
-	// DeliverDedicatedActionRoutingRuleAction is an alias for [api.DeliverDedicatedActionRoutingRuleAction].
-	DeliverDedicatedActionRoutingRuleAction = api.DeliverDedicatedActionRoutingRuleAction
-	// DeliverWebhookActionActionTypeDELIVERWEBHOOK is an alias for [api.DeliverWebhookActionActionTypeDELIVERWEBHOOK].
-	DeliverWebhookActionActionTypeDELIVERWEBHOOK = api.DeliverWebhookActionActionTypeDELIVERWEBHOOK
-	// DeliverWebhookActionRoutingRuleAction is an alias for [api.DeliverWebhookActionRoutingRuleAction].
-	DeliverWebhookActionRoutingRuleAction = api.DeliverWebhookActionRoutingRuleAction
 	// DomainListenerGrantListenerTypeSubmission is an alias for [api.DomainListenerGrantListenerTypeSubmission].
 	DomainListenerGrantListenerTypeSubmission = api.DomainListenerGrantListenerTypeSubmission
 	// DomainListenerGrantStreamTypeMarketing is an alias for [api.DomainListenerGrantStreamTypeMarketing].
@@ -616,10 +567,6 @@ const (
 	DomainStatusSuspended = api.DomainStatusSuspended
 	// DomainStatusVerified is an alias for [api.DomainStatusVerified].
 	DomainStatusVerified = api.DomainStatusVerified
-	// DropActionActionTypeDROP is an alias for [api.DropActionActionTypeDROP].
-	DropActionActionTypeDROP = api.DropActionActionTypeDROP
-	// DropActionRoutingRuleAction is an alias for [api.DropActionRoutingRuleAction].
-	DropActionRoutingRuleAction = api.DropActionRoutingRuleAction
 	// InboundRouteVerificationStatusPending is an alias for [api.InboundRouteVerificationStatusPending].
 	InboundRouteVerificationStatusPending = api.InboundRouteVerificationStatusPending
 	// InboundRouteVerificationStatusSuspended is an alias for [api.InboundRouteVerificationStatusSuspended].
@@ -810,68 +757,12 @@ const (
 	MailAnalyticsTaskSizeStatisticsBucketGranularityDay = api.MailAnalyticsTaskSizeStatisticsBucketGranularityDay
 	// MailAnalyticsTaskSizeStatisticsBucketGranularityHour is an alias for [api.MailAnalyticsTaskSizeStatisticsBucketGranularityHour].
 	MailAnalyticsTaskSizeStatisticsBucketGranularityHour = api.MailAnalyticsTaskSizeStatisticsBucketGranularityHour
-	// ModifyHeaderActionActionTypeMODIFYHEADER is an alias for [api.ModifyHeaderActionActionTypeMODIFYHEADER].
-	ModifyHeaderActionActionTypeMODIFYHEADER = api.ModifyHeaderActionActionTypeMODIFYHEADER
-	// ModifyHeaderActionRoutingRuleAction is an alias for [api.ModifyHeaderActionRoutingRuleAction].
-	ModifyHeaderActionRoutingRuleAction = api.ModifyHeaderActionRoutingRuleAction
-	// ModifyHeaderOperationOpAppend is an alias for [api.ModifyHeaderOperationOpAppend].
-	ModifyHeaderOperationOpAppend = api.ModifyHeaderOperationOpAppend
-	// ModifyHeaderOperationOpRemove is an alias for [api.ModifyHeaderOperationOpRemove].
-	ModifyHeaderOperationOpRemove = api.ModifyHeaderOperationOpRemove
-	// ModifyHeaderOperationOpSet is an alias for [api.ModifyHeaderOperationOpSet].
-	ModifyHeaderOperationOpSet = api.ModifyHeaderOperationOpSet
-	// NotifyWebhookActionActionTypeNOTIFYWEBHOOK is an alias for [api.NotifyWebhookActionActionTypeNOTIFYWEBHOOK].
-	NotifyWebhookActionActionTypeNOTIFYWEBHOOK = api.NotifyWebhookActionActionTypeNOTIFYWEBHOOK
-	// NotifyWebhookActionRoutingRuleAction is an alias for [api.NotifyWebhookActionRoutingRuleAction].
-	NotifyWebhookActionRoutingRuleAction = api.NotifyWebhookActionRoutingRuleAction
 	// ProviderOptionsAutoLinkingEmail is an alias for [api.ProviderOptionsAutoLinkingEmail].
 	ProviderOptionsAutoLinkingEmail = api.ProviderOptionsAutoLinkingEmail
 	// ProviderOptionsAutoLinkingUnspecified is an alias for [api.ProviderOptionsAutoLinkingUnspecified].
 	ProviderOptionsAutoLinkingUnspecified = api.ProviderOptionsAutoLinkingUnspecified
 	// ProviderOptionsAutoLinkingUsername is an alias for [api.ProviderOptionsAutoLinkingUsername].
 	ProviderOptionsAutoLinkingUsername = api.ProviderOptionsAutoLinkingUsername
-	// RejectActionActionTypeREJECT is an alias for [api.RejectActionActionTypeREJECT].
-	RejectActionActionTypeREJECT = api.RejectActionActionTypeREJECT
-	// RejectActionRoutingRuleAction is an alias for [api.RejectActionRoutingRuleAction].
-	RejectActionRoutingRuleAction = api.RejectActionRoutingRuleAction
-	// RelayActionActionTypeRELAY is an alias for [api.RelayActionActionTypeRELAY].
-	RelayActionActionTypeRELAY = api.RelayActionActionTypeRELAY
-	// RelayActionRoutingRuleAction is an alias for [api.RelayActionRoutingRuleAction].
-	RelayActionRoutingRuleAction = api.RelayActionRoutingRuleAction
-	// RoutingRuleActionKindADDRECIPIENT is an alias for [api.RoutingRuleActionKindADDRECIPIENT].
-	RoutingRuleActionKindADDRECIPIENT = api.RoutingRuleActionKindADDRECIPIENT
-	// RoutingRuleActionKindAUTOREPLY is an alias for [api.RoutingRuleActionKindAUTOREPLY].
-	RoutingRuleActionKindAUTOREPLY = api.RoutingRuleActionKindAUTOREPLY
-	// RoutingRuleActionKindDELIVER is an alias for [api.RoutingRuleActionKindDELIVER].
-	RoutingRuleActionKindDELIVER = api.RoutingRuleActionKindDELIVER
-	// RoutingRuleActionKindDELIVERDEDICATED is an alias for [api.RoutingRuleActionKindDELIVERDEDICATED].
-	RoutingRuleActionKindDELIVERDEDICATED = api.RoutingRuleActionKindDELIVERDEDICATED
-	// RoutingRuleActionKindDELIVERWEBHOOK is an alias for [api.RoutingRuleActionKindDELIVERWEBHOOK].
-	RoutingRuleActionKindDELIVERWEBHOOK = api.RoutingRuleActionKindDELIVERWEBHOOK
-	// RoutingRuleActionKindDROP is an alias for [api.RoutingRuleActionKindDROP].
-	RoutingRuleActionKindDROP = api.RoutingRuleActionKindDROP
-	// RoutingRuleActionKindMODIFYHEADER is an alias for [api.RoutingRuleActionKindMODIFYHEADER].
-	RoutingRuleActionKindMODIFYHEADER = api.RoutingRuleActionKindMODIFYHEADER
-	// RoutingRuleActionKindNOTIFYWEBHOOK is an alias for [api.RoutingRuleActionKindNOTIFYWEBHOOK].
-	RoutingRuleActionKindNOTIFYWEBHOOK = api.RoutingRuleActionKindNOTIFYWEBHOOK
-	// RoutingRuleActionKindREJECT is an alias for [api.RoutingRuleActionKindREJECT].
-	RoutingRuleActionKindREJECT = api.RoutingRuleActionKindREJECT
-	// RoutingRuleActionKindRELAY is an alias for [api.RoutingRuleActionKindRELAY].
-	RoutingRuleActionKindRELAY = api.RoutingRuleActionKindRELAY
-	// RoutingRuleActionKindS3STORE is an alias for [api.RoutingRuleActionKindS3STORE].
-	RoutingRuleActionKindS3STORE = api.RoutingRuleActionKindS3STORE
-	// RoutingRuleActionKindSMARTHOSTRELAY is an alias for [api.RoutingRuleActionKindSMARTHOSTRELAY].
-	RoutingRuleActionKindSMARTHOSTRELAY = api.RoutingRuleActionKindSMARTHOSTRELAY
-	// RoutingRuleActionKindSMTPFORWARD is an alias for [api.RoutingRuleActionKindSMTPFORWARD].
-	RoutingRuleActionKindSMTPFORWARD = api.RoutingRuleActionKindSMTPFORWARD
-	// S3StoreActionActionTypeS3STORE is an alias for [api.S3StoreActionActionTypeS3STORE].
-	S3StoreActionActionTypeS3STORE = api.S3StoreActionActionTypeS3STORE
-	// S3StoreActionRoutingRuleAction is an alias for [api.S3StoreActionRoutingRuleAction].
-	S3StoreActionRoutingRuleAction = api.S3StoreActionRoutingRuleAction
-	// SMTPForwardActionActionTypeSMTPFORWARD is an alias for [api.SMTPForwardActionActionTypeSMTPFORWARD].
-	SMTPForwardActionActionTypeSMTPFORWARD = api.SMTPForwardActionActionTypeSMTPFORWARD
-	// SMTPForwardActionRoutingRuleAction is an alias for [api.SMTPForwardActionRoutingRuleAction].
-	SMTPForwardActionRoutingRuleAction = api.SMTPForwardActionRoutingRuleAction
 	// SMTPForwardDestinationVerificationMethodEmail is an alias for [api.SMTPForwardDestinationVerificationMethodEmail].
 	SMTPForwardDestinationVerificationMethodEmail = api.SMTPForwardDestinationVerificationMethodEmail
 	// SMTPForwardDestinationVerificationMethodPlatformOverride is an alias for [api.SMTPForwardDestinationVerificationMethodPlatformOverride].
@@ -896,14 +787,60 @@ const (
 	SMTPForwardVerificationDeliveryStatusSuperseded = api.SMTPForwardVerificationDeliveryStatusSuperseded
 	// SMTPForwardVerificationDeliveryStatusUnavailable is an alias for [api.SMTPForwardVerificationDeliveryStatusUnavailable].
 	SMTPForwardVerificationDeliveryStatusUnavailable = api.SMTPForwardVerificationDeliveryStatusUnavailable
+	// ScriptDiagnosticSeverityError is an alias for [api.ScriptDiagnosticSeverityError].
+	ScriptDiagnosticSeverityError = api.ScriptDiagnosticSeverityError
+	// ScriptDiagnosticSeverityWarning is an alias for [api.ScriptDiagnosticSeverityWarning].
+	ScriptDiagnosticSeverityWarning = api.ScriptDiagnosticSeverityWarning
+	// ScriptFaultReasonDeadlineExceeded is an alias for [api.ScriptFaultReasonDeadlineExceeded].
+	ScriptFaultReasonDeadlineExceeded = api.ScriptFaultReasonDeadlineExceeded
+	// ScriptFaultReasonInvalidEffect is an alias for [api.ScriptFaultReasonInvalidEffect].
+	ScriptFaultReasonInvalidEffect = api.ScriptFaultReasonInvalidEffect
+	// ScriptFaultReasonMemoryExhausted is an alias for [api.ScriptFaultReasonMemoryExhausted].
+	ScriptFaultReasonMemoryExhausted = api.ScriptFaultReasonMemoryExhausted
+	// ScriptFaultReasonQuarantined is an alias for [api.ScriptFaultReasonQuarantined].
+	ScriptFaultReasonQuarantined = api.ScriptFaultReasonQuarantined
+	// ScriptFaultReasonRoutingBudgetExhausted is an alias for [api.ScriptFaultReasonRoutingBudgetExhausted].
+	ScriptFaultReasonRoutingBudgetExhausted = api.ScriptFaultReasonRoutingBudgetExhausted
+	// ScriptFaultReasonRuntimeError is an alias for [api.ScriptFaultReasonRuntimeError].
+	ScriptFaultReasonRuntimeError = api.ScriptFaultReasonRuntimeError
+	// ScriptIntentKindArchiveS3 is an alias for [api.ScriptIntentKindArchiveS3].
+	ScriptIntentKindArchiveS3 = api.ScriptIntentKindArchiveS3
+	// ScriptIntentKindDefer is an alias for [api.ScriptIntentKindDefer].
+	ScriptIntentKindDefer = api.ScriptIntentKindDefer
+	// ScriptIntentKindDeliverDedicated is an alias for [api.ScriptIntentKindDeliverDedicated].
+	ScriptIntentKindDeliverDedicated = api.ScriptIntentKindDeliverDedicated
+	// ScriptIntentKindDeliverShared is an alias for [api.ScriptIntentKindDeliverShared].
+	ScriptIntentKindDeliverShared = api.ScriptIntentKindDeliverShared
+	// ScriptIntentKindDeliverSmarthost is an alias for [api.ScriptIntentKindDeliverSmarthost].
+	ScriptIntentKindDeliverSmarthost = api.ScriptIntentKindDeliverSmarthost
+	// ScriptIntentKindDrop is an alias for [api.ScriptIntentKindDrop].
+	ScriptIntentKindDrop = api.ScriptIntentKindDrop
+	// ScriptIntentKindForwardSMTP is an alias for [api.ScriptIntentKindForwardSMTP].
+	ScriptIntentKindForwardSMTP = api.ScriptIntentKindForwardSMTP
+	// ScriptIntentKindHeaderAppend is an alias for [api.ScriptIntentKindHeaderAppend].
+	ScriptIntentKindHeaderAppend = api.ScriptIntentKindHeaderAppend
+	// ScriptIntentKindHeaderRemove is an alias for [api.ScriptIntentKindHeaderRemove].
+	ScriptIntentKindHeaderRemove = api.ScriptIntentKindHeaderRemove
+	// ScriptIntentKindHeaderSet is an alias for [api.ScriptIntentKindHeaderSet].
+	ScriptIntentKindHeaderSet = api.ScriptIntentKindHeaderSet
+	// ScriptIntentKindRecipientsAdd is an alias for [api.ScriptIntentKindRecipientsAdd].
+	ScriptIntentKindRecipientsAdd = api.ScriptIntentKindRecipientsAdd
+	// ScriptIntentKindReject is an alias for [api.ScriptIntentKindReject].
+	ScriptIntentKindReject = api.ScriptIntentKindReject
+	// ScriptIntentKindRelaySMTP is an alias for [api.ScriptIntentKindRelaySMTP].
+	ScriptIntentKindRelaySMTP = api.ScriptIntentKindRelaySMTP
+	// ScriptIntentKindReply is an alias for [api.ScriptIntentKindReply].
+	ScriptIntentKindReply = api.ScriptIntentKindReply
+	// ScriptRevisionStatusDraft is an alias for [api.ScriptRevisionStatusDraft].
+	ScriptRevisionStatusDraft = api.ScriptRevisionStatusDraft
+	// ScriptRevisionStatusPublished is an alias for [api.ScriptRevisionStatusPublished].
+	ScriptRevisionStatusPublished = api.ScriptRevisionStatusPublished
+	// ScriptRevisionStatusSuperseded is an alias for [api.ScriptRevisionStatusSuperseded].
+	ScriptRevisionStatusSuperseded = api.ScriptRevisionStatusSuperseded
 	// SendingDomainSubdomainScopeExact is an alias for [api.SendingDomainSubdomainScopeExact].
 	SendingDomainSubdomainScopeExact = api.SendingDomainSubdomainScopeExact
 	// SendingDomainSubdomainScopeIncludeSubdomains is an alias for [api.SendingDomainSubdomainScopeIncludeSubdomains].
 	SendingDomainSubdomainScopeIncludeSubdomains = api.SendingDomainSubdomainScopeIncludeSubdomains
-	// SmarthostRelayActionActionTypeSMARTHOSTRELAY is an alias for [api.SmarthostRelayActionActionTypeSMARTHOSTRELAY].
-	SmarthostRelayActionActionTypeSMARTHOSTRELAY = api.SmarthostRelayActionActionTypeSMARTHOSTRELAY
-	// SmarthostRelayActionRoutingRuleAction is an alias for [api.SmarthostRelayActionRoutingRuleAction].
-	SmarthostRelayActionRoutingRuleAction = api.SmarthostRelayActionRoutingRuleAction
 	// SuppressionReasonBounce is an alias for [api.SuppressionReasonBounce].
 	SuppressionReasonBounce = api.SuppressionReasonBounce
 	// SuppressionReasonUnsubscribe is an alias for [api.SuppressionReasonUnsubscribe].
@@ -976,8 +913,6 @@ const (
 	TenantSearchResourceTypeListener = api.TenantSearchResourceTypeListener
 	// TenantSearchResourceTypeRecipientSet is an alias for [api.TenantSearchResourceTypeRecipientSet].
 	TenantSearchResourceTypeRecipientSet = api.TenantSearchResourceTypeRecipientSet
-	// TenantSearchResourceTypeRoutingRule is an alias for [api.TenantSearchResourceTypeRoutingRule].
-	TenantSearchResourceTypeRoutingRule = api.TenantSearchResourceTypeRoutingRule
 	// TenantSearchResourceTypeSMTPRelay is an alias for [api.TenantSearchResourceTypeSMTPRelay].
 	TenantSearchResourceTypeSMTPRelay = api.TenantSearchResourceTypeSMTPRelay
 	// TenantSearchResourceTypeStorageIntegration is an alias for [api.TenantSearchResourceTypeStorageIntegration].
@@ -990,8 +925,4 @@ const (
 	TenantStatusActive = api.TenantStatusActive
 	// TenantStatusSuspended is an alias for [api.TenantStatusSuspended].
 	TenantStatusSuspended = api.TenantStatusSuspended
-	// WebhookDeliveryDeliveryKindDeliverWebhook is an alias for [api.WebhookDeliveryDeliveryKindDeliverWebhook].
-	WebhookDeliveryDeliveryKindDeliverWebhook = api.WebhookDeliveryDeliveryKindDeliverWebhook
-	// WebhookDeliveryDeliveryKindNotifyWebhook is an alias for [api.WebhookDeliveryDeliveryKindNotifyWebhook].
-	WebhookDeliveryDeliveryKindNotifyWebhook = api.WebhookDeliveryDeliveryKindNotifyWebhook
 )

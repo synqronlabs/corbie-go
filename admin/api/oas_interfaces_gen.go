@@ -25,6 +25,10 @@ type CreateAutoReplyTemplateRes interface {
 	createAutoReplyTemplateRes()
 }
 
+type CreateConnectedAppRes interface {
+	createConnectedAppRes()
+}
+
 type CreateDomainRes interface {
 	createDomainRes()
 }
@@ -37,12 +41,12 @@ type CreateListenerRes interface {
 	createListenerRes()
 }
 
-type CreateRecipientSetRes interface {
-	createRecipientSetRes()
+type CreateListenerScriptRevisionRes interface {
+	createListenerScriptRevisionRes()
 }
 
-type CreateRoutingRuleRes interface {
-	createRoutingRuleRes()
+type CreateRecipientSetRes interface {
+	createRecipientSetRes()
 }
 
 type CreateSMTPForwardDestinationRes interface {
@@ -137,16 +141,16 @@ type DeleteListenerRes interface {
 	deleteListenerRes()
 }
 
+type DeleteListenerScriptRes interface {
+	deleteListenerScriptRes()
+}
+
 type DeleteRecipientSetMemberRes interface {
 	deleteRecipientSetMemberRes()
 }
 
 type DeleteRecipientSetRes interface {
 	deleteRecipientSetRes()
-}
-
-type DeleteRoutingRuleRes interface {
-	deleteRoutingRuleRes()
 }
 
 type DeleteSMTPForwardDestinationRes interface {
@@ -173,8 +177,16 @@ type DeleteTenantSuppressionRes interface {
 	deleteTenantSuppressionRes()
 }
 
+type DeleteWebhookEndpointCredentialRes interface {
+	deleteWebhookEndpointCredentialRes()
+}
+
 type DeleteWebhookEndpointRes interface {
 	deleteWebhookEndpointRes()
+}
+
+type ExportListenerScriptRes interface {
+	exportListenerScriptRes()
 }
 
 type GetAutoReplyTemplateByRefRes interface {
@@ -187,6 +199,18 @@ type GetAutoReplyTemplateContentRes interface {
 
 type GetAutoReplyTemplateRes interface {
 	getAutoReplyTemplateRes()
+}
+
+type GetConnectedAppAuthorizationRequestRes interface {
+	getConnectedAppAuthorizationRequestRes()
+}
+
+type GetConnectedAppDeviceAuthorizationRes interface {
+	getConnectedAppDeviceAuthorizationRes()
+}
+
+type GetConnectedAppRes interface {
+	getConnectedAppRes()
 }
 
 type GetDomainRes interface {
@@ -207,6 +231,14 @@ type GetListenerNotificationsRes interface {
 
 type GetListenerRes interface {
 	getListenerRes()
+}
+
+type GetListenerScriptRes interface {
+	getListenerScriptRes()
+}
+
+type GetListenerScriptRevisionRes interface {
+	getListenerScriptRevisionRes()
 }
 
 type GetMailAnalyticsActivityHeatmapRes interface {
@@ -247,10 +279,6 @@ type GetMailAnalyticsTaskSizeStatisticsRes interface {
 
 type GetRecipientSetRes interface {
 	getRecipientSetRes()
-}
-
-type GetRoutingRuleRes interface {
-	getRoutingRuleRes()
 }
 
 type GetSMTPForwardDestinationByRefRes interface {
@@ -333,6 +361,10 @@ type ListAutoReplyTemplatesRes interface {
 	listAutoReplyTemplatesRes()
 }
 
+type ListConnectedAppsRes interface {
+	listConnectedAppsRes()
+}
+
 type ListDomainListenerGrantsRes interface {
 	listDomainListenerGrantsRes()
 }
@@ -349,6 +381,10 @@ type ListInboundRoutingOutcomesRes interface {
 	listInboundRoutingOutcomesRes()
 }
 
+type ListListenerScriptRevisionsRes interface {
+	listListenerScriptRevisionsRes()
+}
+
 type ListListenersRes interface {
 	listListenersRes()
 }
@@ -359,10 +395,6 @@ type ListRecipientSetMembersRes interface {
 
 type ListRecipientSetsRes interface {
 	listRecipientSetsRes()
-}
-
-type ListRoutingRulesRes interface {
-	listRoutingRulesRes()
 }
 
 type ListSMTPForwardDestinationsRes interface {
@@ -393,12 +425,12 @@ type ListTenantSuppressionsRes interface {
 	listTenantSuppressionsRes()
 }
 
-type ListWebhookEndpointDeliveriesRes interface {
-	listWebhookEndpointDeliveriesRes()
-}
-
 type ListWebhookEndpointsRes interface {
 	listWebhookEndpointsRes()
+}
+
+type PublishListenerScriptRevisionRes interface {
+	publishListenerScriptRevisionRes()
 }
 
 type PutListenerMTARateLimitOverrideRes interface {
@@ -409,20 +441,20 @@ type PutTenantMTARateLimitOverrideRes interface {
 	putTenantMTARateLimitOverrideRes()
 }
 
-type ReorderRoutingRuleRes interface {
-	reorderRoutingRuleRes()
-}
-
 type ReplaceDomainRes interface {
 	replaceDomainRes()
 }
 
-type ReplaceRoutingRuleRes interface {
-	replaceRoutingRuleRes()
-}
-
 type ReplaceSendingDomainPolicyRes interface {
 	replaceSendingDomainPolicyRes()
+}
+
+type RevokeConnectedAppRes interface {
+	revokeConnectedAppRes()
+}
+
+type RollbackListenerScriptRes interface {
+	rollbackListenerScriptRes()
 }
 
 type RotateWebhookEndpointSecretRes interface {
@@ -441,10 +473,6 @@ type SetAutoReplyTemplateActiveRes interface {
 	setAutoReplyTemplateActiveRes()
 }
 
-type SetRoutingRuleActiveRes interface {
-	setRoutingRuleActiveRes()
-}
-
 type SetSMTPRelayActiveRes interface {
 	setSMTPRelayActiveRes()
 }
@@ -461,16 +489,20 @@ type SetWebhookEndpointActiveRes interface {
 	setWebhookEndpointActiveRes()
 }
 
+type SetWebhookEndpointCredentialRes interface {
+	setWebhookEndpointCredentialRes()
+}
+
+type SimulateListenerScriptRevisionRes interface {
+	simulateListenerScriptRevisionRes()
+}
+
 type UpdateAutoReplyTemplateRes interface {
 	updateAutoReplyTemplateRes()
 }
 
 type UpdateInboundRouteRes interface {
 	updateInboundRouteRes()
-}
-
-type UpdateListenerDefaultTerminalActionRes interface {
-	updateListenerDefaultTerminalActionRes()
 }
 
 type UpdateListenerNotificationsRes interface {
@@ -483,6 +515,10 @@ type UpdateListenerRes interface {
 
 type UpdateListenerRspamdScanningRes interface {
 	updateListenerRspamdScanningRes()
+}
+
+type UpdateListenerScriptBodyAccessRes interface {
+	updateListenerScriptBodyAccessRes()
 }
 
 type UpdateRecipientSetRes interface {

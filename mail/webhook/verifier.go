@@ -15,10 +15,11 @@ import (
 	"time"
 )
 
-// Webhook signature headers. HTTP header names are case-insensitive; these
+// Request signature headers. HTTP header names are case-insensitive; these
 // constants carry the canonical spelling used by mxRaven.
 const (
-	// HeaderWebhookID carries the delivery ID, which is the delivery task ID.
+	// HeaderWebhookID carries the request ID. It is a fresh UUID for every
+	// signed call.
 	HeaderWebhookID = "X-MxRaven-Webhook-ID"
 	// HeaderTimestamp carries the Unix signing time in seconds.
 	HeaderTimestamp = "X-MxRaven-Timestamp"
@@ -26,17 +27,32 @@ const (
 	HeaderSignature = "X-MxRaven-Signature"
 	// HeaderSignatureKID carries the signing key ID.
 	HeaderSignatureKID = "X-MxRaven-Signature-Kid"
+	// HeaderListener carries the listener whose routing script made the call.
+	// It is not part of the signed canonical request.
+	HeaderListener = "X-MxRaven-Listener"
+	// HeaderRevision carries the script revision that made the call. It is not
+	// part of the signed canonical request.
+	HeaderRevision = "X-MxRaven-Revision"
 )
 
 // ErrInvalidSignature reports that a request's signature did not match.
 var ErrInvalidSignature = errors.New("webhook: invalid signature")
+
+// ErrBodyTooLarge reports that a request body exceeded the configured limit.
+var ErrBodyTooLarge = errors.New("webhook: request body too large")
 
 const (
 	defaultTolerance   = 5 * time.Minute
 	defaultMaxBodySize = 1 << 20
 )
 
-// Verifier verifies the signature of an mxRaven webhook request.
+// Verifier verifies the signature of an mxRaven endpoint request.
+//
+// Routing scripts call tenant-registered endpoints with mx.http, and mxRaven
+// signs each call with the endpoint's key. The signature scheme is the one
+// mxRaven used for webhook deliveries, so this package still verifies it the
+// same way. The script decides the request body; parse the payload your
+// endpoint defines after verification.
 //
 // A Verifier is safe for concurrent use once constructed. Configure it with a
 // signing secret using [WithSecret] or with per-key secrets using [WithKey].
@@ -65,7 +81,7 @@ func WithSecret(secret string) VerifierOption {
 }
 
 // WithKey registers a signing secret for a specific signature key ID. Use it
-// to accept deliveries from more than one key, for example during rotation.
+// to accept calls signed by more than one key, for example during rotation.
 // The secret is used as literal key bytes.
 func WithKey(kid, secret string) VerifierOption {
 	return func(v *Verifier) error {
@@ -141,18 +157,6 @@ func (v *Verifier) Verify(r *http.Request) error {
 	return v.verify(r, body)
 }
 
-// VerifyAndDecode verifies r and decodes its payload in one step.
-func (v *Verifier) VerifyAndDecode(r *http.Request) (Event, error) {
-	body, err := v.readBody(r)
-	if err != nil {
-		return Event{}, err
-	}
-	if err := v.verify(r, body); err != nil {
-		return Event{}, err
-	}
-	return Decode(body)
-}
-
 // readBody reads and restores the request body, enforcing the configured size
 // limit.
 func (v *Verifier) readBody(r *http.Request) ([]byte, error) {
@@ -167,7 +171,7 @@ func (v *Verifier) readBody(r *http.Request) ([]byte, error) {
 		return nil, fmt.Errorf("webhook: read request body: %w", err)
 	}
 	if int64(len(body)) > v.maxBody {
-		return nil, fmt.Errorf("webhook: request body exceeds %d bytes", v.maxBody)
+		return nil, fmt.Errorf("%w: %d bytes exceeds the %d-byte limit", ErrBodyTooLarge, len(body), v.maxBody)
 	}
 	r.Body = io.NopCloser(bytes.NewReader(body))
 	return body, nil
@@ -178,6 +182,13 @@ func (v *Verifier) readBody(r *http.Request) ([]byte, error) {
 func (v *Verifier) verify(r *http.Request, body []byte) error {
 	if r.URL == nil {
 		return errors.New("webhook: request URL is missing")
+	}
+	// An inbound server request carries the authority in Request.Host, not in
+	// URL.Host. The signature covers the host the sender called, so fall back to
+	// it when URL.Host is empty.
+	target := *r.URL
+	if target.Host == "" {
+		target.Host = r.Host
 	}
 	webhookID := strings.TrimSpace(r.Header.Get(HeaderWebhookID))
 	if webhookID == "" {
@@ -219,7 +230,7 @@ func (v *Verifier) verify(r *http.Request, body []byte) error {
 	if err != nil {
 		return errors.New("webhook: malformed signature")
 	}
-	if !hmac.Equal(provided, signatureSum(secret, r.Method, r.URL, timestamp, webhookID, body)) {
+	if !hmac.Equal(provided, signatureSum(secret, r.Method, &target, timestamp, webhookID, body)) {
 		return ErrInvalidSignature
 	}
 	return nil

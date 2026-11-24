@@ -38,12 +38,13 @@
 //
 // Subpackages cover the remaining runtime surfaces:
 //
-//   - github.com/synqronlabs/mxraven-go/mail/webhook verifies and decodes
-//     DELIVER_WEBHOOK and NOTIFY_WEBHOOK deliveries.
+//   - github.com/synqronlabs/mxraven-go/mail/webhook verifies signed mx.http
+//     endpoint calls made by routing scripts.
 //   - github.com/synqronlabs/mxraven-go/mail/feedback submits recipient
 //     feedback to the mxRaven feedback service.
 //   - github.com/synqronlabs/mxraven-go/mail/notify consumes client
-//     notification events over NATS.
+//     notification events over NATS and downloads raw messages referenced by
+//     accepted events.
 //   - github.com/synqronlabs/mxraven-go/mail/mime parses inbound RFC 5322
 //     messages into headers, addresses, bodies, and attachments.
 //

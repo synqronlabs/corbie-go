@@ -14,7 +14,7 @@ func acceptAdminListener(admin.Listener)                           {}
 func acceptAdminAPIKey(admin.APIKey)                               {}
 func acceptAdminAuditLog(admin.AuditLog)                           {}
 func acceptAdminMailAnalyticsOverview(admin.MailAnalyticsOverview) {}
-func acceptAdminActionPayload(admin.DefaultTerminalActionPayload)  {}
+func acceptAdminScriptRevision(admin.ScriptRevision)               {}
 
 func TestGeneratedAliases(t *testing.T) {
 	acceptAPIDomain(admin.Domain{})
@@ -24,7 +24,7 @@ func TestGeneratedAliases(t *testing.T) {
 	acceptAdminAPIKey(api.APIKey{})
 	acceptAdminAuditLog(api.AuditLog{})
 	acceptAdminMailAnalyticsOverview(api.MailAnalyticsOverview{})
-	acceptAdminActionPayload(api.DefaultTerminalActionPayload{})
+	acceptAdminScriptRevision(api.ScriptRevision{})
 
 	if admin.DomainStatusVerified != api.DomainStatusVerified {
 		t.Errorf("DomainStatusVerified = %q, want %q", admin.DomainStatusVerified, api.DomainStatusVerified)
@@ -32,8 +32,8 @@ func TestGeneratedAliases(t *testing.T) {
 	if admin.ListenerTypeSubmission != api.ListenerTypeSubmission {
 		t.Errorf("ListenerTypeSubmission = %q, want %q", admin.ListenerTypeSubmission, api.ListenerTypeSubmission)
 	}
-	if admin.DefaultTerminalActionTypeDELIVER != api.DefaultTerminalActionTypeDELIVER {
-		t.Errorf("DefaultTerminalActionTypeDELIVER = %q, want %q", admin.DefaultTerminalActionTypeDELIVER, api.DefaultTerminalActionTypeDELIVER)
+	if admin.ScriptRevisionStatusDraft != api.ScriptRevisionStatusDraft {
+		t.Errorf("ScriptRevisionStatusDraft = %q, want %q", admin.ScriptRevisionStatusDraft, api.ScriptRevisionStatusDraft)
 	}
 	if admin.SuppressionReasonUnsubscribe != api.SuppressionReasonUnsubscribe {
 		t.Errorf("SuppressionReasonUnsubscribe = %q, want %q", admin.SuppressionReasonUnsubscribe, api.SuppressionReasonUnsubscribe)

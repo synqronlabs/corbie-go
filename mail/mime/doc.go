@@ -1,28 +1,24 @@
 // Package mime parses inbound RFC 5322 / MIME messages into headers, addresses,
 // text and HTML bodies, and decoded attachments.
 //
-// mxRaven webhook payloads describe inbound mail as JSON, and the full message
-// remains available as raw RFC 5322 bytes behind the payload's RawEmail
-// reference. [ParseEmail] turns those bytes into a structured [Email];
-// [FetchAndParseRawEmail] downloads the referenced message with
-// [github.com/synqronlabs/mxraven-go/mail/webhook.RawEmail.Fetch] and parses it
+// An accepted notification describes inbound mail as JSON, and the full
+// message remains available as raw RFC 5322 bytes behind the notification's
+// RawEmail reference. [ParseEmail] turns those bytes into a structured
+// [Email]; [FetchAndParseRawEmail] downloads the referenced message with
+// [github.com/synqronlabs/mxraven-go/mail/notify.RawEmail.Fetch] and parses it
 // in one step:
 //
-//	verifier, err := webhook.NewVerifier(webhook.WithSecret(signingSecret))
-//	if err != nil {
-//		return err
-//	}
-//	event, err := verifier.VerifyAndDecode(r)
-//	if err != nil {
-//		return err
-//	}
-//	if event.InboundEmail != nil {
-//		email, err := mime.FetchAndParseRawEmail(r.Context(), event.InboundEmail.RawEmail, nil)
+//	client.Consume(ctx, func(ctx context.Context, event notify.Event) error {
+//		if event.Accepted == nil || event.Accepted.RawEmail.AccessToken == "" {
+//			return nil
+//		}
+//		email, err := mime.FetchAndParseRawEmail(ctx, event.Accepted.RawEmail, nil)
 //		if err != nil {
 //			return err
 //		}
 //		log.Printf("%s: %d attachments", email.Subject, len(email.Attachments))
-//	}
+//		return nil
+//	})
 //
 // The parser is defensive: malformed messages yield the best available
 // interpretation rather than an error. It understands multipart/mixed,

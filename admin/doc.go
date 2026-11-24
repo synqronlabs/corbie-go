@@ -5,7 +5,7 @@
 // account self-service, billing, and signup operations are intentionally
 // excluded. This package adds the concerns that are awkward to express in
 // generated code: client construction, bearer authentication, typed API errors,
-// tenant-bound services, lazy pagination, and terminal-action payload helpers.
+// tenant-bound services, and lazy pagination.
 //
 // Most applications use a tenant-bound [Workspace]:
 //

@@ -52,6 +52,12 @@ type CreateAutoReplyTemplateParams struct {
 	Slug TenantSlug
 }
 
+// CreateConnectedAppParams is parameters of createConnectedApp operation.
+type CreateConnectedAppParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+}
+
 // CreateDomainParams is parameters of createDomain operation.
 type CreateDomainParams struct {
 	// Tenant slug.
@@ -70,18 +76,18 @@ type CreateListenerParams struct {
 	Slug TenantSlug
 }
 
-// CreateRecipientSetParams is parameters of createRecipientSet operation.
-type CreateRecipientSetParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateRoutingRuleParams is parameters of createRoutingRule operation.
-type CreateRoutingRuleParams struct {
+// CreateListenerScriptRevisionParams is parameters of createListenerScriptRevision operation.
+type CreateListenerScriptRevisionParams struct {
 	// Tenant slug.
 	Slug TenantSlug
 	// Listener identifier.
 	ListenerID uuid.UUID
+}
+
+// CreateRecipientSetParams is parameters of createRecipientSet operation.
+type CreateRecipientSetParams struct {
+	// Tenant slug.
+	Slug TenantSlug
 }
 
 // CreateSMTPForwardDestinationParams is parameters of createSMTPForwardDestination operation.
@@ -236,6 +242,14 @@ type DeleteListenerMTARateLimitOverrideParams struct {
 	ListenerID uuid.UUID
 }
 
+// DeleteListenerScriptParams is parameters of deleteListenerScript operation.
+type DeleteListenerScriptParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+}
+
 // DeleteRecipientSetParams is parameters of deleteRecipientSet operation.
 type DeleteRecipientSetParams struct {
 	// Tenant slug.
@@ -252,15 +266,6 @@ type DeleteRecipientSetMemberParams struct {
 	SetRef string
 	// Plain mailbox address without a display name.
 	EmailAddress string
-}
-
-// DeleteRoutingRuleParams is parameters of deleteRoutingRule operation.
-type DeleteRoutingRuleParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-	// Listener identifier.
-	ListenerID uuid.UUID
-	RuleID     uuid.UUID
 }
 
 // DeleteSMTPForwardDestinationParams is parameters of deleteSMTPForwardDestination operation.
@@ -313,6 +318,21 @@ type DeleteWebhookEndpointParams struct {
 	EndpointID uuid.UUID
 }
 
+// DeleteWebhookEndpointCredentialParams is parameters of deleteWebhookEndpointCredential operation.
+type DeleteWebhookEndpointCredentialParams struct {
+	// Tenant slug.
+	Slug       TenantSlug
+	EndpointID uuid.UUID
+}
+
+// ExportListenerScriptParams is parameters of exportListenerScript operation.
+type ExportListenerScriptParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+}
+
 // GetAutoReplyTemplateParams is parameters of getAutoReplyTemplate operation.
 type GetAutoReplyTemplateParams struct {
 	// Tenant slug.
@@ -335,6 +355,30 @@ type GetAutoReplyTemplateContentParams struct {
 	Slug TenantSlug
 	// Auto-reply template identifier.
 	TemplateID uuid.UUID
+}
+
+// GetConnectedAppParams is parameters of getConnectedApp operation.
+type GetConnectedAppParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Connected application installation identifier.
+	InstallationID uuid.UUID
+}
+
+// GetConnectedAppAuthorizationRequestParams is parameters of getConnectedAppAuthorizationRequest operation.
+type GetConnectedAppAuthorizationRequestParams struct {
+	ClientID    string
+	RedirectURI string
+	// Tenant slug.
+	Slug TenantSlug
+}
+
+// GetConnectedAppDeviceAuthorizationParams is parameters of getConnectedAppDeviceAuthorization operation.
+type GetConnectedAppDeviceAuthorizationParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Device authorization user code shown by the application.
+	UserCode string
 }
 
 // GetDomainParams is parameters of getDomain operation.
@@ -375,6 +419,23 @@ type GetListenerNotificationsParams struct {
 	Slug TenantSlug
 	// Listener identifier.
 	ListenerID uuid.UUID
+}
+
+// GetListenerScriptParams is parameters of getListenerScript operation.
+type GetListenerScriptParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+}
+
+// GetListenerScriptRevisionParams is parameters of getListenerScriptRevision operation.
+type GetListenerScriptRevisionParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+	Revision   int32
 }
 
 // GetMailAnalyticsActivityHeatmapParams is parameters of getMailAnalyticsActivityHeatmap operation.
@@ -475,15 +536,6 @@ type GetRecipientSetParams struct {
 	Slug TenantSlug
 	// Immutable tenant-scoped recipient-set reference.
 	SetRef string
-}
-
-// GetRoutingRuleParams is parameters of getRoutingRule operation.
-type GetRoutingRuleParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-	// Listener identifier.
-	ListenerID uuid.UUID
-	RuleID     uuid.UUID
 }
 
 // GetSMTPForwardDestinationParams is parameters of getSMTPForwardDestination operation.
@@ -647,6 +699,12 @@ type ListAutoReplyTemplatesParams struct {
 	Slug TenantSlug
 }
 
+// ListConnectedAppsParams is parameters of listConnectedApps operation.
+type ListConnectedAppsParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+}
+
 // ListDomainListenerGrantsParams is parameters of listDomainListenerGrants operation.
 type ListDomainListenerGrantsParams struct {
 	// Maximum number of resources to return.
@@ -706,6 +764,18 @@ type ListInboundRoutingOutcomesParams struct {
 	Slug TenantSlug
 }
 
+// ListListenerScriptRevisionsParams is parameters of listListenerScriptRevisions operation.
+type ListListenerScriptRevisionsParams struct {
+	// Maximum number of resources to return.
+	PageSize OptInt `json:",omitempty,omitzero"`
+	// Opaque continuation token returned by the previous page.
+	PageToken OptString `json:",omitempty,omitzero"`
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+}
+
 // ListListenersParams is parameters of listListeners operation.
 type ListListenersParams struct {
 	// Maximum number of resources to return.
@@ -718,8 +788,6 @@ type ListListenersParams struct {
 	ListenerType OptListenerType `json:",omitempty,omitzero"`
 	// Filter by traffic class.
 	StreamType OptListenerStreamType `json:",omitempty,omitzero"`
-	// Filter by fallback terminal action.
-	DefaultTerminalActionType OptDefaultTerminalActionType `json:",omitempty,omitzero"`
 	// Filter by inbound Rspamd scanning state.
 	RspamdScanningEnabled OptBool `json:",omitempty,omitzero"`
 	// Tenant slug.
@@ -754,21 +822,6 @@ type ListRecipientSetsParams struct {
 	Q OptString `json:",omitempty,omitzero"`
 	// Tenant slug.
 	Slug TenantSlug
-}
-
-// ListRoutingRulesParams is parameters of listRoutingRules operation.
-type ListRoutingRulesParams struct {
-	// Maximum number of resources to return.
-	PageSize OptInt `json:",omitempty,omitzero"`
-	// Opaque continuation token returned by the previous page.
-	PageToken  OptString                `json:",omitempty,omitzero"`
-	Q          OptString                `json:",omitempty,omitzero"`
-	ActionType OptRoutingRuleActionKind `json:",omitempty,omitzero"`
-	IsActive   OptBool                  `json:",omitempty,omitzero"`
-	// Tenant slug.
-	Slug TenantSlug
-	// Listener identifier.
-	ListenerID uuid.UUID
 }
 
 // ListSMTPForwardDestinationsParams is parameters of listSMTPForwardDestinations operation.
@@ -845,17 +898,6 @@ type ListTenantSuppressionsParams struct {
 	Slug TenantSlug
 }
 
-// ListWebhookEndpointDeliveriesParams is parameters of listWebhookEndpointDeliveries operation.
-type ListWebhookEndpointDeliveriesParams struct {
-	// Maximum number of resources to return.
-	PageSize OptInt `json:",omitempty,omitzero"`
-	// Opaque continuation token returned by the previous page.
-	PageToken OptString `json:",omitempty,omitzero"`
-	// Tenant slug.
-	Slug       TenantSlug
-	EndpointID uuid.UUID
-}
-
 // ListWebhookEndpointsParams is parameters of listWebhookEndpoints operation.
 type ListWebhookEndpointsParams struct {
 	// Maximum number of resources to return.
@@ -864,6 +906,15 @@ type ListWebhookEndpointsParams struct {
 	PageToken OptString `json:",omitempty,omitzero"`
 	// Tenant slug.
 	Slug TenantSlug
+}
+
+// PublishListenerScriptRevisionParams is parameters of publishListenerScriptRevision operation.
+type PublishListenerScriptRevisionParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+	Revision   int32
 }
 
 // PutListenerMTARateLimitOverrideParams is parameters of putListenerMTARateLimitOverride operation.
@@ -880,15 +931,6 @@ type PutTenantMTARateLimitOverrideParams struct {
 	Slug TenantSlug
 }
 
-// ReorderRoutingRuleParams is parameters of reorderRoutingRule operation.
-type ReorderRoutingRuleParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-	// Listener identifier.
-	ListenerID uuid.UUID
-	RuleID     uuid.UUID
-}
-
 // ReplaceDomainParams is parameters of replaceDomain operation.
 type ReplaceDomainParams struct {
 	// Tenant slug.
@@ -897,17 +939,24 @@ type ReplaceDomainParams struct {
 	DomainID uuid.UUID
 }
 
-// ReplaceRoutingRuleParams is parameters of replaceRoutingRule operation.
-type ReplaceRoutingRuleParams struct {
+// ReplaceSendingDomainPolicyParams is parameters of replaceSendingDomainPolicy operation.
+type ReplaceSendingDomainPolicyParams struct {
 	// Tenant slug.
 	Slug TenantSlug
 	// Listener identifier.
 	ListenerID uuid.UUID
-	RuleID     uuid.UUID
 }
 
-// ReplaceSendingDomainPolicyParams is parameters of replaceSendingDomainPolicy operation.
-type ReplaceSendingDomainPolicyParams struct {
+// RevokeConnectedAppParams is parameters of revokeConnectedApp operation.
+type RevokeConnectedAppParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Connected application installation identifier.
+	InstallationID uuid.UUID
+}
+
+// RollbackListenerScriptParams is parameters of rollbackListenerScript operation.
+type RollbackListenerScriptParams struct {
 	// Tenant slug.
 	Slug TenantSlug
 	// Listener identifier.
@@ -949,15 +998,6 @@ type SetAutoReplyTemplateActiveParams struct {
 	TemplateID uuid.UUID
 }
 
-// SetRoutingRuleActiveParams is parameters of setRoutingRuleActive operation.
-type SetRoutingRuleActiveParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-	// Listener identifier.
-	ListenerID uuid.UUID
-	RuleID     uuid.UUID
-}
-
 // SetSMTPRelayActiveParams is parameters of setSMTPRelayActive operation.
 type SetSMTPRelayActiveParams struct {
 	// Tenant slug.
@@ -986,6 +1026,22 @@ type SetWebhookEndpointActiveParams struct {
 	EndpointID uuid.UUID
 }
 
+// SetWebhookEndpointCredentialParams is parameters of setWebhookEndpointCredential operation.
+type SetWebhookEndpointCredentialParams struct {
+	// Tenant slug.
+	Slug       TenantSlug
+	EndpointID uuid.UUID
+}
+
+// SimulateListenerScriptRevisionParams is parameters of simulateListenerScriptRevision operation.
+type SimulateListenerScriptRevisionParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+	Revision   int32
+}
+
 // UpdateAutoReplyTemplateParams is parameters of updateAutoReplyTemplate operation.
 type UpdateAutoReplyTemplateParams struct {
 	// Tenant slug.
@@ -1010,14 +1066,6 @@ type UpdateListenerParams struct {
 	ListenerID uuid.UUID
 }
 
-// UpdateListenerDefaultTerminalActionParams is parameters of updateListenerDefaultTerminalAction operation.
-type UpdateListenerDefaultTerminalActionParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-	// Listener identifier.
-	ListenerID uuid.UUID
-}
-
 // UpdateListenerNotificationsParams is parameters of updateListenerNotifications operation.
 type UpdateListenerNotificationsParams struct {
 	// Tenant slug.
@@ -1028,6 +1076,14 @@ type UpdateListenerNotificationsParams struct {
 
 // UpdateListenerRspamdScanningParams is parameters of updateListenerRspamdScanning operation.
 type UpdateListenerRspamdScanningParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+}
+
+// UpdateListenerScriptBodyAccessParams is parameters of updateListenerScriptBodyAccess operation.
+type UpdateListenerScriptBodyAccessParams struct {
 	// Tenant slug.
 	Slug TenantSlug
 	// Listener identifier.

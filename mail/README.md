@@ -1,8 +1,8 @@
 # mxRaven Mail SDK
 
-A Go SDK for the mxRaven mail-facing runtime surfaces: SMTP submission,
-webhook verification and decoding, inbound message parsing, recipient feedback,
-and client notification consumption.
+A Go SDK for the mxRaven mail-facing runtime surfaces: SMTP submission, signed
+routing-script endpoint verification, inbound message parsing, recipient
+feedback, and client notification consumption.
 
 The library wraps the open-source
 [`github.com/synqronlabs/raven`](https://github.com/synqronlabs/raven) SMTP
@@ -257,13 +257,14 @@ Always call `Close` to release pooled connections.
 
 ## Subpackages
 
-- [`mail/webhook`](./webhook/README.md) verifies and decodes `DELIVER_WEBHOOK`
-  and `NOTIFY_WEBHOOK` deliveries, and downloads the raw message referenced by
-  an inbound-email payload.
+- [`mail/webhook`](./webhook/README.md) verifies signed `mx.http` endpoint calls
+  made by routing scripts.
 - [`mail/feedback`](./feedback/README.md) submits tenant spam/ham training and
   performs RFC 8058 one-click unsubscribes.
 - [`mail/notify`](./notify/README.md) consumes the listener's client
-  notification stream over NATS, using the same submission API key.
+  notification stream over NATS, using the same submission API key, downloads
+  the raw message referenced by an accepted event, and reports sampled MTA
+  routing-script faults.
 - [`mail/mime`](./mime/README.md) parses inbound RFC 5322 messages into headers,
   addresses, bodies, and attachments.
 
@@ -277,7 +278,7 @@ error or truncates the transaction:
   automatically quoted-printable encoded; `SendRaw` callers are responsible for
   their own line lengths.
 - 100 envelope recipients per transaction, counting `Bcc` and recipients added
-  by routing rules.
+  by the routing script.
 - Three `Received` headers retained.
 
 Reserved headers (`DKIM-Signature`, `Return-Path`, `Authentication-Results`,

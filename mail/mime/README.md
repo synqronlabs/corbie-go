@@ -1,8 +1,8 @@
 # mxRaven MIME Parsing SDK
 
 Inbound message parsing for the mxRaven mail runtime. It turns the raw RFC 5322
-bytes referenced by an inbound-email webhook payload into headers, addresses,
-text and HTML bodies, and decoded attachments.
+bytes referenced by an accepted notification into headers, addresses, text and
+HTML bodies, and decoded attachments.
 
 ## Install
 
@@ -30,35 +30,38 @@ if err != nil {
 fmt.Println(email.Subject, email.From, len(email.Attachments))
 ```
 
-An inbound-email webhook payload carries a `raw_email` reference rather than the
-message bytes. `FetchAndParseRawEmail` downloads, verifies, and parses it in one
-step using the webhook package's raw-email client:
+An accepted notification carries a `RawEmail` reference rather than the message
+bytes. `FetchAndParseRawEmail` downloads, verifies, and parses it in one step
+using the notify package's raw-email client:
 
 ```go
 import (
 	"context"
 
 	"github.com/synqronlabs/mxraven-go/mail/mime"
+	"github.com/synqronlabs/mxraven-go/mail/notify"
 )
 
-event, err := verifier.VerifyAndDecode(r)
-if err != nil {
-	return err
-}
-if event.InboundEmail != nil {
-	email, err := mime.FetchAndParseRawEmail(r.Context(), event.InboundEmail.RawEmail, nil)
+client.Consume(ctx, func(ctx context.Context, event notify.Event) error {
+	if event.Accepted == nil || event.Accepted.RawEmail.AccessToken == "" {
+		return nil
+	}
+	email, err := mime.FetchAndParseRawEmail(ctx, event.Accepted.RawEmail, nil)
 	if err != nil {
 		return err
 	}
 	for _, attachment := range email.Attachments {
 		fmt.Println(attachment.Filename, attachment.ContentType, len(attachment.Content))
 	}
-}
+	return nil
+})
 ```
 
-The download verifies the declared size and SHA-256 digest. The payload's
-short-lived bearer token is sent in the `Authorization` header and must not be
-logged. A nil `*http.Client` uses the fetch default.
+Raw-message access is granted to MTA listeners only, so a submission listener's
+accepted event has nothing to download. The download verifies the declared size
+and SHA-256 digest. The payload's short-lived bearer token is sent in the
+`Authorization` header and must not be logged. A nil `*http.Client` uses the
+fetch default.
 
 ## Parsed message
 

@@ -62,11 +62,12 @@ pagination, and options without `Opt*` wrappers. The generated types and
 operations live in `github.com/synqronlabs/mxraven-go/admin/api`.
 
 The ergonomic layer covers every tenant-bound resource family, including
-domains, listeners, API keys, routing rules, suppressions, recipient sets,
-auto-reply templates, forwarding destinations, inbound routes, relays, storage
-integrations, webhook endpoints, identity providers, quotas, rate limits, audit
-log, resource search, abuse control, and mail analytics. The embedded generated
-client remains available for escape hatches.
+domains, listeners, per-listener routing scripts, API keys, suppressions,
+recipient sets, auto-reply templates, forwarding destinations, inbound routes,
+relays, storage integrations, webhook endpoints, connected apps, identity
+providers, quotas, rate limits, audit log, resource search, abuse control, and
+mail analytics. The embedded generated client remains available for escape
+hatches.
 
 ## Scope
 
@@ -74,7 +75,7 @@ The SDK covers tenant-bound administration only. Platform-administrator,
 account self-service, billing, signup, and authentication operations are
 intentionally excluded, along with global/platform suppressions, platform
 resources, and platform commercial endpoints. The generated package currently
-exposes 127 operations, including stored auto-reply template content at
+exposes 136 operations, including stored auto-reply template content at
 `/v2/tenants/{slug}/auto-reply-templates/{template_id}/content` and the per-listener
 client notification setting at
 `/v2/tenants/{slug}/listeners/{listener_id}/notifications`.
@@ -276,33 +277,90 @@ locally before any request is sent.
 
 ## Listeners
 
-Listener operations cover creation, renaming, routing defaults, Rspamd scanning,
-and client notifications:
+Listener operations cover creation, renaming, Rspamd scanning, client
+notifications, and the listener's routing script:
 
 ```go
 listener, err := ws.Listeners.Create(ctx, admin.CreateListenerInput{
-	DisplayName:                  "Outbound transactional",
-	ListenerType:                 admin.ListenerTypeSubmission,
-	StreamType:                   admin.CreatableListenerStreamTypeTransactional,
-	DefaultTerminalActionType:    admin.DefaultTerminalActionTypeDELIVER,
-	DefaultTerminalActionPayload: admin.DeliverPayload(),
+	DisplayName:  "Outbound transactional",
+	ListenerType: admin.ListenerTypeSubmission,
+	StreamType:   admin.CreatableListenerStreamTypeTransactional,
 })
 if err != nil {
 	return err
 }
 
-payload, err := admin.RejectPayload(550, "5.1.1", "No such user")
+listener, err = ws.Listeners.SetRspamdScanning(ctx, listener.ID, true)
+```
+
+A new listener has no routing script and uses the listener-type default:
+submission listeners deliver through the shared pool, and MTA listeners drop
+after acceptance. The listener record reports the published revision in
+`ActiveScriptRevisionID` and whether the script may read the message body in
+`ScriptBodyAccess`.
+
+## Routing scripts
+
+Each listener runs one published Lua 5.4 routing script. Revisions are saved as
+drafts, compiled and validated immediately, simulated against a fixture, and
+published when publishable:
+
+```go
+script, err := ws.RoutingScripts.Get(ctx, listenerID)
 if err != nil {
 	return err
 }
-listener, err = ws.Listeners.SetDefaultTerminalAction(
-	ctx, listener.ID, admin.DefaultTerminalActionTypeREJECT, payload,
-)
+
+revision, err := ws.RoutingScripts.CreateRevision(ctx, listenerID, `
+function handle(mail, mx)
+  if mail.auth.dmarc.result == "fail" then
+    return mx.reject(550, "5.7.1", "DMARC policy")
+  end
+  return mx.deliver_shared()
+end`)
+if err != nil {
+	return err
+}
+if !revision.Publishable {
+	for _, diagnostic := range revision.Diagnostics {
+		log.Printf("%d:%d %s", diagnostic.Line, diagnostic.Column, diagnostic.Message)
+	}
+	return nil
+}
+
+result, err := ws.RoutingScripts.SimulateRevision(ctx, listenerID, revision.Revision, api.SimulateScriptRevisionRequest{
+	Fixture: api.NewOptSimulationFixture(api.SimulationFixture{MailFrom: api.NewOptString("sender@example.com")}),
+})
+if err != nil {
+	return err
+}
+if result.Fault.Set {
+	log.Printf("script fault: %s", result.Fault.Value.Message)
+}
+
+script, err = ws.RoutingScripts.PublishRevision(ctx, listenerID, revision.Revision)
 ```
 
-The payload helpers cover `DELIVER`, `DELIVER_DEDICATED`, `RELAY` and
-`SMARTHOST_RELAY`, `AUTO_REPLY`, `DROP`, and `REJECT`. The control plane still
-validates action-specific references and compatibility with the listener type.
+`ListRevisions` and `RevisionPages` iterate the retained revision history,
+`GetRevision` reads one revision's source and dependencies, `Export` renders the
+published source and manifest, `Rollback` makes a previously published revision
+live again, `Delete` unpublishes the script so the listener runs its
+listener-type default, and `SetBodyAccess` opts an MTA listener in or out of
+`mail.body:text()`. Runtimes pick up a published change within 30 seconds.
+
+The former routing-rule service and the listener default-terminal-action
+endpoint were removed. Publish a script instead. Webhook endpoint *deliveries*
+are also gone (`WebhookEndpoints.ListDeliveries` no longer exists): accepted
+messages, delivery attempts, and sampled MTA routing-script faults arrive on the
+client notification stream in [`mail/notify`](../mail/notify/README.md).
+Webhook endpoints remain as the destinations a script names in `mx.http`.
+
+An endpoint can authenticate to a third-party API instead of verifying
+mxRaven's signature: `WebhookEndpoints.SetCredential` stores a write-only
+credential and header name, while `DeleteCredential` removes it. While a
+credential is set, `mx.http` calls carry that header and no `X-MxRaven-*`
+signature headers. `WebhookEndpoint.CredentialHeader` reports the configured
+header, never the credential value.
 
 ## Resource services
 
@@ -314,7 +372,7 @@ keys, err := admin.Collect(ws.APIKeys.List(ctx, listenerID, admin.ListAPIKeysOpt
 
 key, err := ws.APIKeys.Create(ctx, listenerID)
 
-rules, err := admin.Collect(ws.RoutingRules.List(ctx, listenerID, admin.ListRoutingRulesOptions{}))
+revisions, err := admin.Collect(ws.RoutingScripts.ListRevisions(ctx, listenerID, admin.ListScriptRevisionsOptions{}))
 
 members, err := admin.Collect(ws.RecipientSets.ListMembers(ctx, setRef, admin.ListRecipientSetMembersOptions{
 	Search: "example.com",
@@ -330,10 +388,11 @@ overview, err := ws.MailAnalytics.GetOverview(ctx, admin.GetMailAnalyticsOvervie
 })
 ```
 
-Other generated services include `Suppressions`, `AutoReplyTemplates`,
+Other services include `RoutingScripts`, `Suppressions`, `AutoReplyTemplates`,
 `SMTPForwardDestinations`, `InboundRoutes`, `SMTPRelays`, `StorageIntegrations`,
-`WebhookEndpoints`, `IdentityProviders`, `Quotas`, `MTARateLimits`, `AuditLog`,
-`ResourceSearch`, `AbuseControl`, and `DedicatedIPPools`.
+`WebhookEndpoints`, `ConnectedApps`, `IdentityProviders`, `Quotas`,
+`MTARateLimits`, `AuditLog`, `ResourceSearch`, `AbuseControl`, and
+`DedicatedIPPools`.
 
 ### Model aliases
 
@@ -344,7 +403,7 @@ so most programs need only one import:
 domain := admin.Domain{ /* ... */ }
 status := admin.DomainStatusVerified
 listenerType := admin.ListenerTypeSubmission
-action := admin.DefaultTerminalActionTypeDELIVER
+scriptStatus := admin.ScriptRevisionStatusDraft
 ```
 
 The full generated surface remains available in `admin/api` for models that are

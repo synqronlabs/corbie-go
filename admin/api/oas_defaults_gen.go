@@ -17,3 +17,11 @@ func (s *CreateTenantIdentityProviderRequest) setDefaults() {
 		s.ProviderType.SetTo(val)
 	}
 }
+
+// setDefaults set default value of fields.
+func (s *SetWebhookEndpointCredentialRequest) setDefaults() {
+	{
+		val := string("Authorization")
+		s.Header.SetTo(val)
+	}
+}

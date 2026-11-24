@@ -38,6 +38,16 @@ func (s *WebhookEndpointsService) Delete(ctx context.Context, endpointID uuid.UU
 	return Check(res, err)
 }
 
+// DeleteCredential calls the DeleteWebhookEndpointCredential operation.
+//
+// Summary: Remove a webhook endpoint credential
+func (s *WebhookEndpointsService) DeleteCredential(ctx context.Context, endpointID uuid.UUID) (*api.WebhookEndpoint, error) {
+	params := api.DeleteWebhookEndpointCredentialParams{Slug: api.TenantSlug(s.slug)}
+	params.EndpointID = endpointID
+	res, err := s.client.DeleteWebhookEndpointCredential(ctx, params)
+	return resultPtr[api.WebhookEndpoint](res, err)
+}
+
 // Get calls the GetWebhookEndpoint operation.
 //
 // Summary: Get a webhook endpoint
@@ -122,72 +132,6 @@ func (o ListWebhookEndpointsOptions) apply(params *api.ListWebhookEndpointsParam
 	return nil
 }
 
-// ListDeliveries calls the ListWebhookEndpointDeliveries operation.
-//
-// Summary: List webhook endpoint deliveries
-//
-// Pages are fetched lazily as the sequence is consumed.
-func (s *WebhookEndpointsService) ListDeliveries(ctx context.Context, endpointID uuid.UUID, opts ListWebhookEndpointDeliveriesOptions) iter.Seq2[api.WebhookDelivery, error] {
-	params := api.ListWebhookEndpointDeliveriesParams{Slug: api.TenantSlug(s.slug)}
-	params.EndpointID = endpointID
-	if err := opts.apply(&params); err != nil {
-		return errorSeq[api.WebhookDelivery](err)
-	}
-	return paginate(ctx, opts.PageToken, func(ctx context.Context, token string) ([]api.WebhookDelivery, string, error) {
-		page, err := s.fetchListWebhookEndpointDeliveriesPage(ctx, params, token)
-		if err != nil {
-			return nil, "", err
-		}
-		return page.Items, page.NextToken, nil
-	})
-}
-
-// DeliveryPages returns a page-level iterator over the ListWebhookEndpointDeliveries operation.
-//
-// The first page is fetched when Next is called. Use [Pager.Page] for
-// the cursor metadata of the most recently loaded page.
-func (s *WebhookEndpointsService) DeliveryPages(endpointID uuid.UUID, opts ListWebhookEndpointDeliveriesOptions) *Pager[api.WebhookDelivery] {
-	params := api.ListWebhookEndpointDeliveriesParams{Slug: api.TenantSlug(s.slug)}
-	params.EndpointID = endpointID
-	if err := opts.apply(&params); err != nil {
-		return errorPager[api.WebhookDelivery](err)
-	}
-	return newPager(func(ctx context.Context, token string) (Page[api.WebhookDelivery], error) {
-		return s.fetchListWebhookEndpointDeliveriesPage(ctx, params, token)
-	})
-}
-
-func (s *WebhookEndpointsService) fetchListWebhookEndpointDeliveriesPage(ctx context.Context, params api.ListWebhookEndpointDeliveriesParams, token string) (Page[api.WebhookDelivery], error) {
-	pageParams := params
-	if token != "" {
-		pageParams.PageToken = api.NewOptString(token)
-	}
-	res, err := s.client.ListWebhookEndpointDeliveries(ctx, pageParams)
-	if err != nil {
-		return Page[api.WebhookDelivery]{}, err
-	}
-	page, ok := res.(pageResponse[api.WebhookDelivery])
-	if !ok {
-		return Page[api.WebhookDelivery]{}, problemError(res)
-	}
-	next, _ := NextPageToken(res)
-	previous, _ := PreviousPageToken(res)
-	last, _ := LastPageToken(res)
-	return Page[api.WebhookDelivery]{Items: page.GetResponse(), NextToken: next, PreviousToken: previous, LastToken: last}, nil
-}
-
-// ListWebhookEndpointDeliveriesOptions filters and paginates [WebhookEndpointsService.ListDeliveries].
-type ListWebhookEndpointDeliveriesOptions struct {
-	ListOptions
-}
-
-func (o ListWebhookEndpointDeliveriesOptions) apply(params *api.ListWebhookEndpointDeliveriesParams) error {
-	if err := o.ListOptions.apply(&params.PageSize); err != nil {
-		return err
-	}
-	return nil
-}
-
 // RotateSecret calls the RotateWebhookEndpointSecret operation.
 //
 // Summary: Rotate a webhook endpoint signing secret
@@ -205,6 +149,16 @@ func (s *WebhookEndpointsService) SetActive(ctx context.Context, endpointID uuid
 	params := api.SetWebhookEndpointActiveParams{Slug: api.TenantSlug(s.slug)}
 	params.EndpointID = endpointID
 	res, err := s.client.SetWebhookEndpointActive(ctx, &request, params)
+	return resultPtr[api.WebhookEndpoint](res, err)
+}
+
+// SetCredential calls the SetWebhookEndpointCredential operation.
+//
+// Summary: Set a webhook endpoint credential
+func (s *WebhookEndpointsService) SetCredential(ctx context.Context, endpointID uuid.UUID, request api.SetWebhookEndpointCredentialRequest) (*api.WebhookEndpoint, error) {
+	params := api.SetWebhookEndpointCredentialParams{Slug: api.TenantSlug(s.slug)}
+	params.EndpointID = endpointID
+	res, err := s.client.SetWebhookEndpointCredential(ctx, &request, params)
 	return resultPtr[api.WebhookEndpoint](res, err)
 }
 

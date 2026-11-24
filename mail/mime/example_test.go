@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 
 	"github.com/synqronlabs/mxraven-go/mail/mime"
-	"github.com/synqronlabs/mxraven-go/mail/webhook"
+	"github.com/synqronlabs/mxraven-go/mail/notify"
 )
 
 func ExampleParseEmail() {
@@ -34,7 +34,7 @@ func ExampleFetchAndParseRawEmail() {
 	}))
 	defer server.Close()
 
-	email, err := mime.FetchAndParseRawEmail(context.Background(), webhook.RawEmail{
+	email, err := mime.FetchAndParseRawEmail(context.Background(), notify.RawEmail{
 		URL:         server.URL,
 		AccessToken: "token",
 	}, nil)

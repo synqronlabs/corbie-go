@@ -4,6 +4,11 @@ A Go client for the mxRaven client notification stream. It consumes the durable
 mail events a listener publishes over NATS JetStream, using the same listener
 API key as SMTP submission.
 
+The notification stream is mxRaven's only push channel for mail events. Webhook
+deliveries were removed: an accepted message and every delivery attempt arrive
+here, and a routing script that wants to push to its own service calls that
+service with `mx.http` instead.
+
 ## Install
 
 ```sh
@@ -123,15 +128,20 @@ redelivered after the consumer's acknowledgement timeout.
 
 ## Events
 
-Both event kinds arrive on the listener's single durable consumer.
+Accepted, attempt, and fault events arrive on the listener's single durable
+consumer. The event kind is the final token of the NATS subject (`accepted`,
+`attempt`, or `fault`). When the subject is unavailable or unrecognized, the
+decoder probes the body: an attempt carries a `channel`, an accepted event
+carries a `routing_decision`, and a fault event carries a top-level `fault`.
+Payloads do not carry the removed `event_type` field; bodies that still do
+during the retention window decode normally.
 
 ### Accepted events
 
-An accepted event is the same payload mxRaven posts to a webhook endpoint, so it
-is decoded into `*webhook.InboundEmail`: task and listener identifiers, the
-mxRaven message reference, acceptance and occurrence timestamps, the routing
-decision, verdicts, the SMTP envelope, the parsed message summary and headers,
-and raw-message access.
+An accepted event is decoded into `*notify.AcceptedMessage`: task and listener
+identifiers, the mxRaven message reference, acceptance and occurrence
+timestamps, the routing-script decision, verdicts, the SMTP envelope, the parsed
+message summary and headers, and raw-message access.
 
 `MessageRef` is how an event is joined to a send the caller already performed.
 For an outbound listener it is the value a `Send` reported as
@@ -140,37 +150,99 @@ submission that produced it without inspecting headers or guessing from
 recency. `TaskID` is derived rather than reported and is not stable across a
 fan-out, so it is not a substitute.
 
+`RoutingDecision` records what the listener's Lua routing script did:
+
+| Field | Meaning |
+| --- | --- |
+| `TerminalAction` | The resolved terminal action, as a `notify.TerminalAction`. |
+| `UsedListenerDefault` | Whether the listener-type default applied because no script ran, the script staged no terminal, or it faulted. |
+| `ScriptRevisionID`, `ScriptRevision` | The published revision that ran. Both are empty/zero when no script ran. |
+| `Intents` | Executed non-terminal effects, in call order. |
+| `Skipped` | Non-terminal effects skipped by an execution-time check, with the reason. |
+| `Log` | The script's `mx.log` lines, at most 8 lines of 256 bytes each. |
+| `Fault` | The stable fault reason, message, and script line, when the default applied after a fault. |
+| `HTTPCalls` | Every `mx.http` audit record: endpoint, status, duration, sizes, error, and `Cached` when an identical earlier call in the same transaction answered it. Response bodies are never recorded. |
+
 ```go
 if event.Accepted != nil {
-	raw, err := event.Accepted.RawEmail.Fetch(ctx, nil)
-	if err != nil {
-		return err
+	decision := event.Accepted.RoutingDecision
+	fmt.Println(decision.TerminalAction, decision.ScriptRevision)
+	for _, line := range decision.Log {
+		fmt.Println("script:", line)
 	}
-	_ = raw
+	if decision.Fault != nil {
+		fmt.Println("script fault:", decision.Fault.Reason, decision.Fault.Message)
+	}
 }
 ```
 
 Raw-message access is granted to MTA listeners only; a submission listener's
-accepted event leaves the block empty. The embedded token is scoped to that one
-message and outlives the stream's 24-hour retention window.
+accepted event leaves `RawEmail` empty. The embedded token is scoped to that
+one message and outlives the stream's 24-hour retention window.
+
+```go
+if event.Accepted.RawEmail.AccessToken != "" {
+	raw, err := event.Accepted.RawEmail.Fetch(ctx, nil)
+	if err != nil {
+		return err
+	}
+	_ = raw // exact RFC 822 bytes; verified against size and SHA-256
+}
+```
+
+Treat `RawEmail.AccessToken` as a secret and do not log it. To decode the
+downloaded bytes into headers, addresses, bodies, and attachments, use
+[`mail/mime`](../mime/README.md): `mime.ParseEmail` parses bytes you already
+hold, and `mime.FetchAndParseRawEmail` downloads and parses in one step.
 
 ### Attempt events
 
-An attempt event reports one delivery attempt for an accepted message. A rule
-that chains side-effect actions reports each action it triggers, so one message
-can produce several attempt events. `AttemptEvent.Channel` names the worker:
+An attempt event reports one delivery attempt for an accepted message. A routing
+script that stages several effects reports each one, so one inbound message
+whose script forwards and archives produces an attempt event for each.
+`AttemptEvent.Channel` names the worker:
 
 | `Channel` | Reported by |
 | --- | --- |
 | `notify.ChannelSMTP` | SMTP delivery |
 | `notify.ChannelS3` | Object-storage write |
-| `notify.ChannelWebhook` | Webhook delivery |
 
 Every attempt carries `CorrelationID`, which is the `TaskID` of the accepted
 event for the message the attempt stems from. A submission listener's attempts
 already share the accepted event's `TaskID`. Every attempt also carries
 `MessageRef`, the message reference of the send, which groups the attempts of a
 fan-out without resolving their accepted events first.
+
+`AttemptEvent.Status` is one of `attempted`, `delivered`, `deferred`, `failed`,
+`expired`, or `suppressed` (SMTP only). The SMTP fields (`SourceIP`,
+`DestinationDomain`, `RemoteHost`, `SMTPCode`, `EnhancedStatusCode`, `Reason`,
+`RemoteResponse`, `CorrelationTaskID`) are meaningful for `smtp` attempts. The
+storage fields (`StorageRef`, `BucketName`, `ObjectKey`, `EndpointHost`,
+`StatusCode`, `ErrorCode`) are meaningful for `s3` attempts, where `StatusCode`
+is the storage HTTP response status.
+
+### Fault events
+
+An MTA listener's routing-script fault defers the message with a `451 4.3.0`
+reply, so no accepted event exists. `*notify.FaultEvent` carries the deferred
+transaction's `MessageRef`, envelope `MailFrom`, faulted `Recipient`, the
+`SMTPResponse` the sender received, the script revision, the `Fault` reason and
+message, the script's `Log` lines, and every `HTTPCalls` audit record.
+
+Fault events are sampled: each smtp-mta replica publishes at most one per script
+revision per minute. `SuppressedFaults` counts that revision's faults the
+replica did not report since its previous event, so one sample explains a broken
+revision without flooding the stream.
+
+```go
+if event.Fault != nil {
+	fault := event.Fault
+	fmt.Println(fault.ScriptRevision, fault.Fault.Reason, fault.SuppressedFaults)
+	for _, call := range fault.HTTPCalls {
+		fmt.Println(call.Endpoint, call.Status, call.Cached)
+	}
+}
+```
 
 ## Retention and delivery
 

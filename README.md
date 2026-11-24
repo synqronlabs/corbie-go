@@ -3,11 +3,11 @@
 The official Go SDK for [mxRaven](https://mxraven.com). It
 covers both sides of an integration:
 
-- **Control plane:** manage tenants, listeners, domains, routing rules,
-  webhook endpoints, suppressions, and analytics.
-- **Mail runtime:** submit mail over SMTP, receive and verify webhooks, parse
-  inbound messages, send recipient feedback, and consume client notification
-  events over NATS.
+- **Control plane:** manage tenants, listeners, domains, per-listener Lua
+  routing scripts, webhook endpoints, suppressions, and analytics.
+- **Mail runtime:** submit mail over SMTP, verify signed routing-script
+  endpoint calls, parse inbound messages, send recipient feedback, and consume
+  client notification events over NATS.
 
 ## Packages
 
@@ -16,7 +16,7 @@ covers both sides of an integration:
 | `admin` | `github.com/synqronlabs/mxraven-go/admin` | Client for the control-plane v2 HTTP API. |
 | `admin/api` | `github.com/synqronlabs/mxraven-go/admin/api` | Generated transport for the tenant-bound contract. |
 | `mail` | `github.com/synqronlabs/mxraven-go/mail` | SMTP submission. |
-| `mail/webhook` | `github.com/synqronlabs/mxraven-go/mail/webhook` | Webhook verification and decoding. |
+| `mail/webhook` | `github.com/synqronlabs/mxraven-go/mail/webhook` | Signed endpoint-call verification for routing scripts. |
 | `mail/feedback` | `github.com/synqronlabs/mxraven-go/mail/feedback` | Spam/ham learning and one-click unsubscribe. |
 | `mail/notify` | `github.com/synqronlabs/mxraven-go/mail/notify` | Client notification stream over NATS. |
 | `mail/mime` | `github.com/synqronlabs/mxraven-go/mail/mime` | Inbound RFC 5322 / MIME parsing. |
@@ -78,8 +78,9 @@ for domain, err := range ws.Domains.List(context.Background(), admin.ListDomains
 
 The base URL defaults to `admin.DefaultBaseURL`; use `WithBaseURL` for staging
 or self-hosted environments. `Workspace` exposes every tenant-bound resource
-family, including domains, listeners, suppressions, recipient sets, webhooks,
-identity providers, quotas, rate limits, and mail analytics. Facade-visible
+family, including domains, listeners, routing scripts, suppressions, recipient
+sets, webhook endpoints, connected apps, identity providers, quotas, rate
+limits, and mail analytics. Facade-visible
 models and enums are re-exported as `admin` aliases, and list services provide
 both lazy iterators and `Pages` methods for explicit page control. The embedded
 generated client remains available for escape hatches.
@@ -227,16 +228,17 @@ fmt.Println("accepted as", result.MessageRef)
 See the [`mail` README](./mail/README.md) for message composition, raw sending,
 retry de-duplication, limits, and options.
 
-## Webhooks (`mail/webhook`)
+## Signed endpoint calls (`mail/webhook`)
 
-`mail/webhook` verifies and decodes the two mxRaven webhook actions,
-`DELIVER_WEBHOOK` (a complete inbound message) and `NOTIFY_WEBHOOK` (delivery
-status from the SMTP or object-storage workers). Every delivery is signed with
-HMAC-SHA256 over a canonical request string and the signature headers
-`X-MxRaven-*`.
+Routing scripts call tenant-registered endpoints with `mx.http`, and mxRaven
+signs each call with the endpoint's signing secret using the same
+`X-MxRaven-*` scheme it used for webhook deliveries. The script decides the
+request body, so `mail/webhook` verifies the signature and stops there.
 
 ```go
 import (
+	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/synqronlabs/mxraven-go/mail/webhook"
@@ -247,38 +249,45 @@ if err != nil {
 	log.Fatal(err)
 }
 
-http.HandleFunc("/mxraven/webhook", func(w http.ResponseWriter, r *http.Request) {
-	event, err := verifier.VerifyAndDecode(r)
-	if err != nil {
-		http.Error(w, "invalid webhook", http.StatusUnauthorized)
+http.HandleFunc("/mxraven/risk-check", func(w http.ResponseWriter, r *http.Request) {
+	if err := verifier.Verify(r); err != nil {
+		status := http.StatusBadRequest
+		switch {
+		case errors.Is(err, webhook.ErrInvalidSignature):
+			status = http.StatusUnauthorized
+		case errors.Is(err, webhook.ErrBodyTooLarge):
+			status = http.StatusRequestEntityTooLarge
+		}
+		http.Error(w, "invalid request", status)
 		return
 	}
 
-	switch {
-	case event.InboundEmail != nil:
-		// DELIVER_WEBHOOK: full inbound message.
-		raw, err := event.InboundEmail.RawEmail.Fetch(r.Context(), nil)
-		if err != nil {
-			http.Error(w, "fetch failed", http.StatusBadGateway)
-			return
-		}
-		_ = raw
-	case event.DeliveryStatus != nil:
-		// NOTIFY_WEBHOOK: SMTP delivery status.
-	case event.StorageStatus != nil:
-		// NOTIFY_WEBHOOK: object-storage status.
+	// Parse the body your endpoint defines.
+	var payload RiskCheck
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		http.Error(w, "bad payload", http.StatusBadRequest)
+		return
 	}
+	_ = payload
 	w.WriteHeader(http.StatusNoContent)
 })
 ```
 
-The signing secret is shown only once, when the endpoint is created or its
-secret is rotated. See the [`webhook` README](./mail/webhook/README.md) for the
-signature scheme, payload examples, and delivery semantics.
+`Verify` reads and restores the body, so it can be decoded afterwards. The
+listener and revision headers identify the script call but are not signed; use
+them as context, not for authorization. Map signature mismatches to `401`,
+malformed requests to `400`, and oversized bodies to `413`. An endpoint with a
+stored credential receives that credential header and no signature, so validate
+it yourself. Webhook deliveries no longer exist: accepted messages, attempts,
+and sampled routing-script faults arrive on
+[client notifications](#client-notifications-mailnotify).
+
+See the [`webhook` README](./mail/webhook/README.md) for the signature scheme,
+headers, and key rotation.
 
 ## Inbound parsing (`mail/mime`)
 
-An inbound-email webhook carries a `raw_email` reference rather than the message
+An accepted notification carries a `RawEmail` reference rather than the message
 bytes. `mail/mime` downloads and parses it into headers, addresses, text and
 HTML bodies, and decoded attachments:
 
@@ -289,8 +298,8 @@ import (
 	"github.com/synqronlabs/mxraven-go/mail/mime"
 )
 
-if event.InboundEmail != nil {
-	email, err := mime.FetchAndParseRawEmail(context.Background(), event.InboundEmail.RawEmail, nil)
+if event.Accepted != nil && event.Accepted.RawEmail.AccessToken != "" {
+	email, err := mime.FetchAndParseRawEmail(context.Background(), event.Accepted.RawEmail, nil)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -299,6 +308,9 @@ if event.InboundEmail != nil {
 	}
 }
 ```
+
+Raw-message access is granted to MTA listeners only, so a submission listener's
+accepted event leaves the block empty.
 
 `mime.ParseEmail` parses bytes you already hold. The parser handles
 `multipart/mixed`, `multipart/alternative`, and `multipart/related`, decodes
@@ -391,9 +403,14 @@ if err != nil {
 }
 ```
 
-An accepted event reuses the webhook payload model, including raw-message access
-for MTA listeners. `Consume` acknowledges an event when its handler returns nil
-and retries it with backoff when the handler returns an error;
+An accepted event carries the parsed message, envelope, and the routing
+script's decision: the terminal action, revision, executed and skipped effects,
+log lines, and any fault. `RawEmail.Fetch` downloads the full message for an MTA
+listener. Attempt events report SMTP and object-storage delivery only; webhook
+delivery was removed. When an MTA routing script faults, the message is deferred
+and a sampled `notify.FaultEvent` reports the revision, fault, and script log
+instead of an accepted event. `Consume` acknowledges an event when its handler
+returns nil and retries it with backoff when the handler returns an error;
 `Client.Events` is an iterator for callers that acknowledge explicitly.
 
 Notifications are off by default and are enabled per listener with the `admin`
@@ -407,7 +424,7 @@ admin/                Control-plane SDK
   api/                Generated ogen transport (do not edit)
   *.go                Client, workspace services, errors, retries, pagination
 mail/                 SMTP submission SDK
-  webhook/            Webhook verification and decoding
+  webhook/            Signed endpoint-call verification
   feedback/           Spam/ham learning and one-click unsubscribe
   notify/             Client notification stream over NATS
   mime/               Inbound RFC 5322 / MIME parsing

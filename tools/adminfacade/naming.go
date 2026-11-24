@@ -139,7 +139,7 @@ var tagServices = map[string]serviceDef{
 	"Quotas":                    {Key: "quotas", Field: "Quotas", Type: "QuotasService"},
 	"Recipient Sets":            {Key: "recipientSets", Field: "RecipientSets", Type: "RecipientSetsService"},
 	"Resource Search":           {Key: "resourceSearch", Field: "ResourceSearch", Type: "ResourceSearchService"},
-	"Routing Rules":             {Key: "routingRules", Field: "RoutingRules", Type: "RoutingRulesService"},
+	"Routing Scripts":           {Key: "routingScripts", Field: "RoutingScripts", Type: "RoutingScriptsService", Handwritten: true},
 	"Sending Domain Policies":   {Key: "sendingDomainPolicies", Field: "SendingDomainPolicies", Type: "SendingDomainPoliciesService"},
 	"SMTP Forward Destinations": {Key: "smtpForwardDestinations", Field: "SMTPForwardDestinations", Type: "SMTPForwardDestinationsService"},
 	"SMTP Relays":               {Key: "smtpRelays", Field: "SMTPRelays", Type: "SMTPRelaysService"},
@@ -165,22 +165,31 @@ var dedicatedIPPoolsService = serviceDef{
 // handwrittenOperations maps generated operation names to the hand-written
 // facade method that covers them.
 var handwrittenOperations = map[string]string{
-	"GetTenant":                           "Tenant.Get",
-	"ListDomains":                         "Domains.List",
-	"CreateDomain":                        "Domains.Create",
-	"GetDomain":                           "Domains.Get",
-	"ReplaceDomain":                       "Domains.Replace",
-	"DeleteDomain":                        "Domains.Delete",
-	"ListDomainListenerGrants":            "Domains.ListListenerGrants",
-	"ListListeners":                       "Listeners.List",
-	"CreateListener":                      "Listeners.Create",
-	"GetListener":                         "Listeners.Get",
-	"UpdateListener":                      "Listeners.Update",
-	"DeleteListener":                      "Listeners.Delete",
-	"UpdateListenerDefaultTerminalAction": "Listeners.SetDefaultTerminalAction",
-	"UpdateListenerRspamdScanning":        "Listeners.SetRspamdScanning",
-	"GetListenerNotifications":            "Listeners.GetNotifications",
-	"UpdateListenerNotifications":         "Listeners.SetNotifications",
+	"GetTenant":                      "Tenant.Get",
+	"ListDomains":                    "Domains.List",
+	"CreateDomain":                   "Domains.Create",
+	"GetDomain":                      "Domains.Get",
+	"ReplaceDomain":                  "Domains.Replace",
+	"DeleteDomain":                   "Domains.Delete",
+	"ListDomainListenerGrants":       "Domains.ListListenerGrants",
+	"ListListeners":                  "Listeners.List",
+	"CreateListener":                 "Listeners.Create",
+	"GetListener":                    "Listeners.Get",
+	"UpdateListener":                 "Listeners.Update",
+	"DeleteListener":                 "Listeners.Delete",
+	"UpdateListenerRspamdScanning":   "Listeners.SetRspamdScanning",
+	"GetListenerNotifications":       "Listeners.GetNotifications",
+	"UpdateListenerNotifications":    "Listeners.SetNotifications",
+	"GetListenerScript":              "RoutingScripts.Get",
+	"CreateListenerScriptRevision":   "RoutingScripts.CreateRevision",
+	"GetListenerScriptRevision":      "RoutingScripts.GetRevision",
+	"ListListenerScriptRevisions":    "RoutingScripts.ListRevisions",
+	"SimulateListenerScriptRevision": "RoutingScripts.SimulateRevision",
+	"PublishListenerScriptRevision":  "RoutingScripts.PublishRevision",
+	"RollbackListenerScript":         "RoutingScripts.Rollback",
+	"DeleteListenerScript":           "RoutingScripts.Delete",
+	"ExportListenerScript":           "RoutingScripts.Export",
+	"UpdateListenerScriptBodyAccess": "RoutingScripts.SetBodyAccess",
 }
 
 var verbs = map[string]bool{
@@ -294,8 +303,9 @@ func familyTokens(service serviceDef) map[string]bool {
 		tokens["Set"] = true
 	case "ResourceSearch":
 		tokens["Resources"] = true
-	case "RoutingRules":
-		tokens["Rule"] = true
+	case "RoutingScripts":
+		tokens["Script"] = true
+		tokens["Revision"] = true
 	case "SendingDomainPolicies":
 		tokens["Policy"] = true
 	case "SMTPForwardDestinations":

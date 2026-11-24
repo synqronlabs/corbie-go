@@ -66,6 +66,20 @@ func encodeCreateAutoReplyTemplateRequest(
 	return nil
 }
 
+func encodeCreateConnectedAppRequest(
+	req *CreateConnectedAppInstallationRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCreateDomainRequest(
 	req *CreateDomainRequest,
 	r *http.Request,
@@ -108,8 +122,8 @@ func encodeCreateListenerRequest(
 	return nil
 }
 
-func encodeCreateRecipientSetRequest(
-	req *CreateRecipientSetRequest,
+func encodeCreateListenerScriptRevisionRequest(
+	req *CreateScriptRevisionRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -122,8 +136,8 @@ func encodeCreateRecipientSetRequest(
 	return nil
 }
 
-func encodeCreateRoutingRuleRequest(
-	req *CreateRoutingRuleRequest,
+func encodeCreateRecipientSetRequest(
+	req *CreateRecipientSetRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -402,36 +416,8 @@ func encodePutTenantMTARateLimitOverrideRequest(
 	return nil
 }
 
-func encodeReorderRoutingRuleRequest(
-	req *ReorderRoutingRuleRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeReplaceDomainRequest(
 	req *ReplaceDomainRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeReplaceRoutingRuleRequest(
-	req *ReplaceRoutingRuleRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -458,8 +444,8 @@ func encodeReplaceSendingDomainPolicyRequest(
 	return nil
 }
 
-func encodeSetAutoReplyTemplateActiveRequest(
-	req *SetAutoReplyTemplateActiveRequest,
+func encodeRollbackListenerScriptRequest(
+	req *RollbackListenerScriptRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -472,8 +458,8 @@ func encodeSetAutoReplyTemplateActiveRequest(
 	return nil
 }
 
-func encodeSetRoutingRuleActiveRequest(
-	req *SetRoutingRuleActiveRequest,
+func encodeSetAutoReplyTemplateActiveRequest(
+	req *SetAutoReplyTemplateActiveRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -542,6 +528,34 @@ func encodeSetWebhookEndpointActiveRequest(
 	return nil
 }
 
+func encodeSetWebhookEndpointCredentialRequest(
+	req *SetWebhookEndpointCredentialRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSimulateListenerScriptRevisionRequest(
+	req *SimulateScriptRevisionRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeUpdateAutoReplyTemplateRequest(
 	req *UpdateAutoReplyTemplateRequest,
 	r *http.Request,
@@ -584,20 +598,6 @@ func encodeUpdateListenerRequest(
 	return nil
 }
 
-func encodeUpdateListenerDefaultTerminalActionRequest(
-	req *UpdateListenerDefaultTerminalActionRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeUpdateListenerNotificationsRequest(
 	req *UpdateListenerNotificationsRequest,
 	r *http.Request,
@@ -614,6 +614,20 @@ func encodeUpdateListenerNotificationsRequest(
 
 func encodeUpdateListenerRspamdScanningRequest(
 	req *UpdateListenerRspamdScanningRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateListenerScriptBodyAccessRequest(
+	req *UpdateListenerScriptBodyAccessRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
