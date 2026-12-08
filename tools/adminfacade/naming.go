@@ -126,13 +126,15 @@ type serviceDef struct {
 
 var tagServices = map[string]serviceDef{
 	"Tenants":                   {Key: "tenant", Field: "Tenant", Type: "TenantService", Handwritten: true},
+	"Members":                   {Key: "members", Field: "Members", Type: "MembersService"},
+	"API tokens":                {Key: "apiTokens", Field: "APITokens", Type: "APITokensService"},
+	"Connected apps":            {Key: "connectedApps", Field: "ConnectedApps", Type: "ConnectedAppsService"},
 	"Domains":                   {Key: "domains", Field: "Domains", Type: "DomainsService", Handwritten: true},
 	"Listeners":                 {Key: "listeners", Field: "Listeners", Type: "ListenersService", Handwritten: true},
-	"Abuse Control":             {Key: "abuseControl", Field: "AbuseControl", Type: "AbuseControlService"},
-	"API Keys":                  {Key: "apiKeys", Field: "APIKeys", Type: "APIKeysService"},
+	"Listener credentials":      {Key: "listenerCredentials", Field: "ListenerCredentials", Type: "ListenerCredentialsService"},
+	"Deliverability":            {Key: "deliverability", Field: "Deliverability", Type: "DeliverabilityService"},
 	"Audit Log":                 {Key: "auditLog", Field: "AuditLog", Type: "AuditLogService"},
 	"Auto-reply Templates":      {Key: "autoReplyTemplates", Field: "AutoReplyTemplates", Type: "AutoReplyTemplatesService"},
-	"Identity Providers":        {Key: "identityProviders", Field: "IdentityProviders", Type: "IdentityProvidersService"},
 	"Inbound Routes":            {Key: "inboundRoutes", Field: "InboundRoutes", Type: "InboundRoutesService"},
 	"Mail Analytics":            {Key: "mailAnalytics", Field: "MailAnalytics", Type: "MailAnalyticsService"},
 	"MTA Rate Limits":           {Key: "mtaRateLimits", Field: "MTARateLimits", Type: "MTARateLimitsService"},
@@ -204,6 +206,7 @@ var verbs = map[string]bool{
 	"Put":         true,
 	"Reorder":     true,
 	"Replace":     true,
+	"Revoke":      true,
 	"Rotate":      true,
 	"Search":      true,
 	"Send":        true,
@@ -281,16 +284,14 @@ func familyTokens(service serviceDef) map[string]bool {
 	// Add common singular/plural variants.
 	field := service.Field
 	switch field {
-	case "APIKeys":
-		tokens["Key"] = true
+	case "APITokens":
+		tokens["Token"] = true
 	case "AutoReplyTemplates":
 		tokens["Template"] = true
 	case "Domains":
 		tokens["Domain"] = true
 	case "DedicatedIPPools":
 		tokens["Pool"] = true
-	case "IdentityProviders":
-		tokens["Provider"] = true
 	case "InboundRoutes":
 		tokens["Route"] = true
 	case "Listeners":

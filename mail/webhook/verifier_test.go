@@ -22,7 +22,7 @@ const (
 	testKID    = "whk_test"
 )
 
-// signRequest reproduces the mxRaven signing algorithm independently of the
+// signRequest reproduces the Corbie signing algorithm independently of the
 // package under test.
 func signRequest(t *testing.T, secret string, req *http.Request, body []byte, timestamp, webhookID string) string {
 	t.Helper()
@@ -51,7 +51,7 @@ func signRequest(t *testing.T, secret string, req *http.Request, body []byte, ti
 
 func signedRequest(t *testing.T, secret, body, timestamp string) *http.Request {
 	t.Helper()
-	req, err := http.NewRequest(http.MethodPost, "https://hooks.example.com/mxraven?tenant=acme", bytes.NewReader([]byte(body)))
+	req, err := http.NewRequest(http.MethodPost, "https://hooks.example.com/corbie?tenant=acme", bytes.NewReader([]byte(body)))
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
@@ -106,7 +106,7 @@ func TestVerifierUsesRequestHost(t *testing.T) {
 	// An http.Server request keeps the authority in Request.Host while URL.Host
 	// stays empty. Verification must sign the host the sender called.
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	req := httptest.NewRequest(http.MethodPost, "https://hooks.example.com/mxraven?tenant=acme", strings.NewReader(testBody))
+	req := httptest.NewRequest(http.MethodPost, "https://hooks.example.com/corbie?tenant=acme", strings.NewReader(testBody))
 	req.Header.Set(webhook.HeaderWebhookID, "task-123")
 	req.Header.Set(webhook.HeaderTimestamp, timestamp)
 	req.Header.Set(webhook.HeaderSignatureKID, testKID)

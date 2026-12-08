@@ -61,7 +61,7 @@ func TestNewValidation(t *testing.T) {
 
 func TestLearnSpam(t *testing.T) {
 	const (
-		username = "mxr_tx_ab12cd34ef56"
+		username = "crb_tx_ab12cd34ef56"
 		secret   = "supersecret"
 		rawMIME  = "From: a@example.com\r\nSubject: sample\r\n\r\nbody\r\n"
 	)

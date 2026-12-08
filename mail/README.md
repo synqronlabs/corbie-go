@@ -1,12 +1,12 @@
-# mxRaven Mail SDK
+# Corbie Mail SDK
 
-A Go SDK for the mxRaven mail-facing runtime surfaces: SMTP submission, signed
+A Go SDK for the Corbie mail-facing runtime surfaces: SMTP submission, signed
 routing-script endpoint verification, inbound message parsing, recipient
 feedback, and client notification consumption.
 
 The library wraps the open-source
 [`github.com/synqronlabs/raven`](https://github.com/synqronlabs/raven) SMTP
-client and message builder behind a small, mxRaven-specific API. Control-plane
+client and message builder behind a small, Corbie-specific API. Control-plane
 administration such as suppression lists, deliverability reporting, and mail
 analytics lives in the separate [`admin`](../admin) SDK.
 
@@ -33,8 +33,8 @@ import (
 
 func main() {
 	client, err := mail.New(
-		mail.WithAddress("smtp.mxraven.email", mail.DefaultAddressPort),
-		mail.WithCredentials("mxr_tx_ab12cd34ef56", "your-api-key-secret"),
+		mail.WithAddress("smtp.corbie.mx", mail.DefaultAddressPort),
+		mail.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -57,9 +57,9 @@ func main() {
 
 ## Authentication
 
-Submission authenticates with an mxRaven submission API key:
+Submission authenticates with a Corbie submission API key:
 
-- **Username** is the key's username, for example `mxr_tx_ab12cd34ef56`. The
+- **Username** is the key's username, for example `crb_tx_ab12cd34ef56`. The
   stream code (`tx`, `mk`, `sys`) is part of the username.
 - **Secret** is the key's secret, returned only when the key is created.
 
@@ -169,7 +169,7 @@ client always requires), otherwise the send is rejected.
 
 | Field | Description |
 | --- | --- |
-| `MessageRef` | mxRaven message reference parsed from the `250 2.0.0 accepted; message_ref=<uuid>` reply. |
+| `MessageRef` | Corbie message reference parsed from the `250 2.0.0 accepted; message_ref=<uuid>` reply. |
 | `Code`, `Message` | The final SMTP reply. `Message` is for humans and is not stable. |
 | `Recipients` | Per-recipient acceptance, when the server returned individual `RCPT` responses. |
 
@@ -177,7 +177,7 @@ client always requires), otherwise the send is rejected.
 
 ## Retrying and de-duplication
 
-mxRaven de-duplicates submissions **best effort** within its JetStream duplicate
+Corbie de-duplicates submissions **best effort** within its JetStream duplicate
 window, keyed on the message's `Message-ID` and scoped by tenant, listener, and
 recipient. It is not an exactly-once guarantee, and the SDK does not retry
 automatically.
@@ -253,11 +253,11 @@ Always call `Close` to release pooled connections.
 | `WithConnectTimeout(timeout time.Duration)` | TCP connect timeout. Default 30s. |
 | `WithLocalName(name string)` | EHLO name. Default `localhost`. |
 
-`DefaultAddressPort` is the mxRaven submission port (587).
+`DefaultAddressPort` is the Corbie submission port (587).
 
 ## Subpackages
 
-- [`mail/webhook`](./webhook/README.md) verifies signed `mx.http` endpoint calls
+- [`mail/webhook`](./webhook/README.md) verifies signed `corbie.http` endpoint calls
   made by routing scripts.
 - [`mail/feedback`](./feedback/README.md) submits tenant spam/ham training and
   performs RFC 8058 one-click unsubscribes.

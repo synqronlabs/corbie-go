@@ -15,7 +15,7 @@ import (
 // defaultHTTPTimeout bounds non-streaming feedback requests.
 const defaultHTTPTimeout = 30 * time.Second
 
-// Client calls the mxRaven feedback service.
+// Client calls the Corbie feedback service.
 //
 // A Client is safe for concurrent use.
 type Client struct {
@@ -58,7 +58,7 @@ func New(opts ...Option) (*Client, error) {
 }
 
 // WithBaseURL sets the feedback service base URL, for example
-// "https://api.mxraven.com". The value must not be empty.
+// "https://api.corbie.sh". The value must not be empty.
 func WithBaseURL(baseURL string) Option {
 	return func(cfg *config) error {
 		if strings.TrimSpace(baseURL) == "" {
@@ -135,7 +135,7 @@ func (c *Client) LearnHam(ctx context.Context, rawMIME io.Reader) (*LearningResu
 
 // Learn submits one training example with the given disposition.
 //
-// rawMIME must be the exact raw RFC 822 bytes that mxRaven processed; the
+// rawMIME must be the exact raw RFC 822 bytes that Corbie processed; the
 // service matches them against stored evidence by SHA-256. A message with no
 // matching evidence returns an [*Error] with Status 404.
 func (c *Client) Learn(ctx context.Context, disposition Disposition, rawMIME io.Reader) (*LearningResult, error) {

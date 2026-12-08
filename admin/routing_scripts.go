@@ -150,7 +150,7 @@ func (s *RoutingScriptsService) fetchRevisionPage(ctx context.Context, params ap
 
 // SimulateRevision runs a revision against a synthesized fixture.
 //
-// mx.http calls answer from the supplied stubs instead of making real
+// corbie.http calls answer from the supplied stubs instead of making real
 // requests, and recipient sets come from the request. Nothing is delivered or
 // stored. Use it to check a draft before publishing it.
 func (s *RoutingScriptsService) SimulateRevision(ctx context.Context, listenerID uuid.UUID, revision int32, request api.SimulateScriptRevisionRequest) (*api.ScriptSimulationResult, error) {

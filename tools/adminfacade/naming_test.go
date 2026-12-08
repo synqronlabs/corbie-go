@@ -8,8 +8,13 @@ func TestMethodName(t *testing.T) {
 		service   serviceDef
 		want      string
 	}{
-		{operation: "ListAPIKeys", service: tagServices["API Keys"], want: "List"},
-		{operation: "CreateAPIKey", service: tagServices["API Keys"], want: "Create"},
+		{operation: "ListMembers", service: tagServices["Members"], want: "List"},
+		{operation: "ListAPITokens", service: tagServices["API tokens"], want: "List"},
+		{operation: "CreateAPIToken", service: tagServices["API tokens"], want: "Create"},
+		{operation: "RevokeAPIToken", service: tagServices["API tokens"], want: "Revoke"},
+		{operation: "ListConnectedApps", service: tagServices["Connected apps"], want: "List"},
+		{operation: "ListListenerCredentials", service: tagServices["Listener credentials"], want: "List"},
+		{operation: "CreateListenerCredential", service: tagServices["Listener credentials"], want: "CreateCredential"},
 		{operation: "ListRecipientSetMembers", service: tagServices["Recipient Sets"], want: "ListMembers"},
 		{operation: "BatchAddRecipientSetMembers", service: tagServices["Recipient Sets"], want: "BatchAddMembers"},
 		{operation: "GetAutoReplyTemplateContent", service: tagServices["Auto-reply Templates"], want: "GetContent"},
@@ -19,13 +24,8 @@ func TestMethodName(t *testing.T) {
 		{operation: "GetTenantMTARateLimitOverride", service: tagServices["MTA Rate Limits"], want: "GetOverride"},
 		{operation: "GetListenerMTARateLimitOverride", service: tagServices["MTA Rate Limits"], want: "GetListenerOverride"},
 		{operation: "GetTenantQuotas", service: tagServices["Quotas"], want: "Get"},
-		{operation: "GetTenantIdentityProvisioning", service: tagServices["Identity Providers"], want: "GetProvisioning"},
-		{operation: "CreateTenantAzureADIdentityProvider", service: tagServices["Identity Providers"], want: "CreateAzureAD"},
-		{operation: "CreateTenantGitHubEnterpriseServerIdentityProvider", service: tagServices["Identity Providers"], want: "CreateGitHubEnterpriseServer"},
-		{operation: "CreateTenantSAMLIdentityProvider", service: tagServices["Identity Providers"], want: "CreateSAML"},
 		{operation: "SearchTenantResources", service: tagServices["Resource Search"], want: "Search"},
 		{operation: "ListTenantDedicatedIPPools", service: dedicatedIPPoolsService, want: "List"},
-		{operation: "ListTenantDeliverabilityFindings", service: tagServices["Abuse Control"], want: "ListDeliverabilityFindings"},
 		{operation: "ListAuditLog", service: tagServices["Audit Log"], want: "List"},
 		{operation: "ListInboundRoutingOutcomes", service: tagServices["Audit Log"], want: "ListInboundRoutingOutcomes"},
 		{operation: "GetMailAnalyticsActivityHeatmap", service: tagServices["Mail Analytics"], want: "GetActivityHeatmap"},
@@ -47,7 +47,6 @@ func TestPageMethodName(t *testing.T) {
 		"ListDeliveries":             "DeliveryPages",
 		"ListListenerGrants":         "ListenerGrantPages",
 		"ListInboundRoutingOutcomes": "InboundRoutingOutcomePages",
-		"ListDeliverabilityFindings": "DeliverabilityFindingPages",
 		"ListDedicatedIPPools":       "DedicatedIPPoolPages",
 	}
 	for input, want := range tests {

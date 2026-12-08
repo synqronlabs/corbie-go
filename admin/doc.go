@@ -1,4 +1,4 @@
-// Package admin is a Go client for the mxRaven control-plane v2 HTTP API.
+// Package admin is a Go client for the Corbie control-plane v1 HTTP API.
 //
 // The transport in the admin/api subpackage is generated from a tenant-only
 // subset of the authoritative OpenAPI contract. Platform-administrator,
@@ -56,7 +56,7 @@
 //
 //	go generate ./admin
 //
-//go:generate go run github.com/synqronlabs/corbie-go/tools/openapifilter -input ../openapi/v2 -output ../openapi/public/v2
-//go:generate go run github.com/ogen-go/ogen/cmd/ogen@v1.24.0 -config ogen.yaml -target api -package api -clean ../openapi/public/v2/openapi.yaml
-//go:generate go run github.com/synqronlabs/corbie-go/tools/adminfacade -api ./api -openapi ../openapi/public/v2 -output .
+//go:generate go run github.com/synqronlabs/corbie-go/tools/openapifilter -input ../openapi/corbie -output ../openapi/public/corbie
+//go:generate go run github.com/ogen-go/ogen/cmd/ogen@v1.24.0 -config ogen.yaml -target api -package api -clean ../openapi/public/corbie/openapi.yaml
+//go:generate go run github.com/synqronlabs/corbie-go/tools/adminfacade -api ./api -openapi ../openapi/public/corbie -output .
 package admin

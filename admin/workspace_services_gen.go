@@ -6,30 +6,32 @@ package admin
 //
 // Obtain it from [Client.Workspace]; do not construct it directly.
 type WorkspaceServices struct {
-	// APIKeys provides access to the API Keys resource family.
-	APIKeys *APIKeysService
-	// AbuseControl provides access to the Abuse Control resource family.
-	AbuseControl *AbuseControlService
+	// APITokens provides access to the API tokens resource family.
+	APITokens *APITokensService
 	// AuditLog provides access to the Audit Log resource family.
 	AuditLog *AuditLogService
 	// AutoReplyTemplates provides access to the Auto-reply Templates resource family.
 	AutoReplyTemplates *AutoReplyTemplatesService
-	// ConnectedApps provides access to the Connected Apps resource family.
+	// ConnectedApps provides access to the Connected apps resource family.
 	ConnectedApps *ConnectedAppsService
 	// DedicatedIPPools provides access to the Dedicated IP Pools resource family.
 	DedicatedIPPools *DedicatedIPPoolsService
+	// Deliverability provides access to the Deliverability resource family.
+	Deliverability *DeliverabilityService
 	// Domains provides access to the Domains resource family.
 	Domains *DomainsService
-	// IdentityProviders provides access to the Identity Providers resource family.
-	IdentityProviders *IdentityProvidersService
 	// InboundRoutes provides access to the Inbound Routes resource family.
 	InboundRoutes *InboundRoutesService
+	// ListenerCredentials provides access to the Listener credentials resource family.
+	ListenerCredentials *ListenerCredentialsService
 	// Listeners provides access to the Listeners resource family.
 	Listeners *ListenersService
 	// MTARateLimits provides access to the MTA Rate Limits resource family.
 	MTARateLimits *MTARateLimitsService
 	// MailAnalytics provides access to the Mail Analytics resource family.
 	MailAnalytics *MailAnalyticsService
+	// Members provides access to the Members resource family.
+	Members *MembersService
 	// Quotas provides access to the Quotas resource family.
 	Quotas *QuotasService
 	// RecipientSets provides access to the Recipient Sets resource family.
@@ -57,18 +59,19 @@ type WorkspaceServices struct {
 // newWorkspaceServices constructs the service set for a workspace.
 func newWorkspaceServices(client *Client, slug string) *WorkspaceServices {
 	return &WorkspaceServices{
-		APIKeys:                 &APIKeysService{client: client, slug: slug},
-		AbuseControl:            &AbuseControlService{client: client, slug: slug},
+		APITokens:               &APITokensService{client: client, slug: slug},
 		AuditLog:                &AuditLogService{client: client, slug: slug},
 		AutoReplyTemplates:      &AutoReplyTemplatesService{client: client, slug: slug},
 		ConnectedApps:           &ConnectedAppsService{client: client, slug: slug},
 		DedicatedIPPools:        &DedicatedIPPoolsService{client: client, slug: slug},
+		Deliverability:          &DeliverabilityService{client: client, slug: slug},
 		Domains:                 &DomainsService{client: client, slug: slug},
-		IdentityProviders:       &IdentityProvidersService{client: client, slug: slug},
 		InboundRoutes:           &InboundRoutesService{client: client, slug: slug},
+		ListenerCredentials:     &ListenerCredentialsService{client: client, slug: slug},
 		Listeners:               &ListenersService{client: client, slug: slug},
 		MTARateLimits:           &MTARateLimitsService{client: client, slug: slug},
 		MailAnalytics:           &MailAnalyticsService{client: client, slug: slug},
+		Members:                 &MembersService{client: client, slug: slug},
 		Quotas:                  &QuotasService{client: client, slug: slug},
 		RecipientSets:           &RecipientSetsService{client: client, slug: slug},
 		ResourceSearch:          &ResourceSearchService{client: client, slug: slug},

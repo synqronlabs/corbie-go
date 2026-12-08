@@ -11,7 +11,7 @@ func acceptAdminDomain(admin.Domain)                               {}
 func acceptAPIDomain(api.Domain)                                   {}
 func acceptAdminTenant(admin.Tenant)                               {}
 func acceptAdminListener(admin.Listener)                           {}
-func acceptAdminAPIKey(admin.APIKey)                               {}
+func acceptAdminListenerCredential(admin.ListenerCredential)       {}
 func acceptAdminAuditLog(admin.AuditLog)                           {}
 func acceptAdminMailAnalyticsOverview(admin.MailAnalyticsOverview) {}
 func acceptAdminScriptRevision(admin.ScriptRevision)               {}
@@ -21,7 +21,7 @@ func TestGeneratedAliases(t *testing.T) {
 	acceptAdminDomain(api.Domain{})
 	acceptAdminTenant(api.Tenant{})
 	acceptAdminListener(api.Listener{})
-	acceptAdminAPIKey(api.APIKey{})
+	acceptAdminListenerCredential(api.ListenerCredential{})
 	acceptAdminAuditLog(api.AuditLog{})
 	acceptAdminMailAnalyticsOverview(api.MailAnalyticsOverview{})
 	acceptAdminScriptRevision(api.ScriptRevision{})

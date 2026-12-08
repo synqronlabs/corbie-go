@@ -1,6 +1,6 @@
-# mxRaven Admin SDK
+# Corbie Admin SDK
 
-A Go client for the mxRaven control-plane v2 HTTP API.
+A Go client for the Corbie control-plane v1 HTTP API.
 
 The SDK exposes tenant-scoped administration operations generated from the
 authoritative OpenAPI contract, plus a tenant-bound service layer that provides
@@ -62,12 +62,12 @@ pagination, and options without `Opt*` wrappers. The generated types and
 operations live in `github.com/synqronlabs/corbie-go/admin/api`.
 
 The ergonomic layer covers every tenant-bound resource family, including
-domains, listeners, per-listener routing scripts, API keys, suppressions,
-recipient sets, auto-reply templates, forwarding destinations, inbound routes,
-relays, storage integrations, webhook endpoints, connected apps, identity
-providers, quotas, rate limits, audit log, resource search, abuse control, and
-mail analytics. The embedded generated client remains available for escape
-hatches.
+members and invites, API tokens, domains, listeners and listener credentials,
+per-listener routing scripts, suppressions, recipient sets, auto-reply
+templates, forwarding destinations, inbound routes, relays, storage
+integrations, webhook endpoints, connected apps, deliverability, quotas, rate
+limits, audit log, resource search, and mail analytics. The embedded generated
+client remains available for escape hatches.
 
 ## Scope
 
@@ -75,10 +75,10 @@ The SDK covers tenant-bound administration only. Platform-administrator,
 account self-service, billing, signup, and authentication operations are
 intentionally excluded, along with global/platform suppressions, platform
 resources, and platform commercial endpoints. The generated package currently
-exposes 136 operations, including stored auto-reply template content at
-`/v2/tenants/{slug}/auto-reply-templates/{template_id}/content` and the per-listener
+exposes 121 operations, including stored auto-reply template content at
+`/v1/tenants/{slug}/auto-reply-templates/{template_id}/content` and the per-listener
 client notification setting at
-`/v2/tenants/{slug}/listeners/{listener_id}/notifications`.
+`/v1/tenants/{slug}/listeners/{listener_id}/notifications`.
 
 ## Authentication
 
@@ -249,7 +249,7 @@ if err := pager.Err(); err != nil {
 Child-resource services use the same pattern:
 
 ```go
-pager := ws.APIKeys.Pages(listenerID, admin.ListAPIKeysOptions{})
+pager := ws.ListenerCredentials.Pages(listenerID, admin.ListListenerCredentialsOptions{})
 ```
 
 `Pager.Page`, `Pager.PreviousToken`, and `Pager.LastToken` expose the cursor
@@ -312,11 +312,11 @@ if err != nil {
 }
 
 revision, err := ws.RoutingScripts.CreateRevision(ctx, listenerID, `
-function handle(mail, mx)
+function handle(mail, corbie)
   if mail.auth.dmarc.result == "fail" then
-    return mx.reject(550, "5.7.1", "DMARC policy")
+    return corbie.reject{ text = "DMARC policy", reason = "dmarc" }
   end
-  return mx.deliver_shared()
+  return corbie.deliver:shared()
 end`)
 if err != nil {
 	return err
@@ -353,12 +353,12 @@ endpoint were removed. Publish a script instead. Webhook endpoint *deliveries*
 are also gone (`WebhookEndpoints.ListDeliveries` no longer exists): accepted
 messages, delivery attempts, and sampled MTA routing-script faults arrive on the
 client notification stream in [`mail/notify`](../mail/notify/README.md).
-Webhook endpoints remain as the destinations a script names in `mx.http`.
+Webhook endpoints remain as the destinations a script names in `corbie.http`.
 
 An endpoint can authenticate to a third-party API instead of verifying
-mxRaven's signature: `WebhookEndpoints.SetCredential` stores a write-only
+Corbie's signature: `WebhookEndpoints.SetCredential` stores a write-only
 credential and header name, while `DeleteCredential` removes it. While a
-credential is set, `mx.http` calls carry that header and no `X-MxRaven-*`
+credential is set, `corbie.http` calls carry that header and no `X-Corbie-*`
 signature headers. `WebhookEndpoint.CredentialHeader` reports the configured
 header, never the credential value.
 
@@ -368,13 +368,13 @@ Every tenant-bound family is reachable from `Workspace`. Child resources take
 their parent identifier as an argument:
 
 ```go
-keys, err := admin.Collect(ws.APIKeys.List(ctx, listenerID, admin.ListAPIKeysOptions{}))
+credentials, err := admin.Collect(ws.ListenerCredentials.List(ctx, listenerID, admin.ListListenerCredentialsOptions{}))
 
-key, err := ws.APIKeys.Create(ctx, listenerID)
+credential, err := ws.ListenerCredentials.CreateCredential(ctx, listenerID)
 
 revisions, err := admin.Collect(ws.RoutingScripts.ListRevisions(ctx, listenerID, admin.ListScriptRevisionsOptions{}))
 
-members, err := admin.Collect(ws.RecipientSets.ListMembers(ctx, setRef, admin.ListRecipientSetMembersOptions{
+recipients, err := admin.Collect(ws.RecipientSets.ListMembers(ctx, setRef, admin.ListRecipientSetMembersOptions{
 	Search: "example.com",
 }))
 ```
@@ -388,11 +388,11 @@ overview, err := ws.MailAnalytics.GetOverview(ctx, admin.GetMailAnalyticsOvervie
 })
 ```
 
-Other services include `RoutingScripts`, `Suppressions`, `AutoReplyTemplates`,
+Other services include `Members`, `APITokens`, `ListenerCredentials`,
+`RoutingScripts`, `Suppressions`, `AutoReplyTemplates`,
 `SMTPForwardDestinations`, `InboundRoutes`, `SMTPRelays`, `StorageIntegrations`,
-`WebhookEndpoints`, `ConnectedApps`, `IdentityProviders`, `Quotas`,
-`MTARateLimits`, `AuditLog`, `ResourceSearch`, `AbuseControl`, and
-`DedicatedIPPools`.
+`WebhookEndpoints`, `ConnectedApps`, `Deliverability`, `Quotas`,
+`MTARateLimits`, `AuditLog`, `ResourceSearch`, and `DedicatedIPPools`.
 
 ### Model aliases
 
@@ -426,7 +426,7 @@ not part of a facade signature.
 
 `admin/api` is generated and must never be edited by hand. The authoritative
 OpenAPI contract is proprietary and is not committed; copy it to
-`openapi/v2/` and regenerate:
+`openapi/corbie/` and regenerate:
 
 ```sh
 go generate ./admin
@@ -439,5 +439,5 @@ regenerate the ergonomic facade. See `admin/doc.go` and `admin/ogen.yaml`.
 To verify committed facade files without rewriting them:
 
 ```sh
-go run ./tools/adminfacade -api ./admin/api -openapi ./openapi/public/v2 -output ./admin -check
+go run ./tools/adminfacade -api ./admin/api -openapi ./openapi/public/corbie -output ./admin -check
 ```

@@ -65,7 +65,7 @@ type config struct {
 	errorHandler func(error)
 }
 
-// New connects to the mxRaven client notification tier and returns a Client
+// New connects to the Corbie client notification tier and returns a Client
 // bound to one listener's durable consumer.
 //
 // A WebSocket URL, the listener's API key, and the listener identifier are
@@ -128,7 +128,7 @@ func New(opts ...Option) (*Client, error) {
 }
 
 // WithURL sets the client notification tier WebSocket URL, for example
-// "wss://notifications.mxraven.com". Only the ws and wss schemes are accepted.
+// "wss://nats.corbie.sh". Only the ws and wss schemes are accepted.
 func WithURL(url string) Option {
 	return func(cfg *config) error {
 		if strings.TrimSpace(url) == "" {
@@ -140,7 +140,7 @@ func WithURL(url string) Option {
 }
 
 // WithCredentials sets the listener API key used to authenticate. The username
-// is the key's prefix, for example "mxr_tx_ab12cd34ef56", and the secret is the
+// is the key's prefix, for example "crb_tx_ab12cd34ef56", and the secret is the
 // key's secret.
 //
 // Both values must be non-empty.
@@ -373,7 +373,7 @@ func natsOptions(cfg config) []nats.Option {
 		// giving up after the library default of 60 attempts.
 		nats.MaxReconnects(-1),
 		nats.PermissionErrOnSubscribe(true),
-		nats.Name("mxraven-notify"),
+		nats.Name("corbie-notify"),
 		nats.ErrorHandler(func(_ *nats.Conn, _ *nats.Subscription, err error) { cfg.report(err) }),
 	}
 	if cfg.tlsConfig != nil {

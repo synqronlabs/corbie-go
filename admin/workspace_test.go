@@ -89,7 +89,7 @@ func writeProblem(w http.ResponseWriter, status int, body string) {
 
 func TestWorkspaceTenant(t *testing.T) {
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got, want := r.URL.Path, "/v2/tenants/acme"; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme"; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		writeJSON(w, http.StatusOK, testTenantJSON)
@@ -113,7 +113,7 @@ func TestDomainsListIteratesPagesLazily(t *testing.T) {
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
 		query := r.URL.Query()
-		if got, want := r.URL.Path, "/v2/tenants/acme/domains"; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme/domains"; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		if got, want := query.Get("status"), "verified"; got != want {
@@ -285,7 +285,7 @@ func TestDomainsListRepeatedPageToken(t *testing.T) {
 
 func TestDomainsGet(t *testing.T) {
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got, want := r.URL.Path, "/v2/tenants/acme/domains/"+testDomainID; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme/domains/"+testDomainID; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		writeJSON(w, http.StatusOK, testDomainJSON)
@@ -305,7 +305,7 @@ func TestDomainsDelete(t *testing.T) {
 		if got, want := r.Method, http.MethodDelete; got != want {
 			t.Errorf("method = %q, want %q", got, want)
 		}
-		if got, want := r.URL.Path, "/v2/tenants/acme/domains/"+testDomainID; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme/domains/"+testDomainID; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -335,7 +335,7 @@ func TestDomainsCreateHandlesSuccessStatuses(t *testing.T) {
 	for _, status := range []int{http.StatusOK, http.StatusCreated, http.StatusAccepted} {
 		t.Run(strconv.Itoa(status), func(t *testing.T) {
 			client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if got, want := r.URL.Path, "/v2/tenants/acme/domains"; got != want {
+				if got, want := r.URL.Path, "/v1/tenants/acme/domains"; got != want {
 					t.Errorf("path = %q, want %q", got, want)
 				}
 				var body api.CreateDomainRequest
@@ -400,7 +400,7 @@ func TestDomainsReplaceSendsNullAndValue(t *testing.T) {
 				if got, want := r.Method, http.MethodPut; got != want {
 					t.Errorf("method = %q, want %q", got, want)
 				}
-				if got, want := r.URL.Path, "/v2/tenants/acme/domains/"+testDomainID; got != want {
+				if got, want := r.URL.Path, "/v1/tenants/acme/domains/"+testDomainID; got != want {
 					t.Errorf("path = %q, want %q", got, want)
 				}
 				var body map[string]any
@@ -430,7 +430,7 @@ func TestDomainsReplaceSendsNullAndValue(t *testing.T) {
 
 func TestDomainsListListenerGrants(t *testing.T) {
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got, want := r.URL.Path, "/v2/tenants/acme/domains/"+testDomainID+"/listener-grants"; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme/domains/"+testDomainID+"/listener-grants"; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		writeJSON(w, http.StatusOK, "["+testGrantJSON+"]")
@@ -483,7 +483,7 @@ func TestListenersMutations(t *testing.T) {
 
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
-		case r.Method == http.MethodPost && r.URL.Path == "/v2/tenants/acme/listeners":
+		case r.Method == http.MethodPost && r.URL.Path == "/v1/tenants/acme/listeners":
 			var body api.CreateListenerRequest
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Errorf("decode request: %v", err)
@@ -496,9 +496,9 @@ func TestListenersMutations(t *testing.T) {
 			}
 			created.Store(true)
 			writeJSON(w, http.StatusCreated, testListenerJSON)
-		case r.Method == http.MethodGet && r.URL.Path == "/v2/tenants/acme/listeners/"+testListenerID:
+		case r.Method == http.MethodGet && r.URL.Path == "/v1/tenants/acme/listeners/"+testListenerID:
 			writeJSON(w, http.StatusOK, testListenerJSON)
-		case r.Method == http.MethodPut && r.URL.Path == "/v2/tenants/acme/listeners/"+testListenerID:
+		case r.Method == http.MethodPut && r.URL.Path == "/v1/tenants/acme/listeners/"+testListenerID:
 			var body api.UpdateListenerRequest
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Errorf("decode request: %v", err)
@@ -508,7 +508,7 @@ func TestListenersMutations(t *testing.T) {
 			}
 			renamed.Store(true)
 			writeJSON(w, http.StatusOK, testListenerJSON)
-		case r.Method == http.MethodPut && r.URL.Path == "/v2/tenants/acme/listeners/"+testListenerID+"/rspamd-scanning":
+		case r.Method == http.MethodPut && r.URL.Path == "/v1/tenants/acme/listeners/"+testListenerID+"/rspamd-scanning":
 			var body api.UpdateListenerRspamdScanningRequest
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Errorf("decode request: %v", err)
@@ -517,7 +517,7 @@ func TestListenersMutations(t *testing.T) {
 				t.Error("rspamd enabled = false, want true")
 			}
 			writeJSON(w, http.StatusOK, testListenerJSON)
-		case r.Method == http.MethodDelete && r.URL.Path == "/v2/tenants/acme/listeners/"+testListenerID:
+		case r.Method == http.MethodDelete && r.URL.Path == "/v1/tenants/acme/listeners/"+testListenerID:
 			w.WriteHeader(http.StatusNoContent)
 		default:
 			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
@@ -557,7 +557,7 @@ func TestListenersMutations(t *testing.T) {
 
 func TestListenersNotifications(t *testing.T) {
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		path := "/v2/tenants/acme/listeners/" + testListenerID + "/notifications"
+		path := "/v1/tenants/acme/listeners/" + testListenerID + "/notifications"
 		if got := r.URL.Path; got != path {
 			t.Errorf("path = %q, want %q", got, path)
 		}

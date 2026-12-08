@@ -19,9 +19,9 @@ const testScriptRevisionJSON = `{
 	"revision": 3,
 	"status": "draft",
 	"publishable": true,
-	"source": "function handle(mail, mx) return mx.drop() end",
+	"source": "function handle(mail, corbie) return corbie.drop{} end",
 	"source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-	"schema_version": "mxraven/mail/v1",
+	"schema_version": "corbie/mail/v1",
 	"dependencies": {
 		"forward": [],
 		"relay": [],
@@ -57,7 +57,7 @@ const testScriptSimulationJSON = `{
 func TestRoutingScriptsLifecycle(t *testing.T) {
 	var created, fetched, listed, simulated, published, rolledBack, exported, bodyAccess, deleted atomic.Bool
 
-	base := "/v2/tenants/acme/listeners/" + testListenerID + "/script"
+	base := "/v1/tenants/acme/listeners/" + testListenerID + "/script"
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == base:
@@ -72,7 +72,7 @@ func TestRoutingScriptsLifecycle(t *testing.T) {
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 				t.Errorf("decode request: %v", err)
 			}
-			if got, want := body.Source, "function handle(mail, mx) return mx.drop() end"; got != want {
+			if got, want := body.Source, "function handle(mail, corbie) return corbie.drop{} end"; got != want {
 				t.Errorf("source = %q, want %q", got, want)
 			}
 			writeJSON(w, http.StatusCreated, testScriptRevisionJSON)
@@ -115,7 +115,7 @@ func TestRoutingScriptsLifecycle(t *testing.T) {
 			writeJSON(w, http.StatusOK, `{
 				"listener_id": "`+testListenerID+`",
 				"revision": 3,
-				"source": "function handle(mail, mx) return mx.drop() end",
+				"source": "function handle(mail, corbie) return corbie.drop{} end",
 				"dependencies": {"forward":[],"relay":[],"storage":[],"endpoint":[],"template":[],"pool":[],"sets":[]}
 			}`)
 		case r.Method == http.MethodPut && r.URL.Path == base+"/body-access":
@@ -144,7 +144,7 @@ func TestRoutingScriptsLifecycle(t *testing.T) {
 	if _, err := ws.RoutingScripts.Delete(ctx, listenerID); err != nil {
 		t.Fatalf("Delete() error: %v", err)
 	}
-	revision, err := ws.RoutingScripts.CreateRevision(ctx, listenerID, "function handle(mail, mx) return mx.drop() end")
+	revision, err := ws.RoutingScripts.CreateRevision(ctx, listenerID, "function handle(mail, corbie) return corbie.drop{} end")
 	if err != nil {
 		t.Fatalf("CreateRevision() error: %v", err)
 	}
@@ -190,7 +190,7 @@ func TestRoutingScriptsLifecycle(t *testing.T) {
 }
 
 func TestRoutingScriptsRevisionPages(t *testing.T) {
-	base := "/v2/tenants/acme/listeners/" + testListenerID + "/script/revisions"
+	base := "/v1/tenants/acme/listeners/" + testListenerID + "/script/revisions"
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if got, want := r.URL.Path, base; got != want {
 			t.Errorf("path = %q, want %q", got, want)
@@ -206,7 +206,7 @@ func TestRoutingScriptsRevisionPages(t *testing.T) {
 			"status": "draft",
 			"publishable": true,
 			"source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"schema_version": "mxraven/mail/v1",
+			"schema_version": "corbie/mail/v1",
 			"created_by": "user-1",
 			"created_at": "2026-01-01T00:00:00Z"
 		}]`)

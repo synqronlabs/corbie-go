@@ -29,7 +29,7 @@ const testWebhookEndpointJSON = `{
 func TestWebhookEndpointCredentials(t *testing.T) {
 	var set, removed atomic.Bool
 	endpointID := uuid.MustParse("77777777-7777-7777-7777-777777777777")
-	path := "/v2/tenants/acme/webhook-endpoints/" + endpointID.String() + "/credential"
+	path := "/v1/tenants/acme/webhook-endpoints/" + endpointID.String() + "/credential"
 
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if got, want := r.URL.Path, path; got != want {

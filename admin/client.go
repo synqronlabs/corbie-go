@@ -10,10 +10,10 @@ import (
 	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
-// DefaultBaseURL is the mxRaven control-plane API base URL.
-const DefaultBaseURL = "https://api.mxraven.com"
+// DefaultBaseURL is the Corbie control-plane API base URL.
+const DefaultBaseURL = "https://api.corbie.sh"
 
-// Client is a mxRaven control-plane v2 API client.
+// Client is a Corbie control-plane v1 API client.
 //
 // It embeds the generated [api.Client], so every operation described by the
 // authoritative contract is available directly. Client and its embedded client
@@ -74,7 +74,7 @@ func New(opts ...Option) (*Client, error) {
 }
 
 // WithBaseURL overrides the API base URL, for example
-// "https://staging.api.mxraven.com". When omitted, [DefaultBaseURL] is used.
+// "https://api.staging.corbie.sh". When omitted, [DefaultBaseURL] is used.
 // The value must not be empty.
 func WithBaseURL(baseURL string) Option {
 	return func(cfg *config) error {

@@ -13,12 +13,12 @@ import (
 	ravenmail "github.com/synqronlabs/raven/mail"
 )
 
-// DefaultAddressPort is the mxRaven submission port.
+// DefaultAddressPort is the Corbie submission port.
 const DefaultAddressPort = 587
 
 const defaultPoolSize = 5
 
-// Client submits mail to the mxRaven SMTP submission service.
+// Client submits mail to the Corbie SMTP submission service.
 //
 // A Client maintains a bounded pool of authenticated SMTP connections and is
 // safe for concurrent use. Use [New] to construct one and [Client.Close] to
@@ -96,7 +96,7 @@ func WithAddress(host string, port int) Option {
 }
 
 // WithCredentials sets the submission API key used to authenticate. The
-// username is the key's username, for example "mxr_tx_ab12cd34ef56", and the
+// username is the key's username, for example "crb_tx_ab12cd34ef56", and the
 // secret is the key's secret.
 //
 // Both values must be non-empty.
@@ -164,7 +164,7 @@ func WithLocalName(name string) Option {
 // but rejected the transaction, because per-recipient detail remains useful.
 // On success the error is nil.
 //
-// Send does not retry. mxRaven de-duplicates submissions best effort using the
+// Send does not retry. Corbie de-duplicates submissions best effort using the
 // message's Message-ID, so a caller that retries a submission should set a
 // stable [Message.MessageID] before the first attempt and reuse it on every
 // retry. See the package documentation for the retry contract.

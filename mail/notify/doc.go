@@ -1,7 +1,7 @@
-// Package notify consumes mxRaven client notification events over NATS.
+// Package notify consumes Corbie client notification events over NATS.
 //
-// The notification stream is mxRaven's only push channel for mail events. When
-// notifications are enabled for a listener, mxRaven publishes every accepted
+// The notification stream is Corbie's only push channel for mail events. When
+// notifications are enabled for a listener, Corbie publishes every accepted
 // message, every delivery attempt, and sampled MTA routing-script faults to
 // that listener's durable JetStream consumer. Each event is durable and
 // acknowledged as it is consumed, and an event that is not acknowledged is
@@ -18,8 +18,8 @@
 // A minimal consumer looks like:
 //
 //	client, err := notify.New(
-//		notify.WithURL("wss://notifications.mxraven.com"),
-//		notify.WithCredentials("mxr_tx_ab12cd34ef56", "your-api-key-secret"),
+//		notify.WithURL("wss://nats.corbie.sh"),
+//		notify.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
 //		notify.WithListener(listenerID),
 //	)
 //	if err != nil {

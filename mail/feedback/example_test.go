@@ -19,7 +19,7 @@ func ExampleClient_LearnSpam() {
 
 	client, err := feedback.New(
 		feedback.WithBaseURL(server.URL),
-		feedback.WithCredentials("mxr_tx_ab12cd34ef56", "secret"),
+		feedback.WithCredentials("crb_tx_ab12cd34ef56", "secret"),
 	)
 	if err != nil {
 		fmt.Println("client:", err)

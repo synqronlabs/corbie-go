@@ -8,7 +8,7 @@ import (
 
 // Result describes the outcome of a successful submission.
 type Result struct {
-	// MessageRef is the mxRaven message reference assigned to the submission,
+	// MessageRef is the Corbie message reference assigned to the submission,
 	// as returned in the server's final "message_ref=<uuid>" reply. It is
 	// empty when the server did not report one. It is stable across retries
 	// that reuse the same Message-ID.
@@ -62,7 +62,7 @@ func resultFrom(res *ravenclient.SendResult) *Result {
 // reply, for example "250 2.0.0 accepted; message_ref=<uuid>".
 const messageRefKey = "message_ref="
 
-// parseMessageRef extracts the mxRaven message reference from a final DATA
+// parseMessageRef extracts the Corbie message reference from a final DATA
 // reply. It returns an empty string when the reply does not carry one.
 func parseMessageRef(message string) string {
 	index := strings.Index(message, messageRefKey)

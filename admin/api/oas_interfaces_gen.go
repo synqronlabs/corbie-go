@@ -13,20 +13,16 @@ type BatchDeleteRecipientSetMembersRes interface {
 	batchDeleteRecipientSetMembersRes()
 }
 
-type ClaimTenantIdentityAccessRes interface {
-	claimTenantIdentityAccessRes()
+type ConfirmInviteRes interface {
+	confirmInviteRes()
 }
 
-type CreateAPIKeyRes interface {
-	createAPIKeyRes()
+type CreateAPITokenRes interface {
+	createAPITokenRes()
 }
 
 type CreateAutoReplyTemplateRes interface {
 	createAutoReplyTemplateRes()
-}
-
-type CreateConnectedAppRes interface {
-	createConnectedAppRes()
 }
 
 type CreateDomainRes interface {
@@ -35,6 +31,14 @@ type CreateDomainRes interface {
 
 type CreateInboundRouteRes interface {
 	createInboundRouteRes()
+}
+
+type CreateInviteRes interface {
+	createInviteRes()
+}
+
+type CreateListenerCredentialRes interface {
+	createListenerCredentialRes()
 }
 
 type CreateListenerRes interface {
@@ -61,64 +65,12 @@ type CreateStorageIntegrationRes interface {
 	createStorageIntegrationRes()
 }
 
-type CreateTenantAppleIdentityProviderRes interface {
-	createTenantAppleIdentityProviderRes()
-}
-
-type CreateTenantAzureADIdentityProviderRes interface {
-	createTenantAzureADIdentityProviderRes()
-}
-
-type CreateTenantGitHubEnterpriseServerIdentityProviderRes interface {
-	createTenantGitHubEnterpriseServerIdentityProviderRes()
-}
-
-type CreateTenantGitHubIdentityProviderRes interface {
-	createTenantGitHubIdentityProviderRes()
-}
-
-type CreateTenantGitLabIdentityProviderRes interface {
-	createTenantGitLabIdentityProviderRes()
-}
-
-type CreateTenantGitLabSelfHostedIdentityProviderRes interface {
-	createTenantGitLabSelfHostedIdentityProviderRes()
-}
-
-type CreateTenantGoogleIdentityProviderRes interface {
-	createTenantGoogleIdentityProviderRes()
-}
-
-type CreateTenantIdentityProviderRes interface {
-	createTenantIdentityProviderRes()
-}
-
-type CreateTenantJWTIdentityProviderRes interface {
-	createTenantJWTIdentityProviderRes()
-}
-
-type CreateTenantLDAPIdentityProviderRes interface {
-	createTenantLDAPIdentityProviderRes()
-}
-
-type CreateTenantOAuthIdentityProviderRes interface {
-	createTenantOAuthIdentityProviderRes()
-}
-
-type CreateTenantSAMLIdentityProviderRes interface {
-	createTenantSAMLIdentityProviderRes()
-}
-
 type CreateTenantSuppressionRes interface {
 	createTenantSuppressionRes()
 }
 
 type CreateWebhookEndpointRes interface {
 	createWebhookEndpointRes()
-}
-
-type DeleteAPIKeyRes interface {
-	deleteAPIKeyRes()
 }
 
 type DeleteAutoReplyTemplateRes interface {
@@ -133,6 +85,10 @@ type DeleteInboundRouteRes interface {
 	deleteInboundRouteRes()
 }
 
+type DeleteListenerCredentialRes interface {
+	deleteListenerCredentialRes()
+}
+
 type DeleteListenerMTARateLimitOverrideRes interface {
 	deleteListenerMTARateLimitOverrideRes()
 }
@@ -143,6 +99,10 @@ type DeleteListenerRes interface {
 
 type DeleteListenerScriptRes interface {
 	deleteListenerScriptRes()
+}
+
+type DeleteMemberRes interface {
+	deleteMemberRes()
 }
 
 type DeleteRecipientSetMemberRes interface {
@@ -163,10 +123,6 @@ type DeleteSMTPRelayRes interface {
 
 type DeleteStorageIntegrationRes interface {
 	deleteStorageIntegrationRes()
-}
-
-type DeleteTenantIdentityProviderRes interface {
-	deleteTenantIdentityProviderRes()
 }
 
 type DeleteTenantMTARateLimitOverrideRes interface {
@@ -199,18 +155,6 @@ type GetAutoReplyTemplateContentRes interface {
 
 type GetAutoReplyTemplateRes interface {
 	getAutoReplyTemplateRes()
-}
-
-type GetConnectedAppAuthorizationRequestRes interface {
-	getConnectedAppAuthorizationRequestRes()
-}
-
-type GetConnectedAppDeviceAuthorizationRes interface {
-	getConnectedAppDeviceAuthorizationRes()
-}
-
-type GetConnectedAppRes interface {
-	getConnectedAppRes()
 }
 
 type GetDomainRes interface {
@@ -309,20 +253,8 @@ type GetStorageIntegrationRes interface {
 	getStorageIntegrationRes()
 }
 
-type GetTenantIdentityProviderRes interface {
-	getTenantIdentityProviderRes()
-}
-
-type GetTenantIdentityProvisioningRes interface {
-	getTenantIdentityProvisioningRes()
-}
-
 type GetTenantMTARateLimitOverrideRes interface {
 	getTenantMTARateLimitOverrideRes()
-}
-
-type GetTenantOutboundPauseRes interface {
-	getTenantOutboundPauseRes()
 }
 
 type GetTenantQuotasRes interface {
@@ -349,8 +281,8 @@ type GetWebhookEndpointRes interface {
 	getWebhookEndpointRes()
 }
 
-type ListAPIKeysRes interface {
-	listAPIKeysRes()
+type ListAPITokensRes interface {
+	listAPITokensRes()
 }
 
 type ListAuditLogRes interface {
@@ -381,12 +313,24 @@ type ListInboundRoutingOutcomesRes interface {
 	listInboundRoutingOutcomesRes()
 }
 
+type ListInvitesRes interface {
+	listInvitesRes()
+}
+
+type ListListenerCredentialsRes interface {
+	listListenerCredentialsRes()
+}
+
 type ListListenerScriptRevisionsRes interface {
 	listListenerScriptRevisionsRes()
 }
 
 type ListListenersRes interface {
 	listListenersRes()
+}
+
+type ListMembersRes interface {
+	listMembersRes()
 }
 
 type ListRecipientSetMembersRes interface {
@@ -413,14 +357,6 @@ type ListTenantDedicatedIPPoolsRes interface {
 	listTenantDedicatedIPPoolsRes()
 }
 
-type ListTenantDeliverabilityFindingsRes interface {
-	listTenantDeliverabilityFindingsRes()
-}
-
-type ListTenantIdentityProvidersRes interface {
-	listTenantIdentityProvidersRes()
-}
-
 type ListTenantSuppressionsRes interface {
 	listTenantSuppressionsRes()
 }
@@ -445,12 +381,24 @@ type ReplaceDomainRes interface {
 	replaceDomainRes()
 }
 
+type ReplaceMemberRes interface {
+	replaceMemberRes()
+}
+
 type ReplaceSendingDomainPolicyRes interface {
 	replaceSendingDomainPolicyRes()
 }
 
+type RevokeAPITokenRes interface {
+	revokeAPITokenRes()
+}
+
 type RevokeConnectedAppRes interface {
 	revokeConnectedAppRes()
+}
+
+type RevokeInviteRes interface {
+	revokeInviteRes()
 }
 
 type RollbackListenerScriptRes interface {
@@ -479,10 +427,6 @@ type SetSMTPRelayActiveRes interface {
 
 type SetStorageIntegrationActiveRes interface {
 	setStorageIntegrationActiveRes()
-}
-
-type SetTenantIdentityProviderAutoGrantRes interface {
-	setTenantIdentityProviderAutoGrantRes()
 }
 
 type SetWebhookEndpointActiveRes interface {
@@ -531,10 +475,6 @@ type UpdateSMTPRelayRes interface {
 
 type UpdateStorageIntegrationRes interface {
 	updateStorageIntegrationRes()
-}
-
-type UpdateTenantIdentityProvisioningRes interface {
-	updateTenantIdentityProvisioningRes()
 }
 
 type UpdateTenantSuppressionRes interface {

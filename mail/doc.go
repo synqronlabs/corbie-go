@@ -1,12 +1,12 @@
-// Package mail submits email through the mxRaven SMTP submission service and
-// provides runtime helpers for the mail-facing mxRaven integration surfaces.
+// Package mail submits email through the Corbie SMTP submission service and
+// provides runtime helpers for the mail-facing Corbie integration surfaces.
 //
 // The package wraps the open-source github.com/synqronlabs/raven SMTP client
-// and message builder behind a small, mxRaven-specific API. A minimal
+// and message builder behind a small, Corbie-specific API. A minimal
 // submission looks like:
 //
 //	client, err := mail.New(
-//		mail.WithAddress("smtp.mxraven.email", 587),
+//		mail.WithAddress("smtp.corbie.mx", 587),
 //		mail.WithCredentials(username, secret),
 //	)
 //	if err != nil {
@@ -24,12 +24,12 @@
 //	}
 //	log.Printf("accepted as %s", result.MessageRef)
 //
-// Authentication uses an mxRaven submission API key. The username is the key's
-// username, for example "mxr_tx_ab12cd34ef56", and the secret is the key's
+// Authentication uses a Corbie submission API key. The username is the key's
+// username, for example "crb_tx_ab12cd34ef56", and the secret is the key's
 // secret. The submission service requires STARTTLS and SMTP AUTH; both are
 // enabled by default.
 //
-// The client does not retry a submission. mxRaven de-duplicates submissions
+// The client does not retry a submission. Corbie de-duplicates submissions
 // best effort against the message's Message-ID, scoped by tenant, listener, and
 // recipient. To make a retry collapse instead of delivering twice, set a stable
 // [Message.MessageID] before the first attempt and reuse it on every retry.
@@ -38,10 +38,10 @@
 //
 // Subpackages cover the remaining runtime surfaces:
 //
-//   - github.com/synqronlabs/corbie-go/mail/webhook verifies signed mx.http
+//   - github.com/synqronlabs/corbie-go/mail/webhook verifies signed corbie.http
 //     endpoint calls made by routing scripts.
 //   - github.com/synqronlabs/corbie-go/mail/feedback submits recipient
-//     feedback to the mxRaven feedback service.
+//     feedback to the Corbie feedback service.
 //   - github.com/synqronlabs/corbie-go/mail/notify consumes client
 //     notification events over NATS and downloads raw messages referenced by
 //     accepted events.

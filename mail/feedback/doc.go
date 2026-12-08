@@ -1,11 +1,11 @@
-// Package feedback submits recipient feedback to the mxRaven feedback service.
+// Package feedback submits recipient feedback to the Corbie feedback service.
 //
-// Tenants can teach the mxRaven spam filter by submitting messages that were
+// Tenants can teach the Corbie spam filter by submitting messages that were
 // misclassified. A message is matched to its stored evidence by hash, so the
-// exact raw RFC 822 bytes that mxRaven processed must be submitted.
+// exact raw RFC 822 bytes that Corbie processed must be submitted.
 //
 //	client, err := feedback.New(
-//		feedback.WithBaseURL("https://api.mxraven.com"),
+//		feedback.WithBaseURL("https://api.corbie.sh"),
 //		feedback.WithCredentials(username, secret),
 //	)
 //	if err != nil {

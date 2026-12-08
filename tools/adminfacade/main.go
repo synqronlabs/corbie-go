@@ -9,7 +9,7 @@
 //
 // Usage:
 //
-//	go run ./tools/adminfacade -api ./admin/api -openapi ./openapi/public/v2 -output ./admin
+//	go run ./tools/adminfacade -api ./admin/api -openapi ./openapi/public/corbie -output ./admin
 //
 // Run with -check to verify that committed files are up to date.
 package main
@@ -22,7 +22,7 @@ import (
 
 func main() {
 	apiDir := flag.String("api", "./admin/api", "generated admin/api package directory")
-	openapiDir := flag.String("openapi", "./openapi/public/v2", "filtered OpenAPI contract directory")
+	openapiDir := flag.String("openapi", "./openapi/public/corbie", "filtered OpenAPI contract directory")
 	outputDir := flag.String("output", "./admin", "facade output directory")
 	check := flag.Bool("check", false, "verify generated files instead of writing them")
 	flag.Parse()
