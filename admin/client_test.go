@@ -14,7 +14,7 @@ import (
 )
 
 const testProblemJSON = `{
-	"type": "urn:mxraven:problem:not_found",
+	"type": "urn:corbie:problem:not_found",
 	"title": "Not Found",
 	"status": 404,
 	"code": "not_found"
@@ -24,9 +24,8 @@ const testTenantJSON = `{
 	"id": "11111111-1111-1111-1111-111111111111",
 	"slug": "acme",
 	"status": "active",
-	"provisioning_state": "ready",
-	"desired_generation": 1,
-	"applied_generation": 1
+	"created_at": "2026-01-01T00:00:00Z",
+	"held": {"access": false, "outbound": false}
 }`
 
 func TestNewValidation(t *testing.T) {
@@ -41,7 +40,7 @@ func TestNewValidation(t *testing.T) {
 		},
 		{
 			name:    "base URL only missing auth",
-			opts:    []admin.Option{admin.WithBaseURL("https://api.mxraven.com")},
+			opts:    []admin.Option{admin.WithBaseURL("https://api.corbie.sh")},
 			wantErr: true,
 		},
 		{
@@ -55,22 +54,22 @@ func TestNewValidation(t *testing.T) {
 		},
 		{
 			name:    "empty token",
-			opts:    []admin.Option{admin.WithBaseURL("https://api.mxraven.com"), admin.WithToken("")},
+			opts:    []admin.Option{admin.WithBaseURL("https://api.corbie.sh"), admin.WithToken("")},
 			wantErr: true,
 		},
 		{
 			name:    "nil token source",
-			opts:    []admin.Option{admin.WithBaseURL("https://api.mxraven.com"), admin.WithTokenSource(nil)},
+			opts:    []admin.Option{admin.WithBaseURL("https://api.corbie.sh"), admin.WithTokenSource(nil)},
 			wantErr: true,
 		},
 		{
 			name:    "nil HTTP client",
-			opts:    []admin.Option{admin.WithBaseURL("https://api.mxraven.com"), admin.WithToken("secret"), admin.WithHTTPClient(nil)},
+			opts:    []admin.Option{admin.WithBaseURL("https://api.corbie.sh"), admin.WithToken("secret"), admin.WithHTTPClient(nil)},
 			wantErr: true,
 		},
 		{
 			name: "valid",
-			opts: []admin.Option{admin.WithBaseURL("https://api.mxraven.com"), admin.WithToken("secret")},
+			opts: []admin.Option{admin.WithBaseURL("https://api.corbie.sh"), admin.WithToken("secret")},
 		},
 	}
 
@@ -109,7 +108,7 @@ func TestDefaultBaseURL(t *testing.T) {
 	if _, err := client.GetTenant(context.Background(), api.GetTenantParams{Slug: "acme"}); err != nil {
 		t.Fatalf("GetTenant() error: %v", err)
 	}
-	const want = admin.DefaultBaseURL + "/v2/tenants/acme"
+	const want = admin.DefaultBaseURL + "/v1/tenants/acme"
 	if gotURL != want {
 		t.Errorf("request URL = %q, want %q", gotURL, want)
 	}
@@ -122,7 +121,7 @@ func TestBearerToken(t *testing.T) {
 		if got, want := r.Header.Get("Authorization"), "Bearer secret"; got != want {
 			t.Errorf("Authorization = %q, want %q", got, want)
 		}
-		if got, want := r.URL.Path, "/v2/tenants/acme"; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme"; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -239,7 +238,7 @@ func TestWithHTTPClientAndUserAgent(t *testing.T) {
 	})
 
 	client, err := admin.New(
-		admin.WithBaseURL("https://api.mxraven.com"),
+		admin.WithBaseURL("https://api.corbie.sh"),
 		admin.WithToken("secret"),
 		admin.WithUserAgent("corbie-go-test"),
 		admin.WithHTTPClient(&http.Client{Transport: transport}),

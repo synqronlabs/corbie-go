@@ -11,14 +11,6 @@ func (s *CreateInboundRouteRequest) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *CreateTenantIdentityProviderRequest) setDefaults() {
-	{
-		val := CreateTenantIdentityProviderRequestProviderType("oidc")
-		s.ProviderType.SetTo(val)
-	}
-}
-
-// setDefaults set default value of fields.
 func (s *SetWebhookEndpointCredentialRequest) setDefaults() {
 	{
 		val := string("Authorization")

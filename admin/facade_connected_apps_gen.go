@@ -10,7 +10,7 @@ import (
 	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
-// ConnectedAppsService provides access to the Connected Apps resource family.
+// ConnectedAppsService provides access to the Connected apps resource family.
 //
 // Obtain one from [Workspace]. It is safe for concurrent use.
 type ConnectedAppsService struct {
@@ -18,75 +18,19 @@ type ConnectedAppsService struct {
 	slug   string
 }
 
-// CreateApp calls the CreateConnectedApp operation.
-//
-// Summary: Approve an application installation
-func (s *ConnectedAppsService) CreateApp(ctx context.Context, request api.CreateConnectedAppInstallationRequest) (*api.ConnectedAppInstallation, error) {
-	params := api.CreateConnectedAppParams{Slug: api.TenantSlug(s.slug)}
-	res, err := s.client.CreateConnectedApp(ctx, &request, params)
-	return resultPtr[api.ConnectedAppInstallation](res, err)
-}
-
-// GetApp calls the GetConnectedApp operation.
-//
-// Summary: Get a connected application installation
-func (s *ConnectedAppsService) GetApp(ctx context.Context, installationID uuid.UUID) (*api.ConnectedAppInstallation, error) {
-	params := api.GetConnectedAppParams{Slug: api.TenantSlug(s.slug)}
-	params.InstallationID = installationID
-	res, err := s.client.GetConnectedApp(ctx, params)
-	return resultPtr[api.ConnectedAppInstallation](res, err)
-}
-
-// GetAppAuthorizationRequest calls the GetConnectedAppAuthorizationRequest operation.
-//
-// Summary: Preview a browser authorization request for consent
-func (s *ConnectedAppsService) GetAppAuthorizationRequest(ctx context.Context, query GetConnectedAppAuthorizationRequestQuery) (*api.ConnectedAppAuthorizationRequest, error) {
-	params := api.GetConnectedAppAuthorizationRequestParams{Slug: api.TenantSlug(s.slug)}
-	if err := query.apply(&params); err != nil {
-		var zero *api.ConnectedAppAuthorizationRequest
-		return zero, err
-	}
-	res, err := s.client.GetConnectedAppAuthorizationRequest(ctx, params)
-	return resultPtr[api.ConnectedAppAuthorizationRequest](res, err)
-}
-
-// GetConnectedAppAuthorizationRequestQuery contains query parameters for [ConnectedAppsService.GetAppAuthorizationRequest].
-type GetConnectedAppAuthorizationRequestQuery struct {
-	// ClientID is required.
-	ClientID string
-	// RedirectURI is required.
-	RedirectURI string
-}
-
-func (q GetConnectedAppAuthorizationRequestQuery) apply(params *api.GetConnectedAppAuthorizationRequestParams) error {
-	params.ClientID = q.ClientID
-	params.RedirectURI = q.RedirectURI
-	return nil
-}
-
-// GetAppDeviceAuthorization calls the GetConnectedAppDeviceAuthorization operation.
-//
-// Summary: Preview a pending device authorization for consent
-func (s *ConnectedAppsService) GetAppDeviceAuthorization(ctx context.Context, userCode string) (*api.ConnectedAppDeviceAuthorization, error) {
-	params := api.GetConnectedAppDeviceAuthorizationParams{Slug: api.TenantSlug(s.slug)}
-	params.UserCode = userCode
-	res, err := s.client.GetConnectedAppDeviceAuthorization(ctx, params)
-	return resultPtr[api.ConnectedAppDeviceAuthorization](res, err)
-}
-
 // List calls the ListConnectedApps operation.
 //
-// Summary: List applications connected to the workspace
+// Summary: List connected apps
 func (s *ConnectedAppsService) List(ctx context.Context) ([]api.ConnectedAppInstallation, error) {
 	params := api.ListConnectedAppsParams{Slug: api.TenantSlug(s.slug)}
 	res, err := s.client.ListConnectedApps(ctx, params)
 	return Do[[]api.ConnectedAppInstallation](res, err)
 }
 
-// RevokeConnectedApp calls the RevokeConnectedApp operation.
+// RevokeApp calls the RevokeConnectedApp operation.
 //
-// Summary: Revoke a connected application installation
-func (s *ConnectedAppsService) RevokeConnectedApp(ctx context.Context, installationID uuid.UUID) error {
+// Summary: Revoke a connected app
+func (s *ConnectedAppsService) RevokeApp(ctx context.Context, installationID uuid.UUID) error {
 	params := api.RevokeConnectedAppParams{Slug: api.TenantSlug(s.slug)}
 	params.InstallationID = installationID
 	res, err := s.client.RevokeConnectedApp(ctx, params)

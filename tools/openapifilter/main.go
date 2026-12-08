@@ -1,5 +1,5 @@
-// Command openapifilter writes a tenant-only copy of the mxRaven control-plane
-// v2 contract for SDK generation.
+// Command openapifilter writes a tenant-only copy of the Corbie control-plane
+// v1 contract for SDK generation.
 //
 // The authoritative contract is proprietary and is copied into the local
 // working tree for development only. The public admin SDK must not expose
@@ -14,7 +14,7 @@
 //
 // Usage:
 //
-//	go run ./tools/openapifilter -input openapi/v2 -output openapi/public/v2
+//	go run ./tools/openapifilter -input openapi/corbie -output openapi/public/corbie
 package main
 
 import (
@@ -35,8 +35,8 @@ var operationMethods = map[string]struct{}{
 }
 
 func main() {
-	input := flag.String("input", "openapi/v2", "full contract directory to read")
-	output := flag.String("output", "openapi/public/v2", "directory to write the filtered contract")
+	input := flag.String("input", "openapi/corbie", "full contract directory to read")
+	output := flag.String("output", "openapi/public/corbie", "directory to write the filtered contract")
 	flag.Parse()
 
 	if err := run(*input, *output); err != nil {

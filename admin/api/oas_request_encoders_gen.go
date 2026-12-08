@@ -52,8 +52,8 @@ func encodeBatchDeleteRecipientSetMembersRequest(
 	return nil
 }
 
-func encodeCreateAutoReplyTemplateRequest(
-	req *CreateAutoReplyTemplateRequest,
+func encodeCreateAPITokenRequest(
+	req *CreateAPITokenRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -66,8 +66,8 @@ func encodeCreateAutoReplyTemplateRequest(
 	return nil
 }
 
-func encodeCreateConnectedAppRequest(
-	req *CreateConnectedAppInstallationRequest,
+func encodeCreateAutoReplyTemplateRequest(
+	req *CreateAutoReplyTemplateRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -96,6 +96,20 @@ func encodeCreateDomainRequest(
 
 func encodeCreateInboundRouteRequest(
 	req *CreateInboundRouteRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateInviteRequest(
+	req *CreateInviteRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -192,174 +206,6 @@ func encodeCreateStorageIntegrationRequest(
 	return nil
 }
 
-func encodeCreateTenantAppleIdentityProviderRequest(
-	req *CreateTenantAppleIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantAzureADIdentityProviderRequest(
-	req *CreateTenantAzureADIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantGitHubEnterpriseServerIdentityProviderRequest(
-	req *CreateTenantGitHubEnterpriseServerIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantGitHubIdentityProviderRequest(
-	req *CreateTenantGitHubIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantGitLabIdentityProviderRequest(
-	req *CreateTenantGitLabIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantGitLabSelfHostedIdentityProviderRequest(
-	req *CreateTenantGitLabSelfHostedIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantGoogleIdentityProviderRequest(
-	req *CreateTenantGoogleIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantIdentityProviderRequest(
-	req *CreateTenantIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantJWTIdentityProviderRequest(
-	req *CreateTenantJWTIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantLDAPIdentityProviderRequest(
-	req *CreateTenantLDAPIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantOAuthIdentityProviderRequest(
-	req *CreateTenantOAuthIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeCreateTenantSAMLIdentityProviderRequest(
-	req *CreateTenantSAMLIdentityProviderRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeCreateTenantSuppressionRequest(
 	req *CreateTenantSuppressionRequest,
 	r *http.Request,
@@ -430,6 +276,20 @@ func encodeReplaceDomainRequest(
 	return nil
 }
 
+func encodeReplaceMemberRequest(
+	req *ReplaceMemberRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeReplaceSendingDomainPolicyRequest(
 	req *ReplaceSendingDomainPolicyRequest,
 	r *http.Request,
@@ -488,20 +348,6 @@ func encodeSetSMTPRelayActiveRequest(
 
 func encodeSetStorageIntegrationActiveRequest(
 	req *SetIntegrationActiveRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSetTenantIdentityProviderAutoGrantRequest(
-	req *UpdateIdentityProviderAutoGrantRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -670,20 +516,6 @@ func encodeUpdateSMTPRelayRequest(
 
 func encodeUpdateStorageIntegrationRequest(
 	req *UpdateStorageIntegrationRequest,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeUpdateTenantIdentityProvisioningRequest(
-	req *UpdateIdentityProvisioningRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

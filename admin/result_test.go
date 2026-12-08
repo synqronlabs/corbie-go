@@ -48,7 +48,7 @@ func TestDoConvertsProblemToAPIError(t *testing.T) {
 	res := &api.NotFoundHeaders{
 		XTraceID: api.NewOptString("header-trace"),
 		Response: api.Problem{
-			Type:    "urn:mxraven:problem:not_found",
+			Type:    "urn:corbie:problem:not_found",
 			Title:   "Not Found",
 			Status:  404,
 			Code:    "not_found",

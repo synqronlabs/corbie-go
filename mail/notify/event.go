@@ -47,7 +47,7 @@ const (
 )
 
 // TerminalAction is the final routing action a listener's script resolved.
-// Values are the mxRaven worker enum names.
+// Values are the Corbie worker enum names.
 type TerminalAction string
 
 const (
@@ -145,13 +145,13 @@ type AcceptedMessage struct {
 	TenantID string `json:"tenant_id"`
 	// ListenerID is the listener that accepted the message.
 	ListenerID string `json:"listener_id"`
-	// MessageRef is the mxRaven message reference. For an outbound listener it
+	// MessageRef is the Corbie message reference. For an outbound listener it
 	// is the value the submission reply reported as message_ref=, so an event
 	// can be joined to the send that produced it.
 	MessageRef string `json:"message_ref,omitempty"`
 	// Attempt is the delivery attempt number, starting at 1.
 	Attempt uint64 `json:"attempt"`
-	// AcceptedAtUTC is the Unix time, in seconds, when mxRaven accepted the
+	// AcceptedAtUTC is the Unix time, in seconds, when Corbie accepted the
 	// message.
 	AcceptedAtUTC int64 `json:"accepted_at_utc"`
 	// OccurredAtUTC is the Unix time, in seconds, when the event was built.
@@ -183,7 +183,7 @@ type AcceptedMessage struct {
 // and skipped non-terminal effects, the script's own log lines, and any fault,
 // so a tenant can debug routing from the event stream alone.
 type RoutingDecision struct {
-	// TerminalAction is the resolved terminal action. Values are the mxRaven
+	// TerminalAction is the resolved terminal action. Values are the Corbie
 	// worker enum names; see the TerminalAction constants.
 	TerminalAction TerminalAction `json:"terminal_action"`
 	// UsedListenerDefault reports whether the listener-type default applied.
@@ -204,7 +204,7 @@ type RoutingDecision struct {
 	Intents []RoutingIntent `json:"intents"`
 	// Skipped holds non-terminal effects skipped by an execution-time check.
 	Skipped []RoutingSkip `json:"skipped,omitempty"`
-	// Log holds the script's mx.log lines, in order.
+	// Log holds the script's corbie.log lines, in order.
 	//
 	// At most 8 lines of 256 bytes each, with CR and LF escaped by the platform.
 	// A fault adds a synthesized line, so this is populated even when the
@@ -212,7 +212,7 @@ type RoutingDecision struct {
 	Log []string `json:"log"`
 	// Fault is the fault that made the listener-type default apply.
 	Fault *RoutingFault `json:"fault,omitempty"`
-	// HTTPCalls holds every mx.http call the invocation made. At most two.
+	// HTTPCalls holds every corbie.http call the invocation made. At most two.
 	HTTPCalls []RoutingHTTPCall `json:"http_calls,omitempty"`
 }
 
@@ -276,7 +276,7 @@ type RoutingFault struct {
 	Line int32 `json:"line,omitempty"`
 }
 
-// RoutingHTTPCall is the audit record of one mx.http call.
+// RoutingHTTPCall is the audit record of one corbie.http call.
 //
 // Response bodies are never recorded. Status is zero when the request did not
 // produce an HTTP response.
@@ -388,7 +388,7 @@ type FaultEvent struct {
 	TenantID string `json:"tenant_id"`
 	// ListenerID is the MTA listener whose script faulted.
 	ListenerID string `json:"listener_id"`
-	// MessageRef is the mxRaven message reference of the deferred transaction.
+	// MessageRef is the Corbie message reference of the deferred transaction.
 	MessageRef string `json:"message_ref"`
 	// OccurredAtUTC is the Unix time, in seconds, when the fault was reported.
 	OccurredAtUTC int64 `json:"occurred_at_utc"`
@@ -405,9 +405,9 @@ type FaultEvent struct {
 	SMTPResponse string `json:"smtp_response"`
 	// Fault is the stable fault reason, message, and script line.
 	Fault RoutingFault `json:"fault"`
-	// Log holds the script's mx.log lines, in order.
+	// Log holds the script's corbie.log lines, in order.
 	Log []string `json:"log"`
-	// HTTPCalls holds every mx.http call the invocation made.
+	// HTTPCalls holds every corbie.http call the invocation made.
 	HTTPCalls []RoutingHTTPCall `json:"http_calls,omitempty"`
 	// SuppressedFaults counts same-revision faults the producer did not report
 	// since its previous fault event.
@@ -432,7 +432,7 @@ type AttemptEvent struct {
 	TenantID string `json:"tenant_id"`
 	// ListenerID is the source listener.
 	ListenerID string `json:"listener_id"`
-	// MessageRef is the mxRaven message reference of the message this attempt
+	// MessageRef is the Corbie message reference of the message this attempt
 	// belongs to.
 	MessageRef string `json:"message_ref,omitempty"`
 	// CorrelationID is the TaskID of the accepted event for the message, when
@@ -442,7 +442,7 @@ type AttemptEvent struct {
 	Status StatusOutcome `json:"status"`
 	// Attempt is the delivery attempt number, starting at 1.
 	Attempt uint64 `json:"attempt"`
-	// AcceptedAtUTC is the Unix time, in seconds, when mxRaven accepted the
+	// AcceptedAtUTC is the Unix time, in seconds, when Corbie accepted the
 	// message.
 	AcceptedAtUTC int64 `json:"accepted_at_utc,omitempty"`
 	// OccurredAtUTC is the Unix time, in seconds, when the attempt was built.

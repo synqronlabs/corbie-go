@@ -1,10 +1,10 @@
-# mxRaven Endpoint Verification SDK
+# Corbie Endpoint Verification SDK
 
-Verify signed mxRaven endpoint calls made by routing scripts.
+Verify signed Corbie endpoint calls made by routing scripts.
 
-Routing scripts call tenant-registered endpoints with `mx.http`, and mxRaven
+Routing scripts call tenant-registered endpoints with `corbie.http`, and Corbie
 signs every call with the endpoint's signing secret. The signature scheme is
-the one mxRaven used for webhook deliveries, so this package is still published
+the one Corbie used for webhook deliveries, so this package is still published
 as `mail/webhook`. The script decides the request body, so verification stops at
 the signature: parse the body your endpoint defines.
 
@@ -36,7 +36,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	http.HandleFunc("/mxraven/risk-check", func(w http.ResponseWriter, r *http.Request) {
+	http.HandleFunc("/corbie/risk-check", func(w http.ResponseWriter, r *http.Request) {
 		if err := verifier.Verify(r); err != nil {
 			status := http.StatusBadRequest
 			switch {
@@ -69,13 +69,13 @@ secret is rotated. Store it securely and pass it to `WithSecret`. The secret is
 used as literal key bytes; **do not base64-decode it**.
 
 An endpoint configured with a stored credential is called with that credential
-header instead of mxRaven's signature. Those calls carry no `X-MxRaven-*`
+header instead of Corbie's signature. Those calls carry no `X-Corbie-*`
 headers, so this package does not verify them; validate the credential your
 endpoint expects instead.
 
 Webhook deliveries no longer exist. Accepted messages, delivery attempts, and
 sampled routing-script faults arrive on the client notification stream in
-[`mail/notify`](../notify/README.md); an endpoint only receives the `mx.http`
+[`mail/notify`](../notify/README.md); an endpoint only receives the `corbie.http`
 calls a routing script makes.
 
 ## Verification
@@ -100,12 +100,12 @@ newlines (`\n`):
 
 | Header | Meaning |
 | --- | --- |
-| `X-MxRaven-Webhook-ID` | The request ID. It is a fresh UUID for every call. |
-| `X-MxRaven-Timestamp` | Unix signing time, in seconds. |
-| `X-MxRaven-Signature` | `sha256=<lowercase hex HMAC>`. |
-| `X-MxRaven-Signature-Kid` | Signing key ID. |
-| `X-MxRaven-Listener` | The listener whose script made the call. Not signed. |
-| `X-MxRaven-Revision` | The script revision that made the call. Not signed. |
+| `X-Corbie-Webhook-ID` | The request ID. It is a fresh UUID for every call. |
+| `X-Corbie-Timestamp` | Unix signing time, in seconds. |
+| `X-Corbie-Signature` | `sha256=<lowercase hex HMAC>`. |
+| `X-Corbie-Signature-Kid` | Signing key ID. |
+| `X-Corbie-Listener` | The listener whose script made the call. Not signed. |
+| `X-Corbie-Revision` | The script revision that made the call. Not signed. |
 
 The timestamp is checked against the current time with a 5-minute tolerance by
 default. Disable the check with `WithTolerance(0)`. Sign the raw bytes exactly
@@ -137,7 +137,7 @@ verifier, err := webhook.NewVerifier(
 )
 ```
 
-When key-specific secrets are configured, the `X-MxRaven-Signature-Kid` header
+When key-specific secrets are configured, the `X-Corbie-Signature-Kid` header
 must name one of them.
 
 ## Options

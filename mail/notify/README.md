@@ -1,13 +1,13 @@
-# mxRaven Client Notifications SDK
+# Corbie Client Notifications SDK
 
-A Go client for the mxRaven client notification stream. It consumes the durable
+A Go client for the Corbie client notification stream. It consumes the durable
 mail events a listener publishes over NATS JetStream, using the same listener
 API key as SMTP submission.
 
-The notification stream is mxRaven's only push channel for mail events. Webhook
+The notification stream is Corbie's only push channel for mail events. Webhook
 deliveries were removed: an accepted message and every delivery attempt arrive
 here, and a routing script that wants to push to its own service calls that
-service with `mx.http` instead.
+service with `corbie.http` instead.
 
 ## Install
 
@@ -43,8 +43,8 @@ The consumer name is also derivable as `notify-<listener_id>`, which is what
 
 ```go
 client, err := notify.New(
-	notify.WithURL("wss://notifications.mxraven.com"),
-	notify.WithCredentials("mxr_tx_ab12cd34ef56", "your-api-key-secret"),
+	notify.WithURL("wss://nats.corbie.sh"),
+	notify.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
 	notify.WithListener(listenerID),
 )
 if err != nil {
@@ -139,7 +139,7 @@ during the retention window decode normally.
 ### Accepted events
 
 An accepted event is decoded into `*notify.AcceptedMessage`: task and listener
-identifiers, the mxRaven message reference, acceptance and occurrence
+identifiers, the Corbie message reference, acceptance and occurrence
 timestamps, the routing-script decision, verdicts, the SMTP envelope, the parsed
 message summary and headers, and raw-message access.
 
@@ -159,9 +159,9 @@ fan-out, so it is not a substitute.
 | `ScriptRevisionID`, `ScriptRevision` | The published revision that ran. Both are empty/zero when no script ran. |
 | `Intents` | Executed non-terminal effects, in call order. |
 | `Skipped` | Non-terminal effects skipped by an execution-time check, with the reason. |
-| `Log` | The script's `mx.log` lines, at most 8 lines of 256 bytes each. |
+| `Log` | The script's `corbie.log` lines, at most 8 lines of 256 bytes each. |
 | `Fault` | The stable fault reason, message, and script line, when the default applied after a fault. |
-| `HTTPCalls` | Every `mx.http` audit record: endpoint, status, duration, sizes, error, and `Cached` when an identical earlier call in the same transaction answered it. Response bodies are never recorded. |
+| `HTTPCalls` | Every `corbie.http` audit record: endpoint, status, duration, sizes, error, and `Cached` when an identical earlier call in the same transaction answered it. Response bodies are never recorded. |
 
 ```go
 if event.Accepted != nil {

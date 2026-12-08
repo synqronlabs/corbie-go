@@ -1,6 +1,6 @@
-# mxRaven MIME Parsing SDK
+# Corbie MIME Parsing SDK
 
-Inbound message parsing for the mxRaven mail runtime. It turns the raw RFC 5322
+Inbound message parsing for the Corbie mail runtime. It turns the raw RFC 5322
 bytes referenced by an accepted notification into headers, addresses, text and
 HTML bodies, and decoded attachments.
 

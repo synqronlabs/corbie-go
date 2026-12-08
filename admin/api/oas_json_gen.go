@@ -15,43 +15,68 @@ import (
 )
 
 // Encode implements json.Marshaler.
-func (s *APIKey) Encode(e *jx.Encoder) {
+func (s *APIToken) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *APIKey) encodeFields(e *jx.Encoder) {
+func (s *APIToken) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("id")
 		json.EncodeUUID(e, s.ID)
 	}
 	{
-		e.FieldStart("tenant_id")
-		json.EncodeUUID(e, s.TenantID)
+		e.FieldStart("name")
+		e.Str(s.Name)
 	}
 	{
-		e.FieldStart("listener_id")
-		json.EncodeUUID(e, s.ListenerID)
+		e.FieldStart("scopes")
+		e.ArrStart()
+		for _, elem := range s.Scopes {
+			e.Str(elem)
+		}
+		e.ArrEnd()
 	}
 	{
-		e.FieldStart("username")
-		e.Str(s.Username)
+		if s.CreatedBy.Set {
+			e.FieldStart("created_by")
+			s.CreatedBy.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("created_at")
+		json.EncodeDateTime(e, s.CreatedAt)
+	}
+	{
+		if s.ExpiresAt.Set {
+			e.FieldStart("expires_at")
+			s.ExpiresAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+	{
+		if s.LastUsedAt.Set {
+			e.FieldStart("last_used_at")
+			s.LastUsedAt.Encode(e, json.EncodeDateTime)
+		}
 	}
 }
 
-var jsonFieldsNameOfAPIKey = [4]string{
+var jsonFieldsNameOfAPIToken = [7]string{
 	0: "id",
-	1: "tenant_id",
-	2: "listener_id",
-	3: "username",
+	1: "name",
+	2: "scopes",
+	3: "created_by",
+	4: "created_at",
+	5: "expires_at",
+	6: "last_used_at",
 }
 
-// Decode decodes APIKey from json.
-func (s *APIKey) Decode(d *jx.Decoder) error {
+// Decode decodes APIToken from json.
+func (s *APIToken) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode APIKey to nil")
+		return errors.New("invalid: unable to decode APIToken to nil")
 	}
 	var requiredBitSet [1]uint8
 
@@ -69,53 +94,91 @@ func (s *APIKey) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"id\"")
 			}
-		case "tenant_id":
+		case "name":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.TenantID = v
+				v, err := d.Str()
+				s.Name = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"tenant_id\"")
+				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "listener_id":
+		case "scopes":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.ListenerID = v
-				if err != nil {
+				s.Scopes = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Scopes = append(s.Scopes, elem)
+					return nil
+				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"listener_id\"")
+				return errors.Wrap(err, "decode field \"scopes\"")
 			}
-		case "username":
-			requiredBitSet[0] |= 1 << 3
+		case "created_by":
 			if err := func() error {
-				v, err := d.Str()
-				s.Username = string(v)
+				s.CreatedBy.Reset()
+				if err := s.CreatedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"created_by\"")
+			}
+		case "created_at":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.CreatedAt = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"username\"")
+				return errors.Wrap(err, "decode field \"created_at\"")
+			}
+		case "expires_at":
+			if err := func() error {
+				s.ExpiresAt.Reset()
+				if err := s.ExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expires_at\"")
+			}
+		case "last_used_at":
+			if err := func() error {
+				s.LastUsedAt.Reset()
+				if err := s.LastUsedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"last_used_at\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode APIKey")
+		return errors.Wrap(err, "decode APIToken")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00010111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -127,8 +190,8 @@ func (s *APIKey) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfAPIKey) {
-					name = jsonFieldsNameOfAPIKey[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfAPIToken) {
+					name = jsonFieldsNameOfAPIToken[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -149,14 +212,14 @@ func (s *APIKey) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *APIKey) MarshalJSON() ([]byte, error) {
+func (s *APIToken) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *APIKey) UnmarshalJSON(data []byte) error {
+func (s *APIToken) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -1323,552 +1386,6 @@ func (s *AutoReplyTemplateHeader) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *ConnectedAppAuthorizationRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *ConnectedAppAuthorizationRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("app_id")
-		json.EncodeUUID(e, s.AppID)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("redirect_uri")
-		e.Str(s.RedirectURI)
-	}
-	{
-		e.FieldStart("display_name")
-		e.Str(s.DisplayName)
-	}
-	{
-		if s.Description.Set {
-			e.FieldStart("description")
-			s.Description.Encode(e)
-		}
-	}
-	{
-		if s.HomepageURL.Set {
-			e.FieldStart("homepage_url")
-			s.HomepageURL.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("requested_scopes")
-		e.ArrStart()
-		for _, elem := range s.RequestedScopes {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfConnectedAppAuthorizationRequest = [7]string{
-	0: "app_id",
-	1: "client_id",
-	2: "redirect_uri",
-	3: "display_name",
-	4: "description",
-	5: "homepage_url",
-	6: "requested_scopes",
-}
-
-// Decode decodes ConnectedAppAuthorizationRequest from json.
-func (s *ConnectedAppAuthorizationRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedAppAuthorizationRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "app_id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.AppID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"app_id\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "redirect_uri":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.RedirectURI = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"redirect_uri\"")
-			}
-		case "display_name":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.DisplayName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"display_name\"")
-			}
-		case "description":
-			if err := func() error {
-				s.Description.Reset()
-				if err := s.Description.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"description\"")
-			}
-		case "homepage_url":
-			if err := func() error {
-				s.HomepageURL.Reset()
-				if err := s.HomepageURL.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"homepage_url\"")
-			}
-		case "requested_scopes":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				s.RequestedScopes = make([]ConnectedAppScope, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem ConnectedAppScope
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.RequestedScopes = append(s.RequestedScopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requested_scopes\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ConnectedAppAuthorizationRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b01001111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfConnectedAppAuthorizationRequest) {
-					name = jsonFieldsNameOfConnectedAppAuthorizationRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *ConnectedAppAuthorizationRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedAppAuthorizationRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *ConnectedAppDeviceAuthorization) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *ConnectedAppDeviceAuthorization) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("user_code")
-		e.Str(s.UserCode)
-	}
-	{
-		e.FieldStart("app_id")
-		json.EncodeUUID(e, s.AppID)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("display_name")
-		e.Str(s.DisplayName)
-	}
-	{
-		if s.Description.Set {
-			e.FieldStart("description")
-			s.Description.Encode(e)
-		}
-	}
-	{
-		if s.HomepageURL.Set {
-			e.FieldStart("homepage_url")
-			s.HomepageURL.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("requested_scopes")
-		e.ArrStart()
-		for _, elem := range s.RequestedScopes {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfConnectedAppDeviceAuthorization = [7]string{
-	0: "user_code",
-	1: "app_id",
-	2: "client_id",
-	3: "display_name",
-	4: "description",
-	5: "homepage_url",
-	6: "requested_scopes",
-}
-
-// Decode decodes ConnectedAppDeviceAuthorization from json.
-func (s *ConnectedAppDeviceAuthorization) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedAppDeviceAuthorization to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "user_code":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.UserCode = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user_code\"")
-			}
-		case "app_id":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.AppID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"app_id\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "display_name":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.DisplayName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"display_name\"")
-			}
-		case "description":
-			if err := func() error {
-				s.Description.Reset()
-				if err := s.Description.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"description\"")
-			}
-		case "homepage_url":
-			if err := func() error {
-				s.HomepageURL.Reset()
-				if err := s.HomepageURL.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"homepage_url\"")
-			}
-		case "requested_scopes":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				s.RequestedScopes = make([]ConnectedAppScope, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem ConnectedAppScope
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.RequestedScopes = append(s.RequestedScopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requested_scopes\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ConnectedAppDeviceAuthorization")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b01001111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfConnectedAppDeviceAuthorization) {
-					name = jsonFieldsNameOfConnectedAppDeviceAuthorization[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *ConnectedAppDeviceAuthorization) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedAppDeviceAuthorization) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *ConnectedAppGrantor) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *ConnectedAppGrantor) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("issuer")
-		e.Str(s.Issuer)
-	}
-	{
-		e.FieldStart("subject")
-		e.Str(s.Subject)
-	}
-	{
-		e.FieldStart("email")
-		e.Str(s.Email)
-	}
-}
-
-var jsonFieldsNameOfConnectedAppGrantor = [3]string{
-	0: "issuer",
-	1: "subject",
-	2: "email",
-}
-
-// Decode decodes ConnectedAppGrantor from json.
-func (s *ConnectedAppGrantor) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedAppGrantor to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "issuer":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Issuer = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"issuer\"")
-			}
-		case "subject":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Subject = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"subject\"")
-			}
-		case "email":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Email = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"email\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ConnectedAppGrantor")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfConnectedAppGrantor) {
-					name = jsonFieldsNameOfConnectedAppGrantor[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *ConnectedAppGrantor) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedAppGrantor) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *ConnectedAppInstallation) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -1882,48 +1399,24 @@ func (s *ConnectedAppInstallation) encodeFields(e *jx.Encoder) {
 		json.EncodeUUID(e, s.ID)
 	}
 	{
-		e.FieldStart("tenant_id")
-		json.EncodeUUID(e, s.TenantID)
+		e.FieldStart("app_name")
+		e.Str(s.AppName)
 	}
 	{
-		e.FieldStart("app_id")
-		json.EncodeUUID(e, s.AppID)
+		e.FieldStart("client_id")
+		e.Str(s.ClientID)
 	}
 	{
-		if s.ClientID.Set {
-			e.FieldStart("client_id")
-			s.ClientID.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("display_name")
-		e.Str(s.DisplayName)
-	}
-	{
-		if s.HomepageURL.Set {
-			e.FieldStart("homepage_url")
-			s.HomepageURL.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("granted_scopes")
+		e.FieldStart("scopes")
 		e.ArrStart()
-		for _, elem := range s.GrantedScopes {
+		for _, elem := range s.Scopes {
 			e.Str(elem)
 		}
 		e.ArrEnd()
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
-	}
-	{
-		e.FieldStart("granted_by")
-		s.GrantedBy.Encode(e)
-	}
-	{
-		e.FieldStart("granted_at")
-		json.EncodeDateTime(e, s.GrantedAt)
+		e.FieldStart("approved_at")
+		json.EncodeDateTime(e, s.ApprovedAt)
 	}
 	{
 		if s.LastUsedAt.Set {
@@ -1933,18 +1426,13 @@ func (s *ConnectedAppInstallation) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectedAppInstallation = [11]string{
-	0:  "id",
-	1:  "tenant_id",
-	2:  "app_id",
-	3:  "client_id",
-	4:  "display_name",
-	5:  "homepage_url",
-	6:  "granted_scopes",
-	7:  "status",
-	8:  "granted_by",
-	9:  "granted_at",
-	10: "last_used_at",
+var jsonFieldsNameOfConnectedAppInstallation = [6]string{
+	0: "id",
+	1: "app_name",
+	2: "client_id",
+	3: "scopes",
+	4: "approved_at",
+	5: "last_used_at",
 }
 
 // Decode decodes ConnectedAppInstallation from json.
@@ -1952,7 +1440,7 @@ func (s *ConnectedAppInstallation) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ConnectedAppInstallation to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -1968,66 +1456,34 @@ func (s *ConnectedAppInstallation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"id\"")
 			}
-		case "tenant_id":
+		case "app_name":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.TenantID = v
+				v, err := d.Str()
+				s.AppName = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"tenant_id\"")
-			}
-		case "app_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.AppID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"app_id\"")
+				return errors.Wrap(err, "decode field \"app_name\"")
 			}
 		case "client_id":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				s.ClientID.Reset()
-				if err := s.ClientID.Decode(d); err != nil {
+				v, err := d.Str()
+				s.ClientID = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"client_id\"")
 			}
-		case "display_name":
-			requiredBitSet[0] |= 1 << 4
+		case "scopes":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Str()
-				s.DisplayName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"display_name\"")
-			}
-		case "homepage_url":
-			if err := func() error {
-				s.HomepageURL.Reset()
-				if err := s.HomepageURL.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"homepage_url\"")
-			}
-		case "granted_scopes":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				s.GrantedScopes = make([]string, 0)
+				s.Scopes = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
 					var elem string
 					v, err := d.Str()
@@ -2035,46 +1491,26 @@ func (s *ConnectedAppInstallation) Decode(d *jx.Decoder) error {
 					if err != nil {
 						return err
 					}
-					s.GrantedScopes = append(s.GrantedScopes, elem)
+					s.Scopes = append(s.Scopes, elem)
 					return nil
 				}); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"granted_scopes\"")
+				return errors.Wrap(err, "decode field \"scopes\"")
 			}
-		case "status":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
-			}
-		case "granted_by":
-			requiredBitSet[1] |= 1 << 0
-			if err := func() error {
-				if err := s.GrantedBy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"granted_by\"")
-			}
-		case "granted_at":
-			requiredBitSet[1] |= 1 << 1
+		case "approved_at":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
-				s.GrantedAt = v
+				s.ApprovedAt = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"granted_at\"")
+				return errors.Wrap(err, "decode field \"approved_at\"")
 			}
 		case "last_used_at":
 			if err := func() error {
@@ -2095,9 +1531,8 @@ func (s *ConnectedAppInstallation) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b11010111,
-		0b00000011,
+	for i, mask := range [1]uint8{
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2143,161 +1578,6 @@ func (s *ConnectedAppInstallation) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes ConnectedAppInstallationStatus as json.
-func (s ConnectedAppInstallationStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes ConnectedAppInstallationStatus from json.
-func (s *ConnectedAppInstallationStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedAppInstallationStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch ConnectedAppInstallationStatus(v) {
-	case ConnectedAppInstallationStatusPending:
-		*s = ConnectedAppInstallationStatusPending
-	case ConnectedAppInstallationStatusActive:
-		*s = ConnectedAppInstallationStatusActive
-	case ConnectedAppInstallationStatusRevoked:
-		*s = ConnectedAppInstallationStatusRevoked
-	default:
-		*s = ConnectedAppInstallationStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ConnectedAppInstallationStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedAppInstallationStatus) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *ConnectedAppScope) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *ConnectedAppScope) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("scope")
-		e.Str(s.Scope)
-	}
-	{
-		e.FieldStart("description")
-		e.Str(s.Description)
-	}
-}
-
-var jsonFieldsNameOfConnectedAppScope = [2]string{
-	0: "scope",
-	1: "description",
-}
-
-// Decode decodes ConnectedAppScope from json.
-func (s *ConnectedAppScope) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ConnectedAppScope to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "scope":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Scope = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scope\"")
-			}
-		case "description":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Description = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"description\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ConnectedAppScope")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfConnectedAppScope) {
-					name = jsonFieldsNameOfConnectedAppScope[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *ConnectedAppScope) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ConnectedAppScope) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes CreatableListenerStreamType as json.
 func (s CreatableListenerStreamType) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -2334,6 +1614,148 @@ func (s CreatableListenerStreamType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CreatableListenerStreamType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CreateAPITokenRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CreateAPITokenRequest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("scopes")
+		e.ArrStart()
+		for _, elem := range s.Scopes {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+	{
+		if s.ExpiresAt.Set {
+			e.FieldStart("expires_at")
+			s.ExpiresAt.Encode(e, json.EncodeDateTime)
+		}
+	}
+}
+
+var jsonFieldsNameOfCreateAPITokenRequest = [3]string{
+	0: "name",
+	1: "scopes",
+	2: "expires_at",
+}
+
+// Decode decodes CreateAPITokenRequest from json.
+func (s *CreateAPITokenRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateAPITokenRequest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "name":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "scopes":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Scopes = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Scopes = append(s.Scopes, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"scopes\"")
+			}
+		case "expires_at":
+			if err := func() error {
+				s.ExpiresAt.Reset()
+				if err := s.ExpiresAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expires_at\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CreateAPITokenRequest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCreateAPITokenRequest) {
+					name = jsonFieldsNameOfCreateAPITokenRequest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateAPITokenRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateAPITokenRequest) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -2543,131 +1965,6 @@ func (s *CreateAutoReplyTemplateRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CreateAutoReplyTemplateRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateConnectedAppInstallationRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateConnectedAppInstallationRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("app_id")
-		json.EncodeUUID(e, s.AppID)
-	}
-	{
-		e.FieldStart("granted_scopes")
-		e.ArrStart()
-		for _, elem := range s.GrantedScopes {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfCreateConnectedAppInstallationRequest = [2]string{
-	0: "app_id",
-	1: "granted_scopes",
-}
-
-// Decode decodes CreateConnectedAppInstallationRequest from json.
-func (s *CreateConnectedAppInstallationRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateConnectedAppInstallationRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "app_id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.AppID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"app_id\"")
-			}
-		case "granted_scopes":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				s.GrantedScopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.GrantedScopes = append(s.GrantedScopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"granted_scopes\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateConnectedAppInstallationRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateConnectedAppInstallationRequest) {
-					name = jsonFieldsNameOfCreateConnectedAppInstallationRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateConnectedAppInstallationRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateConnectedAppInstallationRequest) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -2912,6 +2209,117 @@ func (s *CreateInboundRouteRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CreateInboundRouteRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *CreateInviteRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *CreateInviteRequest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("email")
+		e.Str(s.Email)
+	}
+	{
+		e.FieldStart("role")
+		s.Role.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfCreateInviteRequest = [2]string{
+	0: "email",
+	1: "role",
+}
+
+// Decode decodes CreateInviteRequest from json.
+func (s *CreateInviteRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode CreateInviteRequest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "email":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Email = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"email\"")
+			}
+		case "role":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Role.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"role\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode CreateInviteRequest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfCreateInviteRequest) {
+					name = jsonFieldsNameOfCreateInviteRequest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *CreateInviteRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *CreateInviteRequest) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -3807,3113 +3215,6 @@ func (s *CreateStorageIntegrationRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CreateStorageIntegrationRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantAppleIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantAppleIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("team_id")
-		e.Str(s.TeamID)
-	}
-	{
-		e.FieldStart("key_id")
-		e.Str(s.KeyID)
-	}
-	{
-		e.FieldStart("private_key")
-		e.Str(s.PrivateKey)
-	}
-	{
-		if s.Scopes != nil {
-			e.FieldStart("scopes")
-			e.ArrStart()
-			for _, elem := range s.Scopes {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantAppleIdentityProviderRequest = [8]string{
-	0: "idp_ref",
-	1: "name",
-	2: "client_id",
-	3: "team_id",
-	4: "key_id",
-	5: "private_key",
-	6: "scopes",
-	7: "provider_options",
-}
-
-// Decode decodes CreateTenantAppleIdentityProviderRequest from json.
-func (s *CreateTenantAppleIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantAppleIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "team_id":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.TeamID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"team_id\"")
-			}
-		case "key_id":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.KeyID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"key_id\"")
-			}
-		case "private_key":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				v, err := d.Str()
-				s.PrivateKey = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"private_key\"")
-			}
-		case "scopes":
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantAppleIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00111111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantAppleIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantAppleIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantAppleIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantAppleIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantAzureADIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantAzureADIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("client_secret")
-		e.Str(s.ClientSecret)
-	}
-	{
-		if s.TenantID.Set {
-			e.FieldStart("tenant_id")
-			s.TenantID.Encode(e)
-		}
-	}
-	{
-		if s.TenantType.Set {
-			e.FieldStart("tenant_type")
-			s.TenantType.Encode(e)
-		}
-	}
-	{
-		if s.EmailVerified.Set {
-			e.FieldStart("email_verified")
-			s.EmailVerified.Encode(e)
-		}
-	}
-	{
-		if s.Scopes != nil {
-			e.FieldStart("scopes")
-			e.ArrStart()
-			for _, elem := range s.Scopes {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantAzureADIdentityProviderRequest = [9]string{
-	0: "idp_ref",
-	1: "name",
-	2: "client_id",
-	3: "client_secret",
-	4: "tenant_id",
-	5: "tenant_type",
-	6: "email_verified",
-	7: "scopes",
-	8: "provider_options",
-}
-
-// Decode decodes CreateTenantAzureADIdentityProviderRequest from json.
-func (s *CreateTenantAzureADIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantAzureADIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [2]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "client_secret":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientSecret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_secret\"")
-			}
-		case "tenant_id":
-			if err := func() error {
-				s.TenantID.Reset()
-				if err := s.TenantID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"tenant_id\"")
-			}
-		case "tenant_type":
-			if err := func() error {
-				s.TenantType.Reset()
-				if err := s.TenantType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"tenant_type\"")
-			}
-		case "email_verified":
-			if err := func() error {
-				s.EmailVerified.Reset()
-				if err := s.EmailVerified.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"email_verified\"")
-			}
-		case "scopes":
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantAzureADIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b00001111,
-		0b00000000,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantAzureADIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantAzureADIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantAzureADIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantAzureADIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantAzureADIdentityProviderRequestTenantType as json.
-func (s CreateTenantAzureADIdentityProviderRequestTenantType) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes CreateTenantAzureADIdentityProviderRequestTenantType from json.
-func (s *CreateTenantAzureADIdentityProviderRequestTenantType) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantAzureADIdentityProviderRequestTenantType to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch CreateTenantAzureADIdentityProviderRequestTenantType(v) {
-	case CreateTenantAzureADIdentityProviderRequestTenantTypeCommon:
-		*s = CreateTenantAzureADIdentityProviderRequestTenantTypeCommon
-	case CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations:
-		*s = CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations
-	case CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers:
-		*s = CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers
-	default:
-		*s = CreateTenantAzureADIdentityProviderRequestTenantType(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s CreateTenantAzureADIdentityProviderRequestTenantType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantAzureADIdentityProviderRequestTenantType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("client_secret")
-		e.Str(s.ClientSecret)
-	}
-	{
-		e.FieldStart("authorization_endpoint")
-		e.Str(s.AuthorizationEndpoint)
-	}
-	{
-		e.FieldStart("token_endpoint")
-		e.Str(s.TokenEndpoint)
-	}
-	{
-		e.FieldStart("user_endpoint")
-		e.Str(s.UserEndpoint)
-	}
-	{
-		if s.Scopes != nil {
-			e.FieldStart("scopes")
-			e.ArrStart()
-			for _, elem := range s.Scopes {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantGitHubEnterpriseServerIdentityProviderRequest = [9]string{
-	0: "idp_ref",
-	1: "name",
-	2: "client_id",
-	3: "client_secret",
-	4: "authorization_endpoint",
-	5: "token_endpoint",
-	6: "user_endpoint",
-	7: "scopes",
-	8: "provider_options",
-}
-
-// Decode decodes CreateTenantGitHubEnterpriseServerIdentityProviderRequest from json.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantGitHubEnterpriseServerIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [2]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "client_secret":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientSecret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_secret\"")
-			}
-		case "authorization_endpoint":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.AuthorizationEndpoint = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"authorization_endpoint\"")
-			}
-		case "token_endpoint":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				v, err := d.Str()
-				s.TokenEndpoint = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"token_endpoint\"")
-			}
-		case "user_endpoint":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				v, err := d.Str()
-				s.UserEndpoint = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user_endpoint\"")
-			}
-		case "scopes":
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantGitHubEnterpriseServerIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b01111111,
-		0b00000000,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantGitHubEnterpriseServerIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantGitHubEnterpriseServerIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantGitHubIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantGitHubIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("client_secret")
-		e.Str(s.ClientSecret)
-	}
-	{
-		if s.Scopes != nil {
-			e.FieldStart("scopes")
-			e.ArrStart()
-			for _, elem := range s.Scopes {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantGitHubIdentityProviderRequest = [6]string{
-	0: "idp_ref",
-	1: "name",
-	2: "client_id",
-	3: "client_secret",
-	4: "scopes",
-	5: "provider_options",
-}
-
-// Decode decodes CreateTenantGitHubIdentityProviderRequest from json.
-func (s *CreateTenantGitHubIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantGitHubIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "client_secret":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientSecret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_secret\"")
-			}
-		case "scopes":
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantGitHubIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00001111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantGitHubIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantGitHubIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantGitHubIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantGitHubIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantGitLabIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantGitLabIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("client_secret")
-		e.Str(s.ClientSecret)
-	}
-	{
-		if s.Scopes != nil {
-			e.FieldStart("scopes")
-			e.ArrStart()
-			for _, elem := range s.Scopes {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantGitLabIdentityProviderRequest = [6]string{
-	0: "idp_ref",
-	1: "name",
-	2: "client_id",
-	3: "client_secret",
-	4: "scopes",
-	5: "provider_options",
-}
-
-// Decode decodes CreateTenantGitLabIdentityProviderRequest from json.
-func (s *CreateTenantGitLabIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantGitLabIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "client_secret":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientSecret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_secret\"")
-			}
-		case "scopes":
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantGitLabIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00001111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantGitLabIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantGitLabIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantGitLabIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantGitLabIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("issuer")
-		e.Str(s.Issuer)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("client_secret")
-		e.Str(s.ClientSecret)
-	}
-	{
-		if s.Scopes != nil {
-			e.FieldStart("scopes")
-			e.ArrStart()
-			for _, elem := range s.Scopes {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantGitLabSelfHostedIdentityProviderRequest = [7]string{
-	0: "idp_ref",
-	1: "name",
-	2: "issuer",
-	3: "client_id",
-	4: "client_secret",
-	5: "scopes",
-	6: "provider_options",
-}
-
-// Decode decodes CreateTenantGitLabSelfHostedIdentityProviderRequest from json.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantGitLabSelfHostedIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "issuer":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Issuer = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"issuer\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "client_secret":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientSecret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_secret\"")
-			}
-		case "scopes":
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantGitLabSelfHostedIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00011111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantGitLabSelfHostedIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantGitLabSelfHostedIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantGoogleIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantGoogleIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("client_secret")
-		e.Str(s.ClientSecret)
-	}
-	{
-		if s.Scopes != nil {
-			e.FieldStart("scopes")
-			e.ArrStart()
-			for _, elem := range s.Scopes {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantGoogleIdentityProviderRequest = [6]string{
-	0: "idp_ref",
-	1: "name",
-	2: "client_id",
-	3: "client_secret",
-	4: "scopes",
-	5: "provider_options",
-}
-
-// Decode decodes CreateTenantGoogleIdentityProviderRequest from json.
-func (s *CreateTenantGoogleIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantGoogleIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "client_secret":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientSecret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_secret\"")
-			}
-		case "scopes":
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantGoogleIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00001111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantGoogleIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantGoogleIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantGoogleIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantGoogleIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("display_name")
-		e.Str(s.DisplayName)
-	}
-	{
-		if s.ProviderType.Set {
-			e.FieldStart("provider_type")
-			s.ProviderType.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("issuer")
-		e.Str(s.Issuer)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("client_secret")
-		e.Str(s.ClientSecret)
-	}
-	{
-		if s.Scopes != nil {
-			e.FieldStart("scopes")
-			e.ArrStart()
-			for _, elem := range s.Scopes {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.IsIDTokenMapping.Set {
-			e.FieldStart("is_id_token_mapping")
-			s.IsIDTokenMapping.Encode(e)
-		}
-	}
-	{
-		if s.UsePkce.Set {
-			e.FieldStart("use_pkce")
-			s.UsePkce.Encode(e)
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantIdentityProviderRequest = [10]string{
-	0: "idp_ref",
-	1: "display_name",
-	2: "provider_type",
-	3: "issuer",
-	4: "client_id",
-	5: "client_secret",
-	6: "scopes",
-	7: "is_id_token_mapping",
-	8: "use_pkce",
-	9: "provider_options",
-}
-
-// Decode decodes CreateTenantIdentityProviderRequest from json.
-func (s *CreateTenantIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [2]uint8
-	s.setDefaults()
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "display_name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.DisplayName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"display_name\"")
-			}
-		case "provider_type":
-			if err := func() error {
-				s.ProviderType.Reset()
-				if err := s.ProviderType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_type\"")
-			}
-		case "issuer":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.Issuer = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"issuer\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "client_secret":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientSecret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_secret\"")
-			}
-		case "scopes":
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "is_id_token_mapping":
-			if err := func() error {
-				s.IsIDTokenMapping.Reset()
-				if err := s.IsIDTokenMapping.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"is_id_token_mapping\"")
-			}
-		case "use_pkce":
-			if err := func() error {
-				s.UsePkce.Reset()
-				if err := s.UsePkce.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"use_pkce\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b00111011,
-		0b00000000,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantIdentityProviderRequestProviderType as json.
-func (s CreateTenantIdentityProviderRequestProviderType) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes CreateTenantIdentityProviderRequestProviderType from json.
-func (s *CreateTenantIdentityProviderRequestProviderType) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantIdentityProviderRequestProviderType to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch CreateTenantIdentityProviderRequestProviderType(v) {
-	case CreateTenantIdentityProviderRequestProviderTypeOidc:
-		*s = CreateTenantIdentityProviderRequestProviderTypeOidc
-	default:
-		*s = CreateTenantIdentityProviderRequestProviderType(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s CreateTenantIdentityProviderRequestProviderType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantIdentityProviderRequestProviderType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantJWTIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantJWTIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("issuer")
-		e.Str(s.Issuer)
-	}
-	{
-		e.FieldStart("jwt_endpoint")
-		e.Str(s.JwtEndpoint)
-	}
-	{
-		e.FieldStart("keys_endpoint")
-		e.Str(s.KeysEndpoint)
-	}
-	{
-		if s.HeaderName.Set {
-			e.FieldStart("header_name")
-			s.HeaderName.Encode(e)
-		}
-	}
-	{
-		if s.Audience.Set {
-			e.FieldStart("audience")
-			s.Audience.Encode(e)
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantJWTIdentityProviderRequest = [8]string{
-	0: "idp_ref",
-	1: "name",
-	2: "issuer",
-	3: "jwt_endpoint",
-	4: "keys_endpoint",
-	5: "header_name",
-	6: "audience",
-	7: "provider_options",
-}
-
-// Decode decodes CreateTenantJWTIdentityProviderRequest from json.
-func (s *CreateTenantJWTIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantJWTIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "issuer":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Issuer = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"issuer\"")
-			}
-		case "jwt_endpoint":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.JwtEndpoint = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"jwt_endpoint\"")
-			}
-		case "keys_endpoint":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.KeysEndpoint = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"keys_endpoint\"")
-			}
-		case "header_name":
-			if err := func() error {
-				s.HeaderName.Reset()
-				if err := s.HeaderName.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"header_name\"")
-			}
-		case "audience":
-			if err := func() error {
-				s.Audience.Reset()
-				if err := s.Audience.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"audience\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantJWTIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00011111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantJWTIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantJWTIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantJWTIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantJWTIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantLDAPIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantLDAPIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("servers")
-		e.ArrStart()
-		for _, elem := range s.Servers {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
-	{
-		if s.StartTLS.Set {
-			e.FieldStart("start_tls")
-			s.StartTLS.Encode(e)
-		}
-	}
-	{
-		if s.BaseDn.Set {
-			e.FieldStart("base_dn")
-			s.BaseDn.Encode(e)
-		}
-	}
-	{
-		if s.BindDn.Set {
-			e.FieldStart("bind_dn")
-			s.BindDn.Encode(e)
-		}
-	}
-	{
-		if s.BindPassword.Set {
-			e.FieldStart("bind_password")
-			s.BindPassword.Encode(e)
-		}
-	}
-	{
-		if s.UserBase.Set {
-			e.FieldStart("user_base")
-			s.UserBase.Encode(e)
-		}
-	}
-	{
-		if s.UserObjectClasses != nil {
-			e.FieldStart("user_object_classes")
-			e.ArrStart()
-			for _, elem := range s.UserObjectClasses {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.UserFilters != nil {
-			e.FieldStart("user_filters")
-			e.ArrStart()
-			for _, elem := range s.UserFilters {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.Timeout.Set {
-			e.FieldStart("timeout")
-			s.Timeout.Encode(e)
-		}
-	}
-	{
-		if s.Attributes.Set {
-			e.FieldStart("attributes")
-			s.Attributes.Encode(e)
-		}
-	}
-	{
-		if s.RootCa.Set {
-			e.FieldStart("root_ca")
-			s.RootCa.Encode(e)
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantLDAPIdentityProviderRequest = [14]string{
-	0:  "idp_ref",
-	1:  "name",
-	2:  "servers",
-	3:  "start_tls",
-	4:  "base_dn",
-	5:  "bind_dn",
-	6:  "bind_password",
-	7:  "user_base",
-	8:  "user_object_classes",
-	9:  "user_filters",
-	10: "timeout",
-	11: "attributes",
-	12: "root_ca",
-	13: "provider_options",
-}
-
-// Decode decodes CreateTenantLDAPIdentityProviderRequest from json.
-func (s *CreateTenantLDAPIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantLDAPIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [2]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "servers":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				s.Servers = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Servers = append(s.Servers, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"servers\"")
-			}
-		case "start_tls":
-			if err := func() error {
-				s.StartTLS.Reset()
-				if err := s.StartTLS.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"start_tls\"")
-			}
-		case "base_dn":
-			if err := func() error {
-				s.BaseDn.Reset()
-				if err := s.BaseDn.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"base_dn\"")
-			}
-		case "bind_dn":
-			if err := func() error {
-				s.BindDn.Reset()
-				if err := s.BindDn.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"bind_dn\"")
-			}
-		case "bind_password":
-			if err := func() error {
-				s.BindPassword.Reset()
-				if err := s.BindPassword.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"bind_password\"")
-			}
-		case "user_base":
-			if err := func() error {
-				s.UserBase.Reset()
-				if err := s.UserBase.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user_base\"")
-			}
-		case "user_object_classes":
-			if err := func() error {
-				s.UserObjectClasses = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.UserObjectClasses = append(s.UserObjectClasses, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user_object_classes\"")
-			}
-		case "user_filters":
-			if err := func() error {
-				s.UserFilters = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.UserFilters = append(s.UserFilters, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user_filters\"")
-			}
-		case "timeout":
-			if err := func() error {
-				s.Timeout.Reset()
-				if err := s.Timeout.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"timeout\"")
-			}
-		case "attributes":
-			if err := func() error {
-				s.Attributes.Reset()
-				if err := s.Attributes.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"attributes\"")
-			}
-		case "root_ca":
-			if err := func() error {
-				s.RootCa.Reset()
-				if err := s.RootCa.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"root_ca\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantLDAPIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b00000111,
-		0b00000000,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantLDAPIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantLDAPIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantLDAPIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantLDAPIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantOAuthIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantOAuthIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		e.FieldStart("client_id")
-		e.Str(s.ClientID)
-	}
-	{
-		e.FieldStart("client_secret")
-		e.Str(s.ClientSecret)
-	}
-	{
-		e.FieldStart("authorization_endpoint")
-		e.Str(s.AuthorizationEndpoint)
-	}
-	{
-		e.FieldStart("token_endpoint")
-		e.Str(s.TokenEndpoint)
-	}
-	{
-		e.FieldStart("user_endpoint")
-		e.Str(s.UserEndpoint)
-	}
-	{
-		if s.Scopes != nil {
-			e.FieldStart("scopes")
-			e.ArrStart()
-			for _, elem := range s.Scopes {
-				e.Str(elem)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		e.FieldStart("id_attribute")
-		e.Str(s.IDAttribute)
-	}
-	{
-		if s.UsePkce.Set {
-			e.FieldStart("use_pkce")
-			s.UsePkce.Encode(e)
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantOAuthIdentityProviderRequest = [11]string{
-	0:  "idp_ref",
-	1:  "name",
-	2:  "client_id",
-	3:  "client_secret",
-	4:  "authorization_endpoint",
-	5:  "token_endpoint",
-	6:  "user_endpoint",
-	7:  "scopes",
-	8:  "id_attribute",
-	9:  "use_pkce",
-	10: "provider_options",
-}
-
-// Decode decodes CreateTenantOAuthIdentityProviderRequest from json.
-func (s *CreateTenantOAuthIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantOAuthIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [2]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "client_id":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "client_secret":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.ClientSecret = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_secret\"")
-			}
-		case "authorization_endpoint":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.AuthorizationEndpoint = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"authorization_endpoint\"")
-			}
-		case "token_endpoint":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				v, err := d.Str()
-				s.TokenEndpoint = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"token_endpoint\"")
-			}
-		case "user_endpoint":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				v, err := d.Str()
-				s.UserEndpoint = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"user_endpoint\"")
-			}
-		case "scopes":
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "id_attribute":
-			requiredBitSet[1] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IDAttribute = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id_attribute\"")
-			}
-		case "use_pkce":
-			if err := func() error {
-				s.UsePkce.Reset()
-				if err := s.UsePkce.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"use_pkce\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantOAuthIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b01111111,
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantOAuthIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantOAuthIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantOAuthIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantOAuthIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *CreateTenantSAMLIdentityProviderRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *CreateTenantSAMLIdentityProviderRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		if s.MetadataURL.Set {
-			e.FieldStart("metadata_url")
-			s.MetadataURL.Encode(e)
-		}
-	}
-	{
-		if s.MetadataXML.Set {
-			e.FieldStart("metadata_xml")
-			s.MetadataXML.Encode(e)
-		}
-	}
-	{
-		if s.Binding.Set {
-			e.FieldStart("binding")
-			s.Binding.Encode(e)
-		}
-	}
-	{
-		if s.WithSignedRequest.Set {
-			e.FieldStart("with_signed_request")
-			s.WithSignedRequest.Encode(e)
-		}
-	}
-	{
-		if s.NameIDFormat.Set {
-			e.FieldStart("name_id_format")
-			s.NameIDFormat.Encode(e)
-		}
-	}
-	{
-		if s.TransientMappingAttributeName.Set {
-			e.FieldStart("transient_mapping_attribute_name")
-			s.TransientMappingAttributeName.Encode(e)
-		}
-	}
-	{
-		if s.FederatedLogoutEnabled.Set {
-			e.FieldStart("federated_logout_enabled")
-			s.FederatedLogoutEnabled.Encode(e)
-		}
-	}
-	{
-		if s.SignatureAlgorithm.Set {
-			e.FieldStart("signature_algorithm")
-			s.SignatureAlgorithm.Encode(e)
-		}
-	}
-	{
-		if s.ProviderOptions.Set {
-			e.FieldStart("provider_options")
-			s.ProviderOptions.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfCreateTenantSAMLIdentityProviderRequest = [11]string{
-	0:  "idp_ref",
-	1:  "name",
-	2:  "metadata_url",
-	3:  "metadata_xml",
-	4:  "binding",
-	5:  "with_signed_request",
-	6:  "name_id_format",
-	7:  "transient_mapping_attribute_name",
-	8:  "federated_logout_enabled",
-	9:  "signature_algorithm",
-	10: "provider_options",
-}
-
-// Decode decodes CreateTenantSAMLIdentityProviderRequest from json.
-func (s *CreateTenantSAMLIdentityProviderRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantSAMLIdentityProviderRequest to nil")
-	}
-	var requiredBitSet [2]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "metadata_url":
-			if err := func() error {
-				s.MetadataURL.Reset()
-				if err := s.MetadataURL.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"metadata_url\"")
-			}
-		case "metadata_xml":
-			if err := func() error {
-				s.MetadataXML.Reset()
-				if err := s.MetadataXML.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"metadata_xml\"")
-			}
-		case "binding":
-			if err := func() error {
-				s.Binding.Reset()
-				if err := s.Binding.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"binding\"")
-			}
-		case "with_signed_request":
-			if err := func() error {
-				s.WithSignedRequest.Reset()
-				if err := s.WithSignedRequest.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"with_signed_request\"")
-			}
-		case "name_id_format":
-			if err := func() error {
-				s.NameIDFormat.Reset()
-				if err := s.NameIDFormat.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name_id_format\"")
-			}
-		case "transient_mapping_attribute_name":
-			if err := func() error {
-				s.TransientMappingAttributeName.Reset()
-				if err := s.TransientMappingAttributeName.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"transient_mapping_attribute_name\"")
-			}
-		case "federated_logout_enabled":
-			if err := func() error {
-				s.FederatedLogoutEnabled.Reset()
-				if err := s.FederatedLogoutEnabled.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"federated_logout_enabled\"")
-			}
-		case "signature_algorithm":
-			if err := func() error {
-				s.SignatureAlgorithm.Reset()
-				if err := s.SignatureAlgorithm.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"signature_algorithm\"")
-			}
-		case "provider_options":
-			if err := func() error {
-				s.ProviderOptions.Reset()
-				if err := s.ProviderOptions.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_options\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreateTenantSAMLIdentityProviderRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b00000011,
-		0b00000000,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfCreateTenantSAMLIdentityProviderRequest) {
-					name = jsonFieldsNameOfCreateTenantSAMLIdentityProviderRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *CreateTenantSAMLIdentityProviderRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantSAMLIdentityProviderRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantSAMLIdentityProviderRequestBinding as json.
-func (s CreateTenantSAMLIdentityProviderRequestBinding) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes CreateTenantSAMLIdentityProviderRequestBinding from json.
-func (s *CreateTenantSAMLIdentityProviderRequestBinding) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantSAMLIdentityProviderRequestBinding to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch CreateTenantSAMLIdentityProviderRequestBinding(v) {
-	case CreateTenantSAMLIdentityProviderRequestBindingUnspecified:
-		*s = CreateTenantSAMLIdentityProviderRequestBindingUnspecified
-	case CreateTenantSAMLIdentityProviderRequestBindingRedirect:
-		*s = CreateTenantSAMLIdentityProviderRequestBindingRedirect
-	case CreateTenantSAMLIdentityProviderRequestBindingPost:
-		*s = CreateTenantSAMLIdentityProviderRequestBindingPost
-	case CreateTenantSAMLIdentityProviderRequestBindingArtifact:
-		*s = CreateTenantSAMLIdentityProviderRequestBindingArtifact
-	default:
-		*s = CreateTenantSAMLIdentityProviderRequestBinding(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s CreateTenantSAMLIdentityProviderRequestBinding) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantSAMLIdentityProviderRequestBinding) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantSAMLIdentityProviderRequestNameIDFormat as json.
-func (s CreateTenantSAMLIdentityProviderRequestNameIDFormat) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes CreateTenantSAMLIdentityProviderRequestNameIDFormat from json.
-func (s *CreateTenantSAMLIdentityProviderRequestNameIDFormat) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantSAMLIdentityProviderRequestNameIDFormat to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch CreateTenantSAMLIdentityProviderRequestNameIDFormat(v) {
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified:
-		*s = CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent:
-		*s = CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient:
-		*s = CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail:
-		*s = CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail
-	default:
-		*s = CreateTenantSAMLIdentityProviderRequestNameIDFormat(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s CreateTenantSAMLIdentityProviderRequestNameIDFormat) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantSAMLIdentityProviderRequestNameIDFormat) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm as json.
-func (s CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm from json.
-func (s *CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm(v) {
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified:
-		*s = CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1:
-		*s = CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256:
-		*s = CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512:
-		*s = CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512
-	default:
-		*s = CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -8031,15 +4332,15 @@ func (s *EffectiveTenantQuotas) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.MaxAPIKeys.Set {
-			e.FieldStart("max_api_keys")
-			s.MaxAPIKeys.Encode(e)
+		if s.MaxListenerCredentials.Set {
+			e.FieldStart("max_listener_credentials")
+			s.MaxListenerCredentials.Encode(e)
 		}
 	}
 	{
-		if s.MaxAPIKeysPerListener.Set {
-			e.FieldStart("max_api_keys_per_listener")
-			s.MaxAPIKeysPerListener.Encode(e)
+		if s.MaxListenerCredentialsPerListener.Set {
+			e.FieldStart("max_listener_credentials_per_listener")
+			s.MaxListenerCredentialsPerListener.Encode(e)
 		}
 	}
 	{
@@ -8076,12 +4377,6 @@ func (s *EffectiveTenantQuotas) encodeFields(e *jx.Encoder) {
 		if s.MaxAutoReplyTemplates.Set {
 			e.FieldStart("max_auto_reply_templates")
 			s.MaxAutoReplyTemplates.Encode(e)
-		}
-	}
-	{
-		if s.MaxIdentityProviders.Set {
-			e.FieldStart("max_identity_providers")
-			s.MaxIdentityProviders.Encode(e)
 		}
 	}
 	{
@@ -8240,75 +4535,9 @@ func (s *EffectiveTenantQuotas) encodeFields(e *jx.Encoder) {
 			s.ReputationRecoverySuccessesPerPoint.Encode(e)
 		}
 	}
-	{
-		if s.AbuseControlEnabled.Set {
-			e.FieldStart("abuse_control_enabled")
-			s.AbuseControlEnabled.Encode(e)
-		}
-	}
-	{
-		if s.AbuseAutoPauseEnabled.Set {
-			e.FieldStart("abuse_auto_pause_enabled")
-			s.AbuseAutoPauseEnabled.Encode(e)
-		}
-	}
-	{
-		if s.AbuseEvaluationWindowSeconds.Set {
-			e.FieldStart("abuse_evaluation_window_seconds")
-			s.AbuseEvaluationWindowSeconds.Encode(e)
-		}
-	}
-	{
-		if s.AbuseMinEgressTasks.Set {
-			e.FieldStart("abuse_min_egress_tasks")
-			s.AbuseMinEgressTasks.Encode(e)
-		}
-	}
-	{
-		if s.AbuseSuppressedSendRateThreshold.Set {
-			e.FieldStart("abuse_suppressed_send_rate_threshold")
-			s.AbuseSuppressedSendRateThreshold.Encode(e)
-		}
-	}
-	{
-		if s.AbuseSuppressionAppliedRateThreshold.Set {
-			e.FieldStart("abuse_suppression_applied_rate_threshold")
-			s.AbuseSuppressionAppliedRateThreshold.Encode(e)
-		}
-	}
-	{
-		if s.AbuseSpamComplaintRateThreshold.Set {
-			e.FieldStart("abuse_spam_complaint_rate_threshold")
-			s.AbuseSpamComplaintRateThreshold.Encode(e)
-		}
-	}
-	{
-		if s.AbuseHardBounceRateThreshold.Set {
-			e.FieldStart("abuse_hard_bounce_rate_threshold")
-			s.AbuseHardBounceRateThreshold.Encode(e)
-		}
-	}
-	{
-		if s.AbusePolicyViolationRateThreshold.Set {
-			e.FieldStart("abuse_policy_violation_rate_threshold")
-			s.AbusePolicyViolationRateThreshold.Encode(e)
-		}
-	}
-	{
-		if s.AbuseUnsubscribeRateThreshold.Set {
-			e.FieldStart("abuse_unsubscribe_rate_threshold")
-			s.AbuseUnsubscribeRateThreshold.Encode(e)
-		}
-	}
-	{
-		if s.AbuseLowReputationScoreThreshold.Set {
-			e.FieldStart("abuse_low_reputation_score_threshold")
-			s.AbuseLowReputationScoreThreshold.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfEffectiveTenantQuotas = [54]string{
+var jsonFieldsNameOfEffectiveTenantQuotas = [42]string{
 	0:  "profile_id",
 	1:  "profile_ref",
 	2:  "profile_display_name",
@@ -8317,52 +4546,40 @@ var jsonFieldsNameOfEffectiveTenantQuotas = [54]string{
 	5:  "max_mta_listeners",
 	6:  "max_domains",
 	7:  "max_inbound_routes",
-	8:  "max_api_keys",
-	9:  "max_api_keys_per_listener",
+	8:  "max_listener_credentials",
+	9:  "max_listener_credentials_per_listener",
 	10: "max_script_source_bytes",
 	11: "max_script_revisions_per_listener",
 	12: "max_smtp_relays",
 	13: "max_storage_integrations",
 	14: "max_http_endpoints",
 	15: "max_auto_reply_templates",
-	16: "max_identity_providers",
-	17: "max_manual_tenant_suppressions",
-	18: "max_recipient_sets",
-	19: "max_recipient_set_members",
-	20: "max_recipient_set_members_per_set",
-	21: "max_dedicated_ip_leases",
-	22: "max_dedicated_ip_addresses",
-	23: "submission_base_recipient_rate_per_minute",
-	24: "submission_burst",
-	25: "submission_max_concurrency",
-	26: "submission_min_rate_multiplier",
-	27: "mta_message_rate_per_minute",
-	28: "mta_recipient_rate_per_minute",
-	29: "mta_task_rate_per_minute",
-	30: "mta_burst",
-	31: "mta_max_concurrency",
-	32: "mta_rspamd_scanning_enabled",
-	33: "reputation_recovery_target_score",
-	34: "reputation_spam_complaint_weight",
-	35: "reputation_policy_violation_weight",
-	36: "reputation_hard_bounce_weight",
-	37: "reputation_unsubscribe_weight",
-	38: "reputation_negative_streak_bonus_cap",
-	39: "reputation_unsubscribe_window_seconds",
-	40: "reputation_unsubscribe_threshold",
-	41: "reputation_recovery_quiet_period_seconds",
-	42: "reputation_recovery_successes_per_point",
-	43: "abuse_control_enabled",
-	44: "abuse_auto_pause_enabled",
-	45: "abuse_evaluation_window_seconds",
-	46: "abuse_min_egress_tasks",
-	47: "abuse_suppressed_send_rate_threshold",
-	48: "abuse_suppression_applied_rate_threshold",
-	49: "abuse_spam_complaint_rate_threshold",
-	50: "abuse_hard_bounce_rate_threshold",
-	51: "abuse_policy_violation_rate_threshold",
-	52: "abuse_unsubscribe_rate_threshold",
-	53: "abuse_low_reputation_score_threshold",
+	16: "max_manual_tenant_suppressions",
+	17: "max_recipient_sets",
+	18: "max_recipient_set_members",
+	19: "max_recipient_set_members_per_set",
+	20: "max_dedicated_ip_leases",
+	21: "max_dedicated_ip_addresses",
+	22: "submission_base_recipient_rate_per_minute",
+	23: "submission_burst",
+	24: "submission_max_concurrency",
+	25: "submission_min_rate_multiplier",
+	26: "mta_message_rate_per_minute",
+	27: "mta_recipient_rate_per_minute",
+	28: "mta_task_rate_per_minute",
+	29: "mta_burst",
+	30: "mta_max_concurrency",
+	31: "mta_rspamd_scanning_enabled",
+	32: "reputation_recovery_target_score",
+	33: "reputation_spam_complaint_weight",
+	34: "reputation_policy_violation_weight",
+	35: "reputation_hard_bounce_weight",
+	36: "reputation_unsubscribe_weight",
+	37: "reputation_negative_streak_bonus_cap",
+	38: "reputation_unsubscribe_window_seconds",
+	39: "reputation_unsubscribe_threshold",
+	40: "reputation_recovery_quiet_period_seconds",
+	41: "reputation_recovery_successes_per_point",
 }
 
 // Decode decodes EffectiveTenantQuotas from json.
@@ -8370,7 +4587,7 @@ func (s *EffectiveTenantQuotas) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode EffectiveTenantQuotas to nil")
 	}
-	var requiredBitSet [7]uint8
+	var requiredBitSet [6]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -8462,25 +4679,25 @@ func (s *EffectiveTenantQuotas) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"max_inbound_routes\"")
 			}
-		case "max_api_keys":
+		case "max_listener_credentials":
 			if err := func() error {
-				s.MaxAPIKeys.Reset()
-				if err := s.MaxAPIKeys.Decode(d); err != nil {
+				s.MaxListenerCredentials.Reset()
+				if err := s.MaxListenerCredentials.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"max_api_keys\"")
+				return errors.Wrap(err, "decode field \"max_listener_credentials\"")
 			}
-		case "max_api_keys_per_listener":
+		case "max_listener_credentials_per_listener":
 			if err := func() error {
-				s.MaxAPIKeysPerListener.Reset()
-				if err := s.MaxAPIKeysPerListener.Decode(d); err != nil {
+				s.MaxListenerCredentialsPerListener.Reset()
+				if err := s.MaxListenerCredentialsPerListener.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"max_api_keys_per_listener\"")
+				return errors.Wrap(err, "decode field \"max_listener_credentials_per_listener\"")
 			}
 		case "max_script_source_bytes":
 			if err := func() error {
@@ -8541,16 +4758,6 @@ func (s *EffectiveTenantQuotas) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"max_auto_reply_templates\"")
-			}
-		case "max_identity_providers":
-			if err := func() error {
-				s.MaxIdentityProviders.Reset()
-				if err := s.MaxIdentityProviders.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"max_identity_providers\"")
 			}
 		case "max_manual_tenant_suppressions":
 			if err := func() error {
@@ -8812,116 +5019,6 @@ func (s *EffectiveTenantQuotas) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"reputation_recovery_successes_per_point\"")
 			}
-		case "abuse_control_enabled":
-			if err := func() error {
-				s.AbuseControlEnabled.Reset()
-				if err := s.AbuseControlEnabled.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_control_enabled\"")
-			}
-		case "abuse_auto_pause_enabled":
-			if err := func() error {
-				s.AbuseAutoPauseEnabled.Reset()
-				if err := s.AbuseAutoPauseEnabled.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_auto_pause_enabled\"")
-			}
-		case "abuse_evaluation_window_seconds":
-			if err := func() error {
-				s.AbuseEvaluationWindowSeconds.Reset()
-				if err := s.AbuseEvaluationWindowSeconds.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_evaluation_window_seconds\"")
-			}
-		case "abuse_min_egress_tasks":
-			if err := func() error {
-				s.AbuseMinEgressTasks.Reset()
-				if err := s.AbuseMinEgressTasks.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_min_egress_tasks\"")
-			}
-		case "abuse_suppressed_send_rate_threshold":
-			if err := func() error {
-				s.AbuseSuppressedSendRateThreshold.Reset()
-				if err := s.AbuseSuppressedSendRateThreshold.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_suppressed_send_rate_threshold\"")
-			}
-		case "abuse_suppression_applied_rate_threshold":
-			if err := func() error {
-				s.AbuseSuppressionAppliedRateThreshold.Reset()
-				if err := s.AbuseSuppressionAppliedRateThreshold.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_suppression_applied_rate_threshold\"")
-			}
-		case "abuse_spam_complaint_rate_threshold":
-			if err := func() error {
-				s.AbuseSpamComplaintRateThreshold.Reset()
-				if err := s.AbuseSpamComplaintRateThreshold.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_spam_complaint_rate_threshold\"")
-			}
-		case "abuse_hard_bounce_rate_threshold":
-			if err := func() error {
-				s.AbuseHardBounceRateThreshold.Reset()
-				if err := s.AbuseHardBounceRateThreshold.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_hard_bounce_rate_threshold\"")
-			}
-		case "abuse_policy_violation_rate_threshold":
-			if err := func() error {
-				s.AbusePolicyViolationRateThreshold.Reset()
-				if err := s.AbusePolicyViolationRateThreshold.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_policy_violation_rate_threshold\"")
-			}
-		case "abuse_unsubscribe_rate_threshold":
-			if err := func() error {
-				s.AbuseUnsubscribeRateThreshold.Reset()
-				if err := s.AbuseUnsubscribeRateThreshold.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_unsubscribe_rate_threshold\"")
-			}
-		case "abuse_low_reputation_score_threshold":
-			if err := func() error {
-				s.AbuseLowReputationScoreThreshold.Reset()
-				if err := s.AbuseLowReputationScoreThreshold.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"abuse_low_reputation_score_threshold\"")
-			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -8931,9 +5028,8 @@ func (s *EffectiveTenantQuotas) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [7]uint8{
+	for i, mask := range [6]uint8{
 		0b00001111,
-		0b00000000,
 		0b00000000,
 		0b00000000,
 		0b00000000,
@@ -9125,210 +5221,6 @@ func (s *ExportedListenerScript) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ExportedListenerScript) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *IdentityAccessClaim) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *IdentityAccessClaim) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("granted")
-		e.Bool(s.Granted)
-	}
-}
-
-var jsonFieldsNameOfIdentityAccessClaim = [1]string{
-	0: "granted",
-}
-
-// Decode decodes IdentityAccessClaim from json.
-func (s *IdentityAccessClaim) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode IdentityAccessClaim to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "granted":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Bool()
-				s.Granted = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"granted\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode IdentityAccessClaim")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfIdentityAccessClaim) {
-					name = jsonFieldsNameOfIdentityAccessClaim[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *IdentityAccessClaim) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *IdentityAccessClaim) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *IdentityProvisioning) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *IdentityProvisioning) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("roles")
-		e.ArrStart()
-		for _, elem := range s.Roles {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfIdentityProvisioning = [1]string{
-	0: "roles",
-}
-
-// Decode decodes IdentityProvisioning from json.
-func (s *IdentityProvisioning) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode IdentityProvisioning to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "roles":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				s.Roles = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Roles = append(s.Roles, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"roles\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode IdentityProvisioning")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfIdentityProvisioning) {
-					name = jsonFieldsNameOfIdentityProvisioning[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *IdentityProvisioning) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *IdentityProvisioning) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -10024,14 +5916,365 @@ func (s *InboundRoutingOutcomeTerminalAction) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *IssuedAPIKey) Encode(e *jx.Encoder) {
+func (s *Invite) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *IssuedAPIKey) encodeFields(e *jx.Encoder) {
+func (s *Invite) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
+	}
+	{
+		e.FieldStart("email")
+		e.Str(s.Email)
+	}
+	{
+		e.FieldStart("role")
+		s.Role.Encode(e)
+	}
+	{
+		e.FieldStart("status")
+		s.Status.Encode(e)
+	}
+	{
+		e.FieldStart("expires_at")
+		json.EncodeDateTime(e, s.ExpiresAt)
+	}
+	{
+		e.FieldStart("created_at")
+		json.EncodeDateTime(e, s.CreatedAt)
+	}
+	{
+		if s.AcceptedBy.Set {
+			e.FieldStart("accepted_by")
+			s.AcceptedBy.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfInvite = [7]string{
+	0: "id",
+	1: "email",
+	2: "role",
+	3: "status",
+	4: "expires_at",
+	5: "created_at",
+	6: "accepted_by",
+}
+
+// Decode decodes Invite from json.
+func (s *Invite) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode Invite to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.ID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "email":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Email = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"email\"")
+			}
+		case "role":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Role.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"role\"")
+			}
+		case "status":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "expires_at":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.ExpiresAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expires_at\"")
+			}
+		case "created_at":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.CreatedAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"created_at\"")
+			}
+		case "accepted_by":
+			if err := func() error {
+				s.AcceptedBy.Reset()
+				if err := s.AcceptedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accepted_by\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode Invite")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfInvite) {
+					name = jsonFieldsNameOfInvite[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *Invite) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *Invite) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes InviteStatus as json.
+func (s InviteStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes InviteStatus from json.
+func (s *InviteStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode InviteStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch InviteStatus(v) {
+	case InviteStatusPending:
+		*s = InviteStatusPending
+	case InviteStatusAwaitingConfirmation:
+		*s = InviteStatusAwaitingConfirmation
+	case InviteStatusAccepted:
+		*s = InviteStatusAccepted
+	case InviteStatusRevoked:
+		*s = InviteStatusRevoked
+	case InviteStatusExpired:
+		*s = InviteStatusExpired
+	default:
+		*s = InviteStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s InviteStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *InviteStatus) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *IssuedAPIToken) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *IssuedAPIToken) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("token")
+		e.Str(s.Token)
+	}
+	{
+		e.FieldStart("api_token")
+		s.APIToken.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfIssuedAPIToken = [2]string{
+	0: "token",
+	1: "api_token",
+}
+
+// Decode decodes IssuedAPIToken from json.
+func (s *IssuedAPIToken) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode IssuedAPIToken to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "token":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Token = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"token\"")
+			}
+		case "api_token":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.APIToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"api_token\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode IssuedAPIToken")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfIssuedAPIToken) {
+					name = jsonFieldsNameOfIssuedAPIToken[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *IssuedAPIToken) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *IssuedAPIToken) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *IssuedListenerCredential) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *IssuedListenerCredential) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("id")
 		json.EncodeUUID(e, s.ID)
@@ -10054,7 +6297,7 @@ func (s *IssuedAPIKey) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfIssuedAPIKey = [5]string{
+var jsonFieldsNameOfIssuedListenerCredential = [5]string{
 	0: "id",
 	1: "tenant_id",
 	2: "listener_id",
@@ -10062,10 +6305,10 @@ var jsonFieldsNameOfIssuedAPIKey = [5]string{
 	4: "secret",
 }
 
-// Decode decodes IssuedAPIKey from json.
-func (s *IssuedAPIKey) Decode(d *jx.Decoder) error {
+// Decode decodes IssuedListenerCredential from json.
+func (s *IssuedListenerCredential) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode IssuedAPIKey to nil")
+		return errors.New("invalid: unable to decode IssuedListenerCredential to nil")
 	}
 	var requiredBitSet [1]uint8
 
@@ -10136,7 +6379,7 @@ func (s *IssuedAPIKey) Decode(d *jx.Decoder) error {
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode IssuedAPIKey")
+		return errors.Wrap(err, "decode IssuedListenerCredential")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
@@ -10153,8 +6396,8 @@ func (s *IssuedAPIKey) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfIssuedAPIKey) {
-					name = jsonFieldsNameOfIssuedAPIKey[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfIssuedListenerCredential) {
+					name = jsonFieldsNameOfIssuedListenerCredential[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -10175,14 +6418,14 @@ func (s *IssuedAPIKey) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *IssuedAPIKey) MarshalJSON() ([]byte, error) {
+func (s *IssuedListenerCredential) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *IssuedAPIKey) UnmarshalJSON(data []byte) error {
+func (s *IssuedListenerCredential) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -10472,273 +6715,6 @@ func (s *IssuedWebhookEndpoint) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *LDAPAttributes) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *LDAPAttributes) encodeFields(e *jx.Encoder) {
-	{
-		if s.IDAttribute.Set {
-			e.FieldStart("id_attribute")
-			s.IDAttribute.Encode(e)
-		}
-	}
-	{
-		if s.FirstNameAttribute.Set {
-			e.FieldStart("first_name_attribute")
-			s.FirstNameAttribute.Encode(e)
-		}
-	}
-	{
-		if s.LastNameAttribute.Set {
-			e.FieldStart("last_name_attribute")
-			s.LastNameAttribute.Encode(e)
-		}
-	}
-	{
-		if s.DisplayNameAttribute.Set {
-			e.FieldStart("display_name_attribute")
-			s.DisplayNameAttribute.Encode(e)
-		}
-	}
-	{
-		if s.NickNameAttribute.Set {
-			e.FieldStart("nick_name_attribute")
-			s.NickNameAttribute.Encode(e)
-		}
-	}
-	{
-		if s.PreferredUsernameAttribute.Set {
-			e.FieldStart("preferred_username_attribute")
-			s.PreferredUsernameAttribute.Encode(e)
-		}
-	}
-	{
-		if s.EmailAttribute.Set {
-			e.FieldStart("email_attribute")
-			s.EmailAttribute.Encode(e)
-		}
-	}
-	{
-		if s.EmailVerifiedAttribute.Set {
-			e.FieldStart("email_verified_attribute")
-			s.EmailVerifiedAttribute.Encode(e)
-		}
-	}
-	{
-		if s.PhoneAttribute.Set {
-			e.FieldStart("phone_attribute")
-			s.PhoneAttribute.Encode(e)
-		}
-	}
-	{
-		if s.PhoneVerifiedAttribute.Set {
-			e.FieldStart("phone_verified_attribute")
-			s.PhoneVerifiedAttribute.Encode(e)
-		}
-	}
-	{
-		if s.PreferredLanguageAttribute.Set {
-			e.FieldStart("preferred_language_attribute")
-			s.PreferredLanguageAttribute.Encode(e)
-		}
-	}
-	{
-		if s.AvatarURLAttribute.Set {
-			e.FieldStart("avatar_url_attribute")
-			s.AvatarURLAttribute.Encode(e)
-		}
-	}
-	{
-		if s.ProfileAttribute.Set {
-			e.FieldStart("profile_attribute")
-			s.ProfileAttribute.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfLDAPAttributes = [13]string{
-	0:  "id_attribute",
-	1:  "first_name_attribute",
-	2:  "last_name_attribute",
-	3:  "display_name_attribute",
-	4:  "nick_name_attribute",
-	5:  "preferred_username_attribute",
-	6:  "email_attribute",
-	7:  "email_verified_attribute",
-	8:  "phone_attribute",
-	9:  "phone_verified_attribute",
-	10: "preferred_language_attribute",
-	11: "avatar_url_attribute",
-	12: "profile_attribute",
-}
-
-// Decode decodes LDAPAttributes from json.
-func (s *LDAPAttributes) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode LDAPAttributes to nil")
-	}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "id_attribute":
-			if err := func() error {
-				s.IDAttribute.Reset()
-				if err := s.IDAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id_attribute\"")
-			}
-		case "first_name_attribute":
-			if err := func() error {
-				s.FirstNameAttribute.Reset()
-				if err := s.FirstNameAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"first_name_attribute\"")
-			}
-		case "last_name_attribute":
-			if err := func() error {
-				s.LastNameAttribute.Reset()
-				if err := s.LastNameAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"last_name_attribute\"")
-			}
-		case "display_name_attribute":
-			if err := func() error {
-				s.DisplayNameAttribute.Reset()
-				if err := s.DisplayNameAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"display_name_attribute\"")
-			}
-		case "nick_name_attribute":
-			if err := func() error {
-				s.NickNameAttribute.Reset()
-				if err := s.NickNameAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"nick_name_attribute\"")
-			}
-		case "preferred_username_attribute":
-			if err := func() error {
-				s.PreferredUsernameAttribute.Reset()
-				if err := s.PreferredUsernameAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"preferred_username_attribute\"")
-			}
-		case "email_attribute":
-			if err := func() error {
-				s.EmailAttribute.Reset()
-				if err := s.EmailAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"email_attribute\"")
-			}
-		case "email_verified_attribute":
-			if err := func() error {
-				s.EmailVerifiedAttribute.Reset()
-				if err := s.EmailVerifiedAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"email_verified_attribute\"")
-			}
-		case "phone_attribute":
-			if err := func() error {
-				s.PhoneAttribute.Reset()
-				if err := s.PhoneAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"phone_attribute\"")
-			}
-		case "phone_verified_attribute":
-			if err := func() error {
-				s.PhoneVerifiedAttribute.Reset()
-				if err := s.PhoneVerifiedAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"phone_verified_attribute\"")
-			}
-		case "preferred_language_attribute":
-			if err := func() error {
-				s.PreferredLanguageAttribute.Reset()
-				if err := s.PreferredLanguageAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"preferred_language_attribute\"")
-			}
-		case "avatar_url_attribute":
-			if err := func() error {
-				s.AvatarURLAttribute.Reset()
-				if err := s.AvatarURLAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"avatar_url_attribute\"")
-			}
-		case "profile_attribute":
-			if err := func() error {
-				s.ProfileAttribute.Reset()
-				if err := s.ProfileAttribute.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"profile_attribute\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode LDAPAttributes")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *LDAPAttributes) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *LDAPAttributes) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *Listener) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -10945,6 +6921,153 @@ func (s *Listener) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Listener) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ListenerCredential) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ListenerCredential) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		json.EncodeUUID(e, s.ID)
+	}
+	{
+		e.FieldStart("tenant_id")
+		json.EncodeUUID(e, s.TenantID)
+	}
+	{
+		e.FieldStart("listener_id")
+		json.EncodeUUID(e, s.ListenerID)
+	}
+	{
+		e.FieldStart("username")
+		e.Str(s.Username)
+	}
+}
+
+var jsonFieldsNameOfListenerCredential = [4]string{
+	0: "id",
+	1: "tenant_id",
+	2: "listener_id",
+	3: "username",
+}
+
+// Decode decodes ListenerCredential from json.
+func (s *ListenerCredential) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ListenerCredential to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.ID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "tenant_id":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.TenantID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tenant_id\"")
+			}
+		case "listener_id":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.ListenerID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"listener_id\"")
+			}
+		case "username":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Str()
+				s.Username = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"username\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ListenerCredential")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfListenerCredential) {
+					name = jsonFieldsNameOfListenerCredential[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ListenerCredential) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ListenerCredential) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -12698,8 +8821,8 @@ func (s *MailAnalyticsBreakdownDimension) Decode(d *jx.Decoder) error {
 		*s = MailAnalyticsBreakdownDimensionStream
 	case MailAnalyticsBreakdownDimensionChannel:
 		*s = MailAnalyticsBreakdownDimensionChannel
-	case MailAnalyticsBreakdownDimensionBillableMetric:
-		*s = MailAnalyticsBreakdownDimensionBillableMetric
+	case MailAnalyticsBreakdownDimensionUsageMetric:
+		*s = MailAnalyticsBreakdownDimensionUsageMetric
 	case MailAnalyticsBreakdownDimensionOutcome:
 		*s = MailAnalyticsBreakdownDimensionOutcome
 	case MailAnalyticsBreakdownDimensionSMTPResponseClass:
@@ -12955,8 +9078,8 @@ func (s *MailAnalyticsBreakdownMetric) Decode(d *jx.Decoder) error {
 		*s = MailAnalyticsBreakdownMetricEgressTasks
 	case MailAnalyticsBreakdownMetricDataBytes:
 		*s = MailAnalyticsBreakdownMetricDataBytes
-	case MailAnalyticsBreakdownMetricBillableUnits:
-		*s = MailAnalyticsBreakdownMetricBillableUnits
+	case MailAnalyticsBreakdownMetricUsageUnits:
+		*s = MailAnalyticsBreakdownMetricUsageUnits
 	case MailAnalyticsBreakdownMetricTerminalTasks:
 		*s = MailAnalyticsBreakdownMetricTerminalTasks
 	case MailAnalyticsBreakdownMetricSucceededTasks:
@@ -16960,8 +13083,8 @@ func (s *MailAnalyticsMetrics) encodeFields(e *jx.Encoder) {
 		e.Int64(s.DataBytes)
 	}
 	{
-		e.FieldStart("billable_units")
-		e.Int64(s.BillableUnits)
+		e.FieldStart("usage_units")
+		e.Int64(s.UsageUnits)
 	}
 	{
 		e.FieldStart("terminal_outcomes")
@@ -16989,7 +13112,7 @@ var jsonFieldsNameOfMailAnalyticsMetrics = [9]string{
 	0: "accepted_messages",
 	1: "egress_tasks",
 	2: "data_bytes",
-	3: "billable_units",
+	3: "usage_units",
 	4: "terminal_outcomes",
 	5: "delivery_success_rate",
 	6: "smtp_responses",
@@ -17040,17 +13163,17 @@ func (s *MailAnalyticsMetrics) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"data_bytes\"")
 			}
-		case "billable_units":
+		case "usage_units":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int64()
-				s.BillableUnits = int64(v)
+				s.UsageUnits = int64(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"billable_units\"")
+				return errors.Wrap(err, "decode field \"usage_units\"")
 			}
 		case "terminal_outcomes":
 			requiredBitSet[0] |= 1 << 4
@@ -19550,6 +15673,210 @@ func (s *MaskedTemplateField) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode implements json.Marshaler.
+func (s *Member) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *Member) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("user_id")
+		json.EncodeUUID(e, s.UserID)
+	}
+	{
+		e.FieldStart("display_name")
+		e.Str(s.DisplayName)
+	}
+	{
+		if s.Email.Set {
+			e.FieldStart("email")
+			s.Email.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("role")
+		s.Role.Encode(e)
+	}
+	{
+		e.FieldStart("joined_at")
+		json.EncodeDateTime(e, s.JoinedAt)
+	}
+}
+
+var jsonFieldsNameOfMember = [5]string{
+	0: "user_id",
+	1: "display_name",
+	2: "email",
+	3: "role",
+	4: "joined_at",
+}
+
+// Decode decodes Member from json.
+func (s *Member) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode Member to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "user_id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := json.DecodeUUID(d)
+				s.UserID = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"user_id\"")
+			}
+		case "display_name":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.DisplayName = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"display_name\"")
+			}
+		case "email":
+			if err := func() error {
+				s.Email.Reset()
+				if err := s.Email.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"email\"")
+			}
+		case "role":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Role.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"role\"")
+			}
+		case "joined_at":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := json.DecodeDateTime(d)
+				s.JoinedAt = v
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"joined_at\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode Member")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfMember) {
+					name = jsonFieldsNameOfMember[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *Member) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *Member) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes MemberRole as json.
+func (s MemberRole) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes MemberRole from json.
+func (s *MemberRole) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode MemberRole to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch MemberRole(v) {
+	case MemberRoleOwner:
+		*s = MemberRoleOwner
+	case MemberRoleAdmin:
+		*s = MemberRoleAdmin
+	case MemberRoleOperator:
+		*s = MemberRoleOperator
+	default:
+		*s = MemberRole(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s MemberRole) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *MemberRole) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes time.Time as json.
 func (o NilDateTime) Encode(e *jx.Encoder, format func(*jx.Encoder, time.Time)) {
 	if o.Null {
@@ -19816,46 +16143,6 @@ func (s *NonNegativeInt64) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes NonNegativeNumber as json.
-func (s NonNegativeNumber) Encode(e *jx.Encoder) {
-	unwrapped := float64(s)
-
-	e.Float64(unwrapped)
-}
-
-// Decode decodes NonNegativeNumber from json.
-func (s *NonNegativeNumber) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode NonNegativeNumber to nil")
-	}
-	var unwrapped float64
-	if err := func() error {
-		v, err := d.Float64()
-		unwrapped = float64(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = NonNegativeNumber(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NonNegativeNumber) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NonNegativeNumber) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes bool as json.
 func (o OptBool) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -19887,171 +16174,6 @@ func (s OptBool) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptBool) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantAzureADIdentityProviderRequestTenantType as json.
-func (o OptCreateTenantAzureADIdentityProviderRequestTenantType) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes CreateTenantAzureADIdentityProviderRequestTenantType from json.
-func (o *OptCreateTenantAzureADIdentityProviderRequestTenantType) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptCreateTenantAzureADIdentityProviderRequestTenantType to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptCreateTenantAzureADIdentityProviderRequestTenantType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCreateTenantAzureADIdentityProviderRequestTenantType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantIdentityProviderRequestProviderType as json.
-func (o OptCreateTenantIdentityProviderRequestProviderType) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes CreateTenantIdentityProviderRequestProviderType from json.
-func (o *OptCreateTenantIdentityProviderRequestProviderType) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptCreateTenantIdentityProviderRequestProviderType to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptCreateTenantIdentityProviderRequestProviderType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCreateTenantIdentityProviderRequestProviderType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantSAMLIdentityProviderRequestBinding as json.
-func (o OptCreateTenantSAMLIdentityProviderRequestBinding) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes CreateTenantSAMLIdentityProviderRequestBinding from json.
-func (o *OptCreateTenantSAMLIdentityProviderRequestBinding) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptCreateTenantSAMLIdentityProviderRequestBinding to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptCreateTenantSAMLIdentityProviderRequestBinding) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCreateTenantSAMLIdentityProviderRequestBinding) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantSAMLIdentityProviderRequestNameIDFormat as json.
-func (o OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes CreateTenantSAMLIdentityProviderRequestNameIDFormat from json.
-func (o *OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptCreateTenantSAMLIdentityProviderRequestNameIDFormat to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm as json.
-func (o OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm from json.
-func (o *OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -20157,39 +16279,6 @@ func (s OptInt64) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptInt64) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes LDAPAttributes as json.
-func (o OptLDAPAttributes) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes LDAPAttributes from json.
-func (o *OptLDAPAttributes) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptLDAPAttributes to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptLDAPAttributes) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptLDAPAttributes) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -20462,39 +16551,6 @@ func (s *OptNonNegativeInt64) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes NonNegativeNumber as json.
-func (o OptNonNegativeNumber) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes NonNegativeNumber from json.
-func (o *OptNonNegativeNumber) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptNonNegativeNumber to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptNonNegativeNumber) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNonNegativeNumber) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes PositiveInt32 as json.
 func (o OptPositiveInt32) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -20590,72 +16646,6 @@ func (s OptPositiveNumber) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptPositiveNumber) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ProviderOptions as json.
-func (o OptProviderOptions) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes ProviderOptions from json.
-func (o *OptProviderOptions) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptProviderOptions to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptProviderOptions) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptProviderOptions) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ProviderOptionsAutoLinking as json.
-func (o OptProviderOptionsAutoLinking) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes ProviderOptionsAutoLinking from json.
-func (o *OptProviderOptionsAutoLinking) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptProviderOptionsAutoLinking to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptProviderOptionsAutoLinking) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptProviderOptionsAutoLinking) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -21058,73 +17048,6 @@ func (s OptSuppressionReason) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OptSuppressionReason) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes TenantIdentityProviderProviderConfig as json.
-func (o OptTenantIdentityProviderProviderConfig) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes TenantIdentityProviderProviderConfig from json.
-func (o *OptTenantIdentityProviderProviderConfig) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptTenantIdentityProviderProviderConfig to nil")
-	}
-	o.Set = true
-	o.Value = make(TenantIdentityProviderProviderConfig)
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptTenantIdentityProviderProviderConfig) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptTenantIdentityProviderProviderConfig) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes TenantOutboundPauseSource as json.
-func (o OptTenantOutboundPauseSource) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes TenantOutboundPauseSource from json.
-func (o *OptTenantOutboundPauseSource) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptTenantOutboundPauseSource to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptTenantOutboundPauseSource) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptTenantOutboundPauseSource) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -21669,179 +17592,6 @@ func (s *ProblemError) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ProblemError) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *ProviderOptions) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *ProviderOptions) encodeFields(e *jx.Encoder) {
-	{
-		if s.IsLinkingAllowed.Set {
-			e.FieldStart("is_linking_allowed")
-			s.IsLinkingAllowed.Encode(e)
-		}
-	}
-	{
-		if s.IsCreationAllowed.Set {
-			e.FieldStart("is_creation_allowed")
-			s.IsCreationAllowed.Encode(e)
-		}
-	}
-	{
-		if s.IsAutoCreation.Set {
-			e.FieldStart("is_auto_creation")
-			s.IsAutoCreation.Encode(e)
-		}
-	}
-	{
-		if s.IsAutoUpdate.Set {
-			e.FieldStart("is_auto_update")
-			s.IsAutoUpdate.Encode(e)
-		}
-	}
-	{
-		if s.AutoLinking.Set {
-			e.FieldStart("auto_linking")
-			s.AutoLinking.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfProviderOptions = [5]string{
-	0: "is_linking_allowed",
-	1: "is_creation_allowed",
-	2: "is_auto_creation",
-	3: "is_auto_update",
-	4: "auto_linking",
-}
-
-// Decode decodes ProviderOptions from json.
-func (s *ProviderOptions) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ProviderOptions to nil")
-	}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "is_linking_allowed":
-			if err := func() error {
-				s.IsLinkingAllowed.Reset()
-				if err := s.IsLinkingAllowed.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"is_linking_allowed\"")
-			}
-		case "is_creation_allowed":
-			if err := func() error {
-				s.IsCreationAllowed.Reset()
-				if err := s.IsCreationAllowed.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"is_creation_allowed\"")
-			}
-		case "is_auto_creation":
-			if err := func() error {
-				s.IsAutoCreation.Reset()
-				if err := s.IsAutoCreation.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"is_auto_creation\"")
-			}
-		case "is_auto_update":
-			if err := func() error {
-				s.IsAutoUpdate.Reset()
-				if err := s.IsAutoUpdate.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"is_auto_update\"")
-			}
-		case "auto_linking":
-			if err := func() error {
-				s.AutoLinking.Reset()
-				if err := s.AutoLinking.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"auto_linking\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode ProviderOptions")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *ProviderOptions) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ProviderOptions) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ProviderOptionsAutoLinking as json.
-func (s ProviderOptionsAutoLinking) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes ProviderOptionsAutoLinking from json.
-func (s *ProviderOptionsAutoLinking) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ProviderOptionsAutoLinking to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch ProviderOptionsAutoLinking(v) {
-	case ProviderOptionsAutoLinkingUnspecified:
-		*s = ProviderOptionsAutoLinkingUnspecified
-	case ProviderOptionsAutoLinkingUsername:
-		*s = ProviderOptionsAutoLinkingUsername
-	case ProviderOptionsAutoLinkingEmail:
-		*s = ProviderOptionsAutoLinkingEmail
-	default:
-		*s = ProviderOptionsAutoLinking(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ProviderOptionsAutoLinking) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ProviderOptionsAutoLinking) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -22817,6 +18567,100 @@ func (s *ReplaceDomainRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ReplaceDomainRequest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ReplaceMemberRequest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ReplaceMemberRequest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("role")
+		s.Role.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfReplaceMemberRequest = [1]string{
+	0: "role",
+}
+
+// Decode decodes ReplaceMemberRequest from json.
+func (s *ReplaceMemberRequest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ReplaceMemberRequest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "role":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Role.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"role\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ReplaceMemberRequest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfReplaceMemberRequest) {
+					name = jsonFieldsNameOfReplaceMemberRequest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ReplaceMemberRequest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ReplaceMemberRequest) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -28020,89 +23864,28 @@ func (s *Tenant) encodeFields(e *jx.Encoder) {
 		s.Status.Encode(e)
 	}
 	{
-		if s.SuspendedAt.Set {
-			e.FieldStart("suspended_at")
-			s.SuspendedAt.Encode(e, json.EncodeDateTime)
+		e.FieldStart("created_at")
+		json.EncodeDateTime(e, s.CreatedAt)
+	}
+	{
+		if s.ClosedAt.Set {
+			e.FieldStart("closed_at")
+			s.ClosedAt.Encode(e, json.EncodeDateTime)
 		}
 	}
 	{
-		if s.SuspendedBy.Set {
-			e.FieldStart("suspended_by")
-			s.SuspendedBy.Encode(e)
-		}
-	}
-	{
-		if s.SuspensionReason.Set {
-			e.FieldStart("suspension_reason")
-			s.SuspensionReason.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("provisioning_state")
-		s.ProvisioningState.Encode(e)
-	}
-	{
-		if s.ZitadelOrganizationID.Set {
-			e.FieldStart("zitadel_organization_id")
-			s.ZitadelOrganizationID.Encode(e)
-		}
-	}
-	{
-		if s.ZitadelDefaultUserID.Set {
-			e.FieldStart("zitadel_default_user_id")
-			s.ZitadelDefaultUserID.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("desired_generation")
-		e.Int64(s.DesiredGeneration)
-	}
-	{
-		e.FieldStart("applied_generation")
-		e.Int64(s.AppliedGeneration)
-	}
-	{
-		if s.LastSyncedAt.Set {
-			e.FieldStart("last_synced_at")
-			s.LastSyncedAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.NextReconcileAt.Set {
-			e.FieldStart("next_reconcile_at")
-			s.NextReconcileAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.LastReconcileAttemptAt.Set {
-			e.FieldStart("last_reconcile_attempt_at")
-			s.LastReconcileAttemptAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.LastReconcileTrigger.Set {
-			e.FieldStart("last_reconcile_trigger")
-			s.LastReconcileTrigger.Encode(e)
-		}
+		e.FieldStart("held")
+		s.Held.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfTenant = [15]string{
-	0:  "id",
-	1:  "slug",
-	2:  "status",
-	3:  "suspended_at",
-	4:  "suspended_by",
-	5:  "suspension_reason",
-	6:  "provisioning_state",
-	7:  "zitadel_organization_id",
-	8:  "zitadel_default_user_id",
-	9:  "desired_generation",
-	10: "applied_generation",
-	11: "last_synced_at",
-	12: "next_reconcile_at",
-	13: "last_reconcile_attempt_at",
-	14: "last_reconcile_trigger",
+var jsonFieldsNameOfTenant = [6]string{
+	0: "id",
+	1: "slug",
+	2: "status",
+	3: "created_at",
+	4: "closed_at",
+	5: "held",
 }
 
 // Decode decodes Tenant from json.
@@ -28110,7 +23893,7 @@ func (s *Tenant) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode Tenant to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -28146,129 +23929,37 @@ func (s *Tenant) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
-		case "suspended_at":
+		case "created_at":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				s.SuspendedAt.Reset()
-				if err := s.SuspendedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"suspended_at\"")
-			}
-		case "suspended_by":
-			if err := func() error {
-				s.SuspendedBy.Reset()
-				if err := s.SuspendedBy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"suspended_by\"")
-			}
-		case "suspension_reason":
-			if err := func() error {
-				s.SuspensionReason.Reset()
-				if err := s.SuspensionReason.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"suspension_reason\"")
-			}
-		case "provisioning_state":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				if err := s.ProvisioningState.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provisioning_state\"")
-			}
-		case "zitadel_organization_id":
-			if err := func() error {
-				s.ZitadelOrganizationID.Reset()
-				if err := s.ZitadelOrganizationID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"zitadel_organization_id\"")
-			}
-		case "zitadel_default_user_id":
-			if err := func() error {
-				s.ZitadelDefaultUserID.Reset()
-				if err := s.ZitadelDefaultUserID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"zitadel_default_user_id\"")
-			}
-		case "desired_generation":
-			requiredBitSet[1] |= 1 << 1
-			if err := func() error {
-				v, err := d.Int64()
-				s.DesiredGeneration = int64(v)
+				v, err := json.DecodeDateTime(d)
+				s.CreatedAt = v
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"desired_generation\"")
+				return errors.Wrap(err, "decode field \"created_at\"")
 			}
-		case "applied_generation":
-			requiredBitSet[1] |= 1 << 2
+		case "closed_at":
 			if err := func() error {
-				v, err := d.Int64()
-				s.AppliedGeneration = int64(v)
-				if err != nil {
+				s.ClosedAt.Reset()
+				if err := s.ClosedAt.Decode(d, json.DecodeDateTime); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"applied_generation\"")
+				return errors.Wrap(err, "decode field \"closed_at\"")
 			}
-		case "last_synced_at":
+		case "held":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				s.LastSyncedAt.Reset()
-				if err := s.LastSyncedAt.Decode(d, json.DecodeDateTime); err != nil {
+				if err := s.Held.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"last_synced_at\"")
-			}
-		case "next_reconcile_at":
-			if err := func() error {
-				s.NextReconcileAt.Reset()
-				if err := s.NextReconcileAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"next_reconcile_at\"")
-			}
-		case "last_reconcile_attempt_at":
-			if err := func() error {
-				s.LastReconcileAttemptAt.Reset()
-				if err := s.LastReconcileAttemptAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"last_reconcile_attempt_at\"")
-			}
-		case "last_reconcile_trigger":
-			if err := func() error {
-				s.LastReconcileTrigger.Reset()
-				if err := s.LastReconcileTrigger.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"last_reconcile_trigger\"")
+				return errors.Wrap(err, "decode field \"held\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -28279,9 +23970,8 @@ func (s *Tenant) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b01000111,
-		0b00000110,
+	for i, mask := range [1]uint8{
+		0b00101111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -28323,239 +24013,6 @@ func (s *Tenant) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Tenant) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *TenantAbuseFindingSummary) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *TenantAbuseFindingSummary) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("id")
-		json.EncodeUUID(e, s.ID)
-	}
-	{
-		e.FieldStart("kind")
-		e.Str(s.Kind)
-	}
-	{
-		e.FieldStart("severity")
-		e.Str(s.Severity)
-	}
-	{
-		e.FieldStart("status")
-		e.Str(s.Status)
-	}
-	{
-		if s.RecommendedAction.Set {
-			e.FieldStart("recommended_action")
-			s.RecommendedAction.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("first_seen_at")
-		json.EncodeDateTime(e, s.FirstSeenAt)
-	}
-	{
-		e.FieldStart("last_seen_at")
-		json.EncodeDateTime(e, s.LastSeenAt)
-	}
-	{
-		if s.ResolvedAt.Set {
-			e.FieldStart("resolved_at")
-			s.ResolvedAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		e.FieldStart("updated_at")
-		json.EncodeDateTime(e, s.UpdatedAt)
-	}
-}
-
-var jsonFieldsNameOfTenantAbuseFindingSummary = [9]string{
-	0: "id",
-	1: "kind",
-	2: "severity",
-	3: "status",
-	4: "recommended_action",
-	5: "first_seen_at",
-	6: "last_seen_at",
-	7: "resolved_at",
-	8: "updated_at",
-}
-
-// Decode decodes TenantAbuseFindingSummary from json.
-func (s *TenantAbuseFindingSummary) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TenantAbuseFindingSummary to nil")
-	}
-	var requiredBitSet [2]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.ID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id\"")
-			}
-		case "kind":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Kind = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		case "severity":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Severity = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"severity\"")
-			}
-		case "status":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.Status = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
-			}
-		case "recommended_action":
-			if err := func() error {
-				s.RecommendedAction.Reset()
-				if err := s.RecommendedAction.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"recommended_action\"")
-			}
-		case "first_seen_at":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				v, err := json.DecodeDateTime(d)
-				s.FirstSeenAt = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"first_seen_at\"")
-			}
-		case "last_seen_at":
-			requiredBitSet[0] |= 1 << 6
-			if err := func() error {
-				v, err := json.DecodeDateTime(d)
-				s.LastSeenAt = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"last_seen_at\"")
-			}
-		case "resolved_at":
-			if err := func() error {
-				s.ResolvedAt.Reset()
-				if err := s.ResolvedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"resolved_at\"")
-			}
-		case "updated_at":
-			requiredBitSet[1] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeDateTime(d)
-				s.UpdatedAt = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"updated_at\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode TenantAbuseFindingSummary")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b01101111,
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfTenantAbuseFindingSummary) {
-					name = jsonFieldsNameOfTenantAbuseFindingSummary[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *TenantAbuseFindingSummary) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TenantAbuseFindingSummary) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -28746,592 +24203,68 @@ func (s *TenantDedicatedIPPoolStreamType) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *TenantIdentityProvider) Encode(e *jx.Encoder) {
+func (s *TenantHeld) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *TenantIdentityProvider) encodeFields(e *jx.Encoder) {
+func (s *TenantHeld) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("id")
-		json.EncodeUUID(e, s.ID)
+		e.FieldStart("access")
+		e.Bool(s.Access)
 	}
 	{
-		e.FieldStart("tenant_id")
-		json.EncodeUUID(e, s.TenantID)
-	}
-	{
-		e.FieldStart("idp_ref")
-		e.Str(s.IdpRef)
-	}
-	{
-		e.FieldStart("display_name")
-		e.Str(s.DisplayName)
-	}
-	{
-		e.FieldStart("provider_type")
-		s.ProviderType.Encode(e)
-	}
-	{
-		if s.ZitadelProviderID.Set {
-			e.FieldStart("zitadel_provider_id")
-			s.ZitadelProviderID.Encode(e)
-		}
-	}
-	{
-		if s.Issuer.Set {
-			e.FieldStart("issuer")
-			s.Issuer.Encode(e)
-		}
-	}
-	{
-		if s.ClientID.Set {
-			e.FieldStart("client_id")
-			s.ClientID.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("scopes")
-		e.ArrStart()
-		for _, elem := range s.Scopes {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
-	{
-		if s.ProviderConfig.Set {
-			e.FieldStart("provider_config")
-			s.ProviderConfig.Encode(e)
-		}
-	}
-	{
-		e.FieldStart("auto_grant_roles")
-		e.Bool(s.AutoGrantRoles)
-	}
-	{
-		e.FieldStart("is_active")
-		e.Bool(s.IsActive)
-	}
-	{
-		e.FieldStart("lifecycle_status")
-		s.LifecycleStatus.Encode(e)
+		e.FieldStart("outbound")
+		e.Bool(s.Outbound)
 	}
 }
 
-var jsonFieldsNameOfTenantIdentityProvider = [13]string{
-	0:  "id",
-	1:  "tenant_id",
-	2:  "idp_ref",
-	3:  "display_name",
-	4:  "provider_type",
-	5:  "zitadel_provider_id",
-	6:  "issuer",
-	7:  "client_id",
-	8:  "scopes",
-	9:  "provider_config",
-	10: "auto_grant_roles",
-	11: "is_active",
-	12: "lifecycle_status",
+var jsonFieldsNameOfTenantHeld = [2]string{
+	0: "access",
+	1: "outbound",
 }
 
-// Decode decodes TenantIdentityProvider from json.
-func (s *TenantIdentityProvider) Decode(d *jx.Decoder) error {
+// Decode decodes TenantHeld from json.
+func (s *TenantHeld) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode TenantIdentityProvider to nil")
-	}
-	var requiredBitSet [2]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.ID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id\"")
-			}
-		case "tenant_id":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.TenantID = v
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"tenant_id\"")
-			}
-		case "idp_ref":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.IdpRef = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"idp_ref\"")
-			}
-		case "display_name":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				v, err := d.Str()
-				s.DisplayName = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"display_name\"")
-			}
-		case "provider_type":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				if err := s.ProviderType.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_type\"")
-			}
-		case "zitadel_provider_id":
-			if err := func() error {
-				s.ZitadelProviderID.Reset()
-				if err := s.ZitadelProviderID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"zitadel_provider_id\"")
-			}
-		case "issuer":
-			if err := func() error {
-				s.Issuer.Reset()
-				if err := s.Issuer.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"issuer\"")
-			}
-		case "client_id":
-			if err := func() error {
-				s.ClientID.Reset()
-				if err := s.ClientID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"client_id\"")
-			}
-		case "scopes":
-			requiredBitSet[1] |= 1 << 0
-			if err := func() error {
-				s.Scopes = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Scopes = append(s.Scopes, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"scopes\"")
-			}
-		case "provider_config":
-			if err := func() error {
-				s.ProviderConfig.Reset()
-				if err := s.ProviderConfig.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"provider_config\"")
-			}
-		case "auto_grant_roles":
-			requiredBitSet[1] |= 1 << 2
-			if err := func() error {
-				v, err := d.Bool()
-				s.AutoGrantRoles = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"auto_grant_roles\"")
-			}
-		case "is_active":
-			requiredBitSet[1] |= 1 << 3
-			if err := func() error {
-				v, err := d.Bool()
-				s.IsActive = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"is_active\"")
-			}
-		case "lifecycle_status":
-			requiredBitSet[1] |= 1 << 4
-			if err := func() error {
-				if err := s.LifecycleStatus.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"lifecycle_status\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode TenantIdentityProvider")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
-		0b00011111,
-		0b00011101,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfTenantIdentityProvider) {
-					name = jsonFieldsNameOfTenantIdentityProvider[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *TenantIdentityProvider) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TenantIdentityProvider) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes TenantIdentityProviderLifecycleStatus as json.
-func (s TenantIdentityProviderLifecycleStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes TenantIdentityProviderLifecycleStatus from json.
-func (s *TenantIdentityProviderLifecycleStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TenantIdentityProviderLifecycleStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch TenantIdentityProviderLifecycleStatus(v) {
-	case TenantIdentityProviderLifecycleStatusPendingCreate:
-		*s = TenantIdentityProviderLifecycleStatusPendingCreate
-	case TenantIdentityProviderLifecycleStatusReady:
-		*s = TenantIdentityProviderLifecycleStatusReady
-	case TenantIdentityProviderLifecycleStatusPendingDelete:
-		*s = TenantIdentityProviderLifecycleStatusPendingDelete
-	case TenantIdentityProviderLifecycleStatusCreateFailed:
-		*s = TenantIdentityProviderLifecycleStatusCreateFailed
-	case TenantIdentityProviderLifecycleStatusDeleteFailed:
-		*s = TenantIdentityProviderLifecycleStatusDeleteFailed
-	default:
-		*s = TenantIdentityProviderLifecycleStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s TenantIdentityProviderLifecycleStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TenantIdentityProviderLifecycleStatus) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s TenantIdentityProviderProviderConfig) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s TenantIdentityProviderProviderConfig) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
-}
-
-// Decode decodes TenantIdentityProviderProviderConfig from json.
-func (s *TenantIdentityProviderProviderConfig) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TenantIdentityProviderProviderConfig to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem jx.Raw
-		if err := func() error {
-			v, err := d.RawAppend(nil)
-			elem = jx.Raw(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode TenantIdentityProviderProviderConfig")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s TenantIdentityProviderProviderConfig) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TenantIdentityProviderProviderConfig) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes TenantIdentityProviderProviderType as json.
-func (s TenantIdentityProviderProviderType) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes TenantIdentityProviderProviderType from json.
-func (s *TenantIdentityProviderProviderType) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TenantIdentityProviderProviderType to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch TenantIdentityProviderProviderType(v) {
-	case TenantIdentityProviderProviderTypeOidc:
-		*s = TenantIdentityProviderProviderTypeOidc
-	case TenantIdentityProviderProviderTypeOAuth:
-		*s = TenantIdentityProviderProviderTypeOAuth
-	case TenantIdentityProviderProviderTypeJwt:
-		*s = TenantIdentityProviderProviderTypeJwt
-	case TenantIdentityProviderProviderTypeSaml:
-		*s = TenantIdentityProviderProviderTypeSaml
-	case TenantIdentityProviderProviderTypeLdap:
-		*s = TenantIdentityProviderProviderTypeLdap
-	case TenantIdentityProviderProviderTypeGoogle:
-		*s = TenantIdentityProviderProviderTypeGoogle
-	case TenantIdentityProviderProviderTypeAzureAd:
-		*s = TenantIdentityProviderProviderTypeAzureAd
-	case TenantIdentityProviderProviderTypeGithub:
-		*s = TenantIdentityProviderProviderTypeGithub
-	case TenantIdentityProviderProviderTypeGithubEnterpriseServer:
-		*s = TenantIdentityProviderProviderTypeGithubEnterpriseServer
-	case TenantIdentityProviderProviderTypeGitlab:
-		*s = TenantIdentityProviderProviderTypeGitlab
-	case TenantIdentityProviderProviderTypeGitlabSelfHosted:
-		*s = TenantIdentityProviderProviderTypeGitlabSelfHosted
-	case TenantIdentityProviderProviderTypeApple:
-		*s = TenantIdentityProviderProviderTypeApple
-	default:
-		*s = TenantIdentityProviderProviderType(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s TenantIdentityProviderProviderType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TenantIdentityProviderProviderType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *TenantOutboundPause) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *TenantOutboundPause) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("tenant_id")
-		json.EncodeUUID(e, s.TenantID)
-	}
-	{
-		e.FieldStart("outbound_paused")
-		e.Bool(s.OutboundPaused)
-	}
-	{
-		if s.Source.Set {
-			e.FieldStart("source")
-			s.Source.Encode(e)
-		}
-	}
-	{
-		if s.PausedAt.Set {
-			e.FieldStart("paused_at")
-			s.PausedAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-	{
-		if s.UpdatedAt.Set {
-			e.FieldStart("updated_at")
-			s.UpdatedAt.Encode(e, json.EncodeDateTime)
-		}
-	}
-}
-
-var jsonFieldsNameOfTenantOutboundPause = [5]string{
-	0: "tenant_id",
-	1: "outbound_paused",
-	2: "source",
-	3: "paused_at",
-	4: "updated_at",
-}
-
-// Decode decodes TenantOutboundPause from json.
-func (s *TenantOutboundPause) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TenantOutboundPause to nil")
+		return errors.New("invalid: unable to decode TenantHeld to nil")
 	}
 	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "tenant_id":
+		case "access":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := json.DecodeUUID(d)
-				s.TenantID = v
+				v, err := d.Bool()
+				s.Access = bool(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"tenant_id\"")
+				return errors.Wrap(err, "decode field \"access\"")
 			}
-		case "outbound_paused":
+		case "outbound":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
-				s.OutboundPaused = bool(v)
+				s.Outbound = bool(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"outbound_paused\"")
-			}
-		case "source":
-			if err := func() error {
-				s.Source.Reset()
-				if err := s.Source.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"source\"")
-			}
-		case "paused_at":
-			if err := func() error {
-				s.PausedAt.Reset()
-				if err := s.PausedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"paused_at\"")
-			}
-		case "updated_at":
-			if err := func() error {
-				s.UpdatedAt.Reset()
-				if err := s.UpdatedAt.Decode(d, json.DecodeDateTime); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"updated_at\"")
+				return errors.Wrap(err, "decode field \"outbound\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode TenantOutboundPause")
+		return errors.Wrap(err, "decode TenantHeld")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
@@ -29348,8 +24281,8 @@ func (s *TenantOutboundPause) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfTenantOutboundPause) {
-					name = jsonFieldsNameOfTenantOutboundPause[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfTenantHeld) {
+					name = jsonFieldsNameOfTenantHeld[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -29370,102 +24303,14 @@ func (s *TenantOutboundPause) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *TenantOutboundPause) MarshalJSON() ([]byte, error) {
+func (s *TenantHeld) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TenantOutboundPause) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes TenantOutboundPauseSource as json.
-func (s TenantOutboundPauseSource) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes TenantOutboundPauseSource from json.
-func (s *TenantOutboundPauseSource) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TenantOutboundPauseSource to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch TenantOutboundPauseSource(v) {
-	case TenantOutboundPauseSourceAutomatic:
-		*s = TenantOutboundPauseSourceAutomatic
-	case TenantOutboundPauseSourcePlatform:
-		*s = TenantOutboundPauseSourcePlatform
-	default:
-		*s = TenantOutboundPauseSource(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s TenantOutboundPauseSource) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TenantOutboundPauseSource) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes TenantProvisioningState as json.
-func (s TenantProvisioningState) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes TenantProvisioningState from json.
-func (s *TenantProvisioningState) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TenantProvisioningState to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch TenantProvisioningState(v) {
-	case TenantProvisioningStatePending:
-		*s = TenantProvisioningStatePending
-	case TenantProvisioningStateProvisioning:
-		*s = TenantProvisioningStateProvisioning
-	case TenantProvisioningStateReady:
-		*s = TenantProvisioningStateReady
-	case TenantProvisioningStateFailed:
-		*s = TenantProvisioningStateFailed
-	case TenantProvisioningStateDeleting:
-		*s = TenantProvisioningStateDeleting
-	case TenantProvisioningStateDeleted:
-		*s = TenantProvisioningStateDeleted
-	default:
-		*s = TenantProvisioningState(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s TenantProvisioningState) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TenantProvisioningState) UnmarshalJSON(data []byte) error {
+func (s *TenantHeld) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -29872,8 +24717,8 @@ func (s *TenantQuotaUsage) encodeFields(e *jx.Encoder) {
 		s.InboundRoutes.Encode(e)
 	}
 	{
-		e.FieldStart("api_keys")
-		s.APIKeys.Encode(e)
+		e.FieldStart("listener_credentials")
+		s.ListenerCredentials.Encode(e)
 	}
 	{
 		e.FieldStart("script_source_bytes")
@@ -29896,10 +24741,6 @@ func (s *TenantQuotaUsage) encodeFields(e *jx.Encoder) {
 		s.AutoReplyTemplates.Encode(e)
 	}
 	{
-		e.FieldStart("identity_providers")
-		s.IdentityProviders.Encode(e)
-	}
-	{
 		e.FieldStart("manual_tenant_suppressions")
 		s.ManualTenantSuppressions.Encode(e)
 	}
@@ -29920,9 +24761,9 @@ func (s *TenantQuotaUsage) encodeFields(e *jx.Encoder) {
 		s.DedicatedIPAddresses.Encode(e)
 	}
 	{
-		if s.APIKeysPerListener.Set {
-			e.FieldStart("api_keys_per_listener")
-			s.APIKeysPerListener.Encode(e)
+		if s.ListenerCredentialsPerListener.Set {
+			e.FieldStart("listener_credentials_per_listener")
+			s.ListenerCredentialsPerListener.Encode(e)
 		}
 	}
 	{
@@ -29939,26 +24780,25 @@ func (s *TenantQuotaUsage) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfTenantQuotaUsage = [19]string{
+var jsonFieldsNameOfTenantQuotaUsage = [18]string{
 	0:  "submission_listeners",
 	1:  "mta_listeners",
 	2:  "domains",
 	3:  "inbound_routes",
-	4:  "api_keys",
+	4:  "listener_credentials",
 	5:  "script_source_bytes",
 	6:  "smtp_relays",
 	7:  "storage_integrations",
 	8:  "http_endpoints",
 	9:  "auto_reply_templates",
-	10: "identity_providers",
-	11: "manual_tenant_suppressions",
-	12: "recipient_sets",
-	13: "recipient_set_members",
-	14: "dedicated_ip_leases",
-	15: "dedicated_ip_addresses",
-	16: "api_keys_per_listener",
-	17: "script_revisions_per_listener",
-	18: "recipient_set_members_per_set",
+	10: "manual_tenant_suppressions",
+	11: "recipient_sets",
+	12: "recipient_set_members",
+	13: "dedicated_ip_leases",
+	14: "dedicated_ip_addresses",
+	15: "listener_credentials_per_listener",
+	16: "script_revisions_per_listener",
+	17: "recipient_set_members_per_set",
 }
 
 // Decode decodes TenantQuotaUsage from json.
@@ -30010,15 +24850,15 @@ func (s *TenantQuotaUsage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"inbound_routes\"")
 			}
-		case "api_keys":
+		case "listener_credentials":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				if err := s.APIKeys.Decode(d); err != nil {
+				if err := s.ListenerCredentials.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"api_keys\"")
+				return errors.Wrap(err, "decode field \"listener_credentials\"")
 			}
 		case "script_source_bytes":
 			requiredBitSet[0] |= 1 << 5
@@ -30070,18 +24910,8 @@ func (s *TenantQuotaUsage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"auto_reply_templates\"")
 			}
-		case "identity_providers":
-			requiredBitSet[1] |= 1 << 2
-			if err := func() error {
-				if err := s.IdentityProviders.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"identity_providers\"")
-			}
 		case "manual_tenant_suppressions":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.ManualTenantSuppressions.Decode(d); err != nil {
 					return err
@@ -30091,7 +24921,7 @@ func (s *TenantQuotaUsage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"manual_tenant_suppressions\"")
 			}
 		case "recipient_sets":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.RecipientSets.Decode(d); err != nil {
 					return err
@@ -30101,7 +24931,7 @@ func (s *TenantQuotaUsage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"recipient_sets\"")
 			}
 		case "recipient_set_members":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.RecipientSetMembers.Decode(d); err != nil {
 					return err
@@ -30111,7 +24941,7 @@ func (s *TenantQuotaUsage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"recipient_set_members\"")
 			}
 		case "dedicated_ip_leases":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.DedicatedIPLeases.Decode(d); err != nil {
 					return err
@@ -30121,7 +24951,7 @@ func (s *TenantQuotaUsage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dedicated_ip_leases\"")
 			}
 		case "dedicated_ip_addresses":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.DedicatedIPAddresses.Decode(d); err != nil {
 					return err
@@ -30130,15 +24960,15 @@ func (s *TenantQuotaUsage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"dedicated_ip_addresses\"")
 			}
-		case "api_keys_per_listener":
+		case "listener_credentials_per_listener":
 			if err := func() error {
-				s.APIKeysPerListener.Reset()
-				if err := s.APIKeysPerListener.Decode(d); err != nil {
+				s.ListenerCredentialsPerListener.Reset()
+				if err := s.ListenerCredentialsPerListener.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"api_keys_per_listener\"")
+				return errors.Wrap(err, "decode field \"listener_credentials_per_listener\"")
 			}
 		case "script_revisions_per_listener":
 			if err := func() error {
@@ -30171,7 +25001,7 @@ func (s *TenantQuotaUsage) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b11111111,
-		0b11111111,
+		0b01111111,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
@@ -30652,16 +25482,14 @@ func (s *TenantSearchResourceType) Decode(d *jx.Decoder) error {
 		*s = TenantSearchResourceTypeInboundRoute
 	case TenantSearchResourceTypeListener:
 		*s = TenantSearchResourceTypeListener
-	case TenantSearchResourceTypeAPIKey:
-		*s = TenantSearchResourceTypeAPIKey
+	case TenantSearchResourceTypeListenerCredential:
+		*s = TenantSearchResourceTypeListenerCredential
 	case TenantSearchResourceTypeSMTPRelay:
 		*s = TenantSearchResourceTypeSMTPRelay
 	case TenantSearchResourceTypeStorageIntegration:
 		*s = TenantSearchResourceTypeStorageIntegration
 	case TenantSearchResourceTypeWebhookEndpoint:
 		*s = TenantSearchResourceTypeWebhookEndpoint
-	case TenantSearchResourceTypeIdentityProvider:
-		*s = TenantSearchResourceTypeIdentityProvider
 	case TenantSearchResourceTypeAutoReplyTemplate:
 		*s = TenantSearchResourceTypeAutoReplyTemplate
 	case TenantSearchResourceTypeRecipientSet:
@@ -30746,8 +25574,8 @@ func (s *TenantStatus) Decode(d *jx.Decoder) error {
 	switch TenantStatus(v) {
 	case TenantStatusActive:
 		*s = TenantStatusActive
-	case TenantStatusSuspended:
-		*s = TenantStatusSuspended
+	case TenantStatusClosed:
+		*s = TenantStatusClosed
 	default:
 		*s = TenantStatus(v)
 	}
@@ -31241,210 +26069,6 @@ func (s *UpdateAutoReplyTemplateRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *UpdateAutoReplyTemplateRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *UpdateIdentityProviderAutoGrantRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *UpdateIdentityProviderAutoGrantRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("enabled")
-		e.Bool(s.Enabled)
-	}
-}
-
-var jsonFieldsNameOfUpdateIdentityProviderAutoGrantRequest = [1]string{
-	0: "enabled",
-}
-
-// Decode decodes UpdateIdentityProviderAutoGrantRequest from json.
-func (s *UpdateIdentityProviderAutoGrantRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode UpdateIdentityProviderAutoGrantRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "enabled":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Bool()
-				s.Enabled = bool(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"enabled\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode UpdateIdentityProviderAutoGrantRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfUpdateIdentityProviderAutoGrantRequest) {
-					name = jsonFieldsNameOfUpdateIdentityProviderAutoGrantRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *UpdateIdentityProviderAutoGrantRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *UpdateIdentityProviderAutoGrantRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *UpdateIdentityProvisioningRequest) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *UpdateIdentityProvisioningRequest) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("roles")
-		e.ArrStart()
-		for _, elem := range s.Roles {
-			e.Str(elem)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfUpdateIdentityProvisioningRequest = [1]string{
-	0: "roles",
-}
-
-// Decode decodes UpdateIdentityProvisioningRequest from json.
-func (s *UpdateIdentityProvisioningRequest) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode UpdateIdentityProvisioningRequest to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "roles":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				s.Roles = make([]string, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
-						return err
-					}
-					s.Roles = append(s.Roles, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"roles\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode UpdateIdentityProvisioningRequest")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfUpdateIdentityProvisioningRequest) {
-					name = jsonFieldsNameOfUpdateIdentityProvisioningRequest[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *UpdateIdentityProvisioningRequest) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *UpdateIdentityProvisioningRequest) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -17,7 +17,7 @@ func TestNewValidation(t *testing.T) {
 			name: "valid",
 			opts: []Option{
 				WithAddress("smtp.example.com", 587),
-				WithCredentials("mxr_tx_ab12cd34ef56", "secret"),
+				WithCredentials("crb_tx_ab12cd34ef56", "secret"),
 			},
 		},
 		{

@@ -3,13 +3,9 @@
 The official Go SDK for [Corbie](https://corbie.sh). It
 covers both sides of an integration:
 
-> **Migration note:** this repository and module were renamed from
-> `github.com/synqronlabs/mxraven-go`. The service defaults and the `admin`
-> transport still target the mxRaven contract until they are ported to Corbie's
-> v1 contract.
-
-- **Control plane:** manage tenants, listeners, domains, per-listener Lua
-  routing scripts, webhook endpoints, suppressions, and analytics.
+- **Control plane:** manage members, API tokens, tenants, listeners and
+  listener credentials, domains, per-listener Lua routing scripts, webhook
+  endpoints, suppressions, and analytics.
 - **Mail runtime:** submit mail over SMTP, verify signed routing-script
   endpoint calls, parse inbound messages, send recipient feedback, and consume
   client notification events over NATS.
@@ -18,7 +14,7 @@ covers both sides of an integration:
 
 | Package | Import path | Purpose |
 | --- | --- | --- |
-| `admin` | `github.com/synqronlabs/corbie-go/admin` | Client for the control-plane v2 HTTP API. |
+| `admin` | `github.com/synqronlabs/corbie-go/admin` | Client for the control-plane v1 HTTP API. |
 | `admin/api` | `github.com/synqronlabs/corbie-go/admin/api` | Generated transport for the tenant-bound contract. |
 | `mail` | `github.com/synqronlabs/corbie-go/mail` | SMTP submission. |
 | `mail/webhook` | `github.com/synqronlabs/corbie-go/mail/webhook` | Signed endpoint-call verification for routing scripts. |
@@ -38,7 +34,7 @@ go get github.com/synqronlabs/corbie-go
 
 ## Control plane (`admin`)
 
-`admin` is a client for the mxRaven control-plane HTTP API. It provides
+`admin` is a client for the Corbie control-plane v1 HTTP API. It provides
 tenant-bound services for every resource family and embeds the generated
 [`admin/api`](./admin/api) client, so every operation described by the
 authoritative OpenAPI contract remains available. Cross-cutting helpers cover
@@ -189,12 +185,12 @@ filters, and listener payload helpers.
 
 ## Mail submission (`mail`)
 
-`mail` submits mail to the mxRaven SMTP submission service. It wraps the
+`mail` submits mail to the Corbie SMTP submission service. It wraps the
 open-source [`github.com/synqronlabs/raven`](https://github.com/synqronlabs/raven)
-client and message builder behind an ergonomic, mxRaven-specific API.
+client and message builder behind an ergonomic, Corbie-specific API.
 
 Authentication uses a submission **API key**: the username is the key's
-username (for example `mxr_tx_ab12cd34ef56`) and the secret is the key's
+username (for example `crb_tx_ab12cd34ef56`) and the secret is the key's
 secret. STARTTLS and SMTP AUTH are required and enabled by default. The
 `MAIL FROM` address and `From` header must use a verified, sending-enabled
 domain that is granted to the listener.
@@ -209,8 +205,8 @@ import (
 )
 
 client, err := mail.New(
-	mail.WithAddress("smtp.mxraven.email", mail.DefaultAddressPort),
-	mail.WithCredentials("mxr_tx_ab12cd34ef56", "your-api-key-secret"),
+	mail.WithAddress("smtp.corbie.mx", mail.DefaultAddressPort),
+	mail.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
 )
 if err != nil {
 	log.Fatal(err)
@@ -235,9 +231,9 @@ retry de-duplication, limits, and options.
 
 ## Signed endpoint calls (`mail/webhook`)
 
-Routing scripts call tenant-registered endpoints with `mx.http`, and mxRaven
+Routing scripts call tenant-registered endpoints with `corbie.http`, and Corbie
 signs each call with the endpoint's signing secret using the same
-`X-MxRaven-*` scheme it used for webhook deliveries. The script decides the
+`X-Corbie-*` scheme it used for webhook deliveries. The script decides the
 request body, so `mail/webhook` verifies the signature and stops there.
 
 ```go
@@ -254,7 +250,7 @@ if err != nil {
 	log.Fatal(err)
 }
 
-http.HandleFunc("/mxraven/risk-check", func(w http.ResponseWriter, r *http.Request) {
+http.HandleFunc("/corbie/risk-check", func(w http.ResponseWriter, r *http.Request) {
 	if err := verifier.Verify(r); err != nil {
 		status := http.StatusBadRequest
 		switch {
@@ -329,7 +325,7 @@ parser limits.
 
 ## Feedback (`mail/feedback`)
 
-`mail/feedback` submits recipient feedback to the mxRaven feedback service.
+`mail/feedback` submits recipient feedback to the Corbie feedback service.
 Tenants teach the spam filter by reporting misclassified messages; the service
 matches the submitted bytes to its stored evidence by SHA-256.
 
@@ -343,8 +339,8 @@ import (
 )
 
 client, err := feedback.New(
-	feedback.WithBaseURL("https://api.mxraven.com"),
-	feedback.WithCredentials("mxr_tx_ab12cd34ef56", "your-api-key-secret"),
+	feedback.WithBaseURL("https://api.corbie.sh"),
+	feedback.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
 )
 if err != nil {
 	log.Fatal(err)
@@ -385,8 +381,8 @@ import (
 )
 
 client, err := notify.New(
-	notify.WithURL("wss://notifications.mxraven.com"),
-	notify.WithCredentials("mxr_tx_ab12cd34ef56", "your-api-key-secret"),
+	notify.WithURL("wss://nats.corbie.sh"),
+	notify.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
 	notify.WithListener(listenerID),
 )
 if err != nil {
@@ -438,7 +434,7 @@ tools/adminfacade/    Generates the ergonomic workspace service facade
 ```
 
 `admin/api` is generated and must not be edited by hand. The authoritative
-OpenAPI contract is proprietary and is not committed; copy it to `openapi/v2/`
+OpenAPI contract is proprietary and is not committed; copy it to `openapi/corbie/`
 and regenerate with `go generate ./admin`. See [`admin/doc.go`](./admin/doc.go).
 
 ## Development

@@ -16,23 +16,23 @@ import (
 )
 
 // Request signature headers. HTTP header names are case-insensitive; these
-// constants carry the canonical spelling used by mxRaven.
+// constants carry the canonical spelling used by Corbie.
 const (
 	// HeaderWebhookID carries the request ID. It is a fresh UUID for every
 	// signed call.
-	HeaderWebhookID = "X-MxRaven-Webhook-ID"
+	HeaderWebhookID = "X-Corbie-Webhook-ID"
 	// HeaderTimestamp carries the Unix signing time in seconds.
-	HeaderTimestamp = "X-MxRaven-Timestamp"
+	HeaderTimestamp = "X-Corbie-Timestamp"
 	// HeaderSignature carries the "sha256=<hex>" HMAC.
-	HeaderSignature = "X-MxRaven-Signature"
+	HeaderSignature = "X-Corbie-Signature"
 	// HeaderSignatureKID carries the signing key ID.
-	HeaderSignatureKID = "X-MxRaven-Signature-Kid"
+	HeaderSignatureKID = "X-Corbie-Signature-Kid"
 	// HeaderListener carries the listener whose routing script made the call.
 	// It is not part of the signed canonical request.
-	HeaderListener = "X-MxRaven-Listener"
+	HeaderListener = "X-Corbie-Listener"
 	// HeaderRevision carries the script revision that made the call. It is not
 	// part of the signed canonical request.
-	HeaderRevision = "X-MxRaven-Revision"
+	HeaderRevision = "X-Corbie-Revision"
 )
 
 // ErrInvalidSignature reports that a request's signature did not match.
@@ -46,11 +46,11 @@ const (
 	defaultMaxBodySize = 1 << 20
 )
 
-// Verifier verifies the signature of an mxRaven endpoint request.
+// Verifier verifies the signature of a Corbie endpoint request.
 //
-// Routing scripts call tenant-registered endpoints with mx.http, and mxRaven
+// Routing scripts call tenant-registered endpoints with corbie.http, and Corbie
 // signs each call with the endpoint's key. The signature scheme is the one
-// mxRaven used for webhook deliveries, so this package still verifies it the
+// Corbie used for webhook deliveries, so this package still verifies it the
 // same way. The script decides the request body; parse the payload your
 // endpoint defines after verification.
 //

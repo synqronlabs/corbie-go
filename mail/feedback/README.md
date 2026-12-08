@@ -1,8 +1,8 @@
-# mxRaven Feedback SDK
+# Corbie Feedback SDK
 
-Submit recipient feedback to the mxRaven feedback service.
+Submit recipient feedback to the Corbie feedback service.
 
-Tenants can teach the mxRaven spam filter by reporting messages that were
+Tenants can teach the Corbie spam filter by reporting messages that were
 misclassified. The service matches a submitted message to the exact bytes it
 processed, so the raw RFC 822 message must be provided unchanged. This package
 also exposes the RFC 8058 one-click unsubscribe endpoint that recipient mail
@@ -32,8 +32,8 @@ import (
 
 func main() {
 	client, err := feedback.New(
-		feedback.WithBaseURL("https://api.mxraven.com"),
-		feedback.WithCredentials("mxr_tx_ab12cd34ef56", "your-api-key-secret"),
+		feedback.WithBaseURL("https://api.corbie.sh"),
+		feedback.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -51,7 +51,7 @@ func main() {
 
 Learning requests authenticate with a submission API key using HTTP Basic auth:
 
-- **Username** is the key's username, for example `mxr_tx_ab12cd34ef56`.
+- **Username** is the key's username, for example `crb_tx_ab12cd34ef56`.
 - **Secret** is the key's secret.
 
 Credentials are set with `WithCredentials`. The one-click unsubscribe endpoint
@@ -74,7 +74,7 @@ The service identifies the message by its SHA-256 hash:
 - `matched_hash_kind` is `rendered_eml_sha256` when the rendered message matched,
   otherwise `accepted_eml_sha256` for the accepted message.
 - If neither hash matches stored evidence, the request fails with a `404`.
-  Submit the exact bytes mxRaven processed, including original line endings.
+  Submit the exact bytes Corbie processed, including original line endings.
 - Submitting a message with no stored evidence cannot be learned.
 
 The maximum submitted size is the service's `max_report_bytes` setting (1 MiB by
@@ -105,7 +105,7 @@ if err := client.Unsubscribe(ctx, token); err != nil {
 }
 ```
 
-mxRaven adds `List-Unsubscribe` and `List-Unsubscribe-Post` headers to marketing
+Corbie adds `List-Unsubscribe` and `List-Unsubscribe-Post` headers to marketing
 stream messages automatically; the token is signed server-side. The method
 posts `List-Unsubscribe=One-Click` to
 `/v1/feedback/unsubscribe/{token}`.

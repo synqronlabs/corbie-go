@@ -32,28 +32,21 @@ type BatchDeleteRecipientSetMembersParams struct {
 	SetRef string
 }
 
-// ClaimTenantIdentityAccessParams is parameters of claimTenantIdentityAccess operation.
-type ClaimTenantIdentityAccessParams struct {
+// ConfirmInviteParams is parameters of confirmInvite operation.
+type ConfirmInviteParams struct {
 	// Tenant slug.
-	Slug TenantSlug
+	Slug     TenantSlug
+	InviteID uuid.UUID
 }
 
-// CreateAPIKeyParams is parameters of createAPIKey operation.
-type CreateAPIKeyParams struct {
+// CreateAPITokenParams is parameters of createAPIToken operation.
+type CreateAPITokenParams struct {
 	// Tenant slug.
 	Slug TenantSlug
-	// Listener identifier.
-	ListenerID uuid.UUID
 }
 
 // CreateAutoReplyTemplateParams is parameters of createAutoReplyTemplate operation.
 type CreateAutoReplyTemplateParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateConnectedAppParams is parameters of createConnectedApp operation.
-type CreateConnectedAppParams struct {
 	// Tenant slug.
 	Slug TenantSlug
 }
@@ -70,10 +63,24 @@ type CreateInboundRouteParams struct {
 	Slug TenantSlug
 }
 
+// CreateInviteParams is parameters of createInvite operation.
+type CreateInviteParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+}
+
 // CreateListenerParams is parameters of createListener operation.
 type CreateListenerParams struct {
 	// Tenant slug.
 	Slug TenantSlug
+}
+
+// CreateListenerCredentialParams is parameters of createListenerCredential operation.
+type CreateListenerCredentialParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
 }
 
 // CreateListenerScriptRevisionParams is parameters of createListenerScriptRevision operation.
@@ -108,78 +115,6 @@ type CreateStorageIntegrationParams struct {
 	Slug TenantSlug
 }
 
-// CreateTenantAppleIdentityProviderParams is parameters of createTenantAppleIdentityProvider operation.
-type CreateTenantAppleIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantAzureADIdentityProviderParams is parameters of createTenantAzureADIdentityProvider operation.
-type CreateTenantAzureADIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantGitHubEnterpriseServerIdentityProviderParams is parameters of createTenantGitHubEnterpriseServerIdentityProvider operation.
-type CreateTenantGitHubEnterpriseServerIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantGitHubIdentityProviderParams is parameters of createTenantGitHubIdentityProvider operation.
-type CreateTenantGitHubIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantGitLabIdentityProviderParams is parameters of createTenantGitLabIdentityProvider operation.
-type CreateTenantGitLabIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantGitLabSelfHostedIdentityProviderParams is parameters of createTenantGitLabSelfHostedIdentityProvider operation.
-type CreateTenantGitLabSelfHostedIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantGoogleIdentityProviderParams is parameters of createTenantGoogleIdentityProvider operation.
-type CreateTenantGoogleIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantIdentityProviderParams is parameters of createTenantIdentityProvider operation.
-type CreateTenantIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantJWTIdentityProviderParams is parameters of createTenantJWTIdentityProvider operation.
-type CreateTenantJWTIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantLDAPIdentityProviderParams is parameters of createTenantLDAPIdentityProvider operation.
-type CreateTenantLDAPIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantOAuthIdentityProviderParams is parameters of createTenantOAuthIdentityProvider operation.
-type CreateTenantOAuthIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// CreateTenantSAMLIdentityProviderParams is parameters of createTenantSAMLIdentityProvider operation.
-type CreateTenantSAMLIdentityProviderParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
 // CreateTenantSuppressionParams is parameters of createTenantSuppression operation.
 type CreateTenantSuppressionParams struct {
 	// Tenant slug.
@@ -190,16 +125,6 @@ type CreateTenantSuppressionParams struct {
 type CreateWebhookEndpointParams struct {
 	// Tenant slug.
 	Slug TenantSlug
-}
-
-// DeleteAPIKeyParams is parameters of deleteAPIKey operation.
-type DeleteAPIKeyParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-	// Listener identifier.
-	ListenerID uuid.UUID
-	// API key identifier.
-	APIKeyID uuid.UUID
 }
 
 // DeleteAutoReplyTemplateParams is parameters of deleteAutoReplyTemplate operation.
@@ -234,6 +159,16 @@ type DeleteListenerParams struct {
 	ListenerID uuid.UUID
 }
 
+// DeleteListenerCredentialParams is parameters of deleteListenerCredential operation.
+type DeleteListenerCredentialParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+	// Listener credential identifier.
+	CredentialID uuid.UUID
+}
+
 // DeleteListenerMTARateLimitOverrideParams is parameters of deleteListenerMTARateLimitOverride operation.
 type DeleteListenerMTARateLimitOverrideParams struct {
 	// Tenant slug.
@@ -248,6 +183,13 @@ type DeleteListenerScriptParams struct {
 	Slug TenantSlug
 	// Listener identifier.
 	ListenerID uuid.UUID
+}
+
+// DeleteMemberParams is parameters of deleteMember operation.
+type DeleteMemberParams struct {
+	// Tenant slug.
+	Slug   TenantSlug
+	UserID uuid.UUID
 }
 
 // DeleteRecipientSetParams is parameters of deleteRecipientSet operation.
@@ -288,13 +230,6 @@ type DeleteStorageIntegrationParams struct {
 	// Tenant slug.
 	Slug          TenantSlug
 	IntegrationID uuid.UUID
-}
-
-// DeleteTenantIdentityProviderParams is parameters of deleteTenantIdentityProvider operation.
-type DeleteTenantIdentityProviderParams struct {
-	// Tenant slug.
-	Slug  TenantSlug
-	IdpID uuid.UUID
 }
 
 // DeleteTenantMTARateLimitOverrideParams is parameters of deleteTenantMTARateLimitOverride operation.
@@ -355,30 +290,6 @@ type GetAutoReplyTemplateContentParams struct {
 	Slug TenantSlug
 	// Auto-reply template identifier.
 	TemplateID uuid.UUID
-}
-
-// GetConnectedAppParams is parameters of getConnectedApp operation.
-type GetConnectedAppParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-	// Connected application installation identifier.
-	InstallationID uuid.UUID
-}
-
-// GetConnectedAppAuthorizationRequestParams is parameters of getConnectedAppAuthorizationRequest operation.
-type GetConnectedAppAuthorizationRequestParams struct {
-	ClientID    string
-	RedirectURI string
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// GetConnectedAppDeviceAuthorizationParams is parameters of getConnectedAppDeviceAuthorization operation.
-type GetConnectedAppDeviceAuthorizationParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-	// Device authorization user code shown by the application.
-	UserCode string
 }
 
 // GetDomainParams is parameters of getDomain operation.
@@ -598,27 +509,8 @@ type GetTenantParams struct {
 	Slug TenantSlug
 }
 
-// GetTenantIdentityProviderParams is parameters of getTenantIdentityProvider operation.
-type GetTenantIdentityProviderParams struct {
-	// Tenant slug.
-	Slug  TenantSlug
-	IdpID uuid.UUID
-}
-
-// GetTenantIdentityProvisioningParams is parameters of getTenantIdentityProvisioning operation.
-type GetTenantIdentityProvisioningParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
 // GetTenantMTARateLimitOverrideParams is parameters of getTenantMTARateLimitOverride operation.
 type GetTenantMTARateLimitOverrideParams struct {
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// GetTenantOutboundPauseParams is parameters of getTenantOutboundPause operation.
-type GetTenantOutboundPauseParams struct {
 	// Tenant slug.
 	Slug TenantSlug
 }
@@ -658,16 +550,14 @@ type GetWebhookEndpointByRefParams struct {
 	WebhookRef string
 }
 
-// ListAPIKeysParams is parameters of listAPIKeys operation.
-type ListAPIKeysParams struct {
+// ListAPITokensParams is parameters of listAPITokens operation.
+type ListAPITokensParams struct {
 	// Maximum number of resources to return.
 	PageSize OptInt `json:",omitempty,omitzero"`
 	// Opaque continuation token returned by the previous page.
 	PageToken OptString `json:",omitempty,omitzero"`
 	// Tenant slug.
 	Slug TenantSlug
-	// Listener identifier.
-	ListenerID uuid.UUID
 }
 
 // ListAuditLogParams is parameters of listAuditLog operation.
@@ -764,6 +654,28 @@ type ListInboundRoutingOutcomesParams struct {
 	Slug TenantSlug
 }
 
+// ListInvitesParams is parameters of listInvites operation.
+type ListInvitesParams struct {
+	// Maximum number of resources to return.
+	PageSize OptInt `json:",omitempty,omitzero"`
+	// Opaque continuation token returned by the previous page.
+	PageToken OptString `json:",omitempty,omitzero"`
+	// Tenant slug.
+	Slug TenantSlug
+}
+
+// ListListenerCredentialsParams is parameters of listListenerCredentials operation.
+type ListListenerCredentialsParams struct {
+	// Maximum number of resources to return.
+	PageSize OptInt `json:",omitempty,omitzero"`
+	// Opaque continuation token returned by the previous page.
+	PageToken OptString `json:",omitempty,omitzero"`
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+}
+
 // ListListenerScriptRevisionsParams is parameters of listListenerScriptRevisions operation.
 type ListListenerScriptRevisionsParams struct {
 	// Maximum number of resources to return.
@@ -790,6 +702,16 @@ type ListListenersParams struct {
 	StreamType OptListenerStreamType `json:",omitempty,omitzero"`
 	// Filter by inbound Rspamd scanning state.
 	RspamdScanningEnabled OptBool `json:",omitempty,omitzero"`
+	// Tenant slug.
+	Slug TenantSlug
+}
+
+// ListMembersParams is parameters of listMembers operation.
+type ListMembersParams struct {
+	// Maximum number of resources to return.
+	PageSize OptInt `json:",omitempty,omitzero"`
+	// Opaque continuation token returned by the previous page.
+	PageToken OptString `json:",omitempty,omitzero"`
 	// Tenant slug.
 	Slug TenantSlug
 }
@@ -864,26 +786,6 @@ type ListTenantDedicatedIPPoolsParams struct {
 	Slug TenantSlug
 }
 
-// ListTenantDeliverabilityFindingsParams is parameters of listTenantDeliverabilityFindings operation.
-type ListTenantDeliverabilityFindingsParams struct {
-	// Maximum number of resources to return.
-	PageSize OptInt `json:",omitempty,omitzero"`
-	// Opaque continuation token returned by the previous page.
-	PageToken OptString `json:",omitempty,omitzero"`
-	// Tenant slug.
-	Slug TenantSlug
-}
-
-// ListTenantIdentityProvidersParams is parameters of listTenantIdentityProviders operation.
-type ListTenantIdentityProvidersParams struct {
-	// Maximum number of resources to return.
-	PageSize OptInt `json:",omitempty,omitzero"`
-	// Opaque continuation token returned by the previous page.
-	PageToken OptString `json:",omitempty,omitzero"`
-	// Tenant slug.
-	Slug TenantSlug
-}
-
 // ListTenantSuppressionsParams is parameters of listTenantSuppressions operation.
 type ListTenantSuppressionsParams struct {
 	// Maximum number of resources to return.
@@ -939,6 +841,13 @@ type ReplaceDomainParams struct {
 	DomainID uuid.UUID
 }
 
+// ReplaceMemberParams is parameters of replaceMember operation.
+type ReplaceMemberParams struct {
+	// Tenant slug.
+	Slug   TenantSlug
+	UserID uuid.UUID
+}
+
 // ReplaceSendingDomainPolicyParams is parameters of replaceSendingDomainPolicy operation.
 type ReplaceSendingDomainPolicyParams struct {
 	// Tenant slug.
@@ -947,12 +856,25 @@ type ReplaceSendingDomainPolicyParams struct {
 	ListenerID uuid.UUID
 }
 
+// RevokeAPITokenParams is parameters of revokeAPIToken operation.
+type RevokeAPITokenParams struct {
+	// Tenant slug.
+	Slug    TenantSlug
+	TokenID uuid.UUID
+}
+
 // RevokeConnectedAppParams is parameters of revokeConnectedApp operation.
 type RevokeConnectedAppParams struct {
 	// Tenant slug.
-	Slug TenantSlug
-	// Connected application installation identifier.
+	Slug           TenantSlug
 	InstallationID uuid.UUID
+}
+
+// RevokeInviteParams is parameters of revokeInvite operation.
+type RevokeInviteParams struct {
+	// Tenant slug.
+	Slug     TenantSlug
+	InviteID uuid.UUID
 }
 
 // RollbackListenerScriptParams is parameters of rollbackListenerScript operation.
@@ -1010,13 +932,6 @@ type SetStorageIntegrationActiveParams struct {
 	// Tenant slug.
 	Slug          TenantSlug
 	IntegrationID uuid.UUID
-}
-
-// SetTenantIdentityProviderAutoGrantParams is parameters of setTenantIdentityProviderAutoGrant operation.
-type SetTenantIdentityProviderAutoGrantParams struct {
-	// Tenant slug.
-	Slug  TenantSlug
-	IdpID uuid.UUID
 }
 
 // SetWebhookEndpointActiveParams is parameters of setWebhookEndpointActive operation.
@@ -1110,12 +1025,6 @@ type UpdateStorageIntegrationParams struct {
 	// Tenant slug.
 	Slug          TenantSlug
 	IntegrationID uuid.UUID
-}
-
-// UpdateTenantIdentityProvisioningParams is parameters of updateTenantIdentityProvisioning operation.
-type UpdateTenantIdentityProvisioningParams struct {
-	// Tenant slug.
-	Slug TenantSlug
 }
 
 // UpdateTenantSuppressionParams is parameters of updateTenantSuppression operation.

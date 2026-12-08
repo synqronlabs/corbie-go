@@ -1,9 +1,9 @@
-// Package webhook verifies signed mxRaven endpoint calls.
+// Package webhook verifies signed Corbie endpoint calls.
 //
-// Routing scripts call tenant-registered endpoints with mx.http, and mxRaven
+// Routing scripts call tenant-registered endpoints with corbie.http, and Corbie
 // signs each call with the endpoint's HMAC-SHA256 key. The signature covers the
 // request method, public URL, raw body, timestamp, and request ID, and is sent
-// in the X-MxRaven-* headers. A receiver verifies the request with a [Verifier]
+// in the X-Corbie-* headers. A receiver verifies the request with a [Verifier]
 // and then parses the payload its endpoint defines:
 //
 //	verifier, err := webhook.NewVerifier(webhook.WithSecret(signingSecret))
@@ -34,13 +34,13 @@
 // secret is rotated. Store it and pass it to [WithSecret]. The secret is used
 // as literal key bytes; do not base64-decode it.
 //
-// The X-MxRaven-Listener and X-MxRaven-Revision headers identify the script
+// The X-Corbie-Listener and X-Corbie-Revision headers identify the script
 // call but are not part of the signed canonical request. Treat them as
 // context, not as an authorization decision.
 //
 // An endpoint configured with a stored credential is called with that
-// credential header instead of mxRaven's signature. Such calls carry no
-// X-MxRaven-* headers, so this package does not verify them; authenticate the
+// credential header instead of Corbie's signature. Such calls carry no
+// X-Corbie-* headers, so this package does not verify them; authenticate the
 // credential the endpoint expects.
 //
 // Webhook deliveries no longer exist: accepted messages, delivery attempts, and

@@ -10,52 +10,85 @@ import (
 	"github.com/google/uuid"
 )
 
-// Ref: #/APIKey
-type APIKey struct {
-	ID         uuid.UUID `json:"id"`
-	TenantID   uuid.UUID `json:"tenant_id"`
-	ListenerID uuid.UUID `json:"listener_id"`
-	Username   string    `json:"username"`
+// Ref: #/APIToken
+type APIToken struct {
+	ID         uuid.UUID   `json:"id"`
+	Name       string      `json:"name"`
+	Scopes     []string    `json:"scopes"`
+	CreatedBy  OptUUID     `json:"created_by"`
+	CreatedAt  time.Time   `json:"created_at"`
+	ExpiresAt  OptDateTime `json:"expires_at"`
+	LastUsedAt OptDateTime `json:"last_used_at"`
 }
 
 // GetID returns the value of ID.
-func (s *APIKey) GetID() uuid.UUID {
+func (s *APIToken) GetID() uuid.UUID {
 	return s.ID
 }
 
-// GetTenantID returns the value of TenantID.
-func (s *APIKey) GetTenantID() uuid.UUID {
-	return s.TenantID
+// GetName returns the value of Name.
+func (s *APIToken) GetName() string {
+	return s.Name
 }
 
-// GetListenerID returns the value of ListenerID.
-func (s *APIKey) GetListenerID() uuid.UUID {
-	return s.ListenerID
+// GetScopes returns the value of Scopes.
+func (s *APIToken) GetScopes() []string {
+	return s.Scopes
 }
 
-// GetUsername returns the value of Username.
-func (s *APIKey) GetUsername() string {
-	return s.Username
+// GetCreatedBy returns the value of CreatedBy.
+func (s *APIToken) GetCreatedBy() OptUUID {
+	return s.CreatedBy
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *APIToken) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *APIToken) GetExpiresAt() OptDateTime {
+	return s.ExpiresAt
+}
+
+// GetLastUsedAt returns the value of LastUsedAt.
+func (s *APIToken) GetLastUsedAt() OptDateTime {
+	return s.LastUsedAt
 }
 
 // SetID sets the value of ID.
-func (s *APIKey) SetID(val uuid.UUID) {
+func (s *APIToken) SetID(val uuid.UUID) {
 	s.ID = val
 }
 
-// SetTenantID sets the value of TenantID.
-func (s *APIKey) SetTenantID(val uuid.UUID) {
-	s.TenantID = val
+// SetName sets the value of Name.
+func (s *APIToken) SetName(val string) {
+	s.Name = val
 }
 
-// SetListenerID sets the value of ListenerID.
-func (s *APIKey) SetListenerID(val uuid.UUID) {
-	s.ListenerID = val
+// SetScopes sets the value of Scopes.
+func (s *APIToken) SetScopes(val []string) {
+	s.Scopes = val
 }
 
-// SetUsername sets the value of Username.
-func (s *APIKey) SetUsername(val string) {
-	s.Username = val
+// SetCreatedBy sets the value of CreatedBy.
+func (s *APIToken) SetCreatedBy(val OptUUID) {
+	s.CreatedBy = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *APIToken) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *APIToken) SetExpiresAt(val OptDateTime) {
+	s.ExpiresAt = val
+}
+
+// SetLastUsedAt sets the value of LastUsedAt.
+func (s *APIToken) SetLastUsedAt(val OptDateTime) {
+	s.LastUsedAt = val
 }
 
 // Ref: #/AuditLog
@@ -664,49 +697,6 @@ func (s *AutoReplyTemplateHeaders) SetResponse(val AutoReplyTemplate) {
 
 func (*AutoReplyTemplateHeaders) createAutoReplyTemplateRes() {}
 
-// BadGatewayHeaders wraps Problem with response headers.
-type BadGatewayHeaders struct {
-	XTraceID OptString
-	Response Problem
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *BadGatewayHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *BadGatewayHeaders) GetResponse() Problem {
-	return s.Response
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *BadGatewayHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *BadGatewayHeaders) SetResponse(val Problem) {
-	s.Response = val
-}
-
-func (*BadGatewayHeaders) claimTenantIdentityAccessRes()                          {}
-func (*BadGatewayHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*BadGatewayHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*BadGatewayHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*BadGatewayHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*BadGatewayHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*BadGatewayHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*BadGatewayHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*BadGatewayHeaders) createTenantIdentityProviderRes()                       {}
-func (*BadGatewayHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*BadGatewayHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*BadGatewayHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*BadGatewayHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*BadGatewayHeaders) deleteTenantIdentityProviderRes()                       {}
-func (*BadGatewayHeaders) getConnectedAppDeviceAuthorizationRes()                 {}
-func (*BadGatewayHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-
 // BadRequestHeaders wraps Problem with response headers.
 type BadRequestHeaders struct {
 	XTraceID OptString
@@ -733,139 +723,125 @@ func (s *BadRequestHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*BadRequestHeaders) addRecipientSetMemberRes()                              {}
-func (*BadRequestHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*BadRequestHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*BadRequestHeaders) claimTenantIdentityAccessRes()                          {}
-func (*BadRequestHeaders) createAPIKeyRes()                                       {}
-func (*BadRequestHeaders) createAutoReplyTemplateRes()                            {}
-func (*BadRequestHeaders) createConnectedAppRes()                                 {}
-func (*BadRequestHeaders) createDomainRes()                                       {}
-func (*BadRequestHeaders) createInboundRouteRes()                                 {}
-func (*BadRequestHeaders) createListenerRes()                                     {}
-func (*BadRequestHeaders) createListenerScriptRevisionRes()                       {}
-func (*BadRequestHeaders) createRecipientSetRes()                                 {}
-func (*BadRequestHeaders) createSMTPForwardDestinationRes()                       {}
-func (*BadRequestHeaders) createSMTPRelayRes()                                    {}
-func (*BadRequestHeaders) createStorageIntegrationRes()                           {}
-func (*BadRequestHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*BadRequestHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*BadRequestHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*BadRequestHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*BadRequestHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*BadRequestHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*BadRequestHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*BadRequestHeaders) createTenantIdentityProviderRes()                       {}
-func (*BadRequestHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*BadRequestHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*BadRequestHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*BadRequestHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*BadRequestHeaders) createTenantSuppressionRes()                            {}
-func (*BadRequestHeaders) createWebhookEndpointRes()                              {}
-func (*BadRequestHeaders) deleteAPIKeyRes()                                       {}
-func (*BadRequestHeaders) deleteAutoReplyTemplateRes()                            {}
-func (*BadRequestHeaders) deleteDomainRes()                                       {}
-func (*BadRequestHeaders) deleteInboundRouteRes()                                 {}
-func (*BadRequestHeaders) deleteListenerMTARateLimitOverrideRes()                 {}
-func (*BadRequestHeaders) deleteListenerRes()                                     {}
-func (*BadRequestHeaders) deleteListenerScriptRes()                               {}
-func (*BadRequestHeaders) deleteRecipientSetMemberRes()                           {}
-func (*BadRequestHeaders) deleteRecipientSetRes()                                 {}
-func (*BadRequestHeaders) deleteSMTPForwardDestinationRes()                       {}
-func (*BadRequestHeaders) deleteSMTPRelayRes()                                    {}
-func (*BadRequestHeaders) deleteStorageIntegrationRes()                           {}
-func (*BadRequestHeaders) deleteTenantIdentityProviderRes()                       {}
-func (*BadRequestHeaders) deleteTenantMTARateLimitOverrideRes()                   {}
-func (*BadRequestHeaders) deleteTenantSuppressionRes()                            {}
-func (*BadRequestHeaders) deleteWebhookEndpointCredentialRes()                    {}
-func (*BadRequestHeaders) deleteWebhookEndpointRes()                              {}
-func (*BadRequestHeaders) exportListenerScriptRes()                               {}
-func (*BadRequestHeaders) getAutoReplyTemplateByRefRes()                          {}
-func (*BadRequestHeaders) getAutoReplyTemplateContentRes()                        {}
-func (*BadRequestHeaders) getAutoReplyTemplateRes()                               {}
-func (*BadRequestHeaders) getConnectedAppAuthorizationRequestRes()                {}
-func (*BadRequestHeaders) getConnectedAppDeviceAuthorizationRes()                 {}
-func (*BadRequestHeaders) getConnectedAppRes()                                    {}
-func (*BadRequestHeaders) getDomainRes()                                          {}
-func (*BadRequestHeaders) getInboundRouteRes()                                    {}
-func (*BadRequestHeaders) getListenerMTARateLimitOverrideRes()                    {}
-func (*BadRequestHeaders) getListenerRes()                                        {}
-func (*BadRequestHeaders) getListenerScriptRes()                                  {}
-func (*BadRequestHeaders) getListenerScriptRevisionRes()                          {}
-func (*BadRequestHeaders) getMailAnalyticsActivityHeatmapRes()                    {}
-func (*BadRequestHeaders) getMailAnalyticsBreakdownRes()                          {}
-func (*BadRequestHeaders) getMailAnalyticsComparisonRes()                         {}
-func (*BadRequestHeaders) getMailAnalyticsDomainLifecycleRes()                    {}
-func (*BadRequestHeaders) getMailAnalyticsLifecycleRes()                          {}
-func (*BadRequestHeaders) getMailAnalyticsListenerOverviewRes()                   {}
-func (*BadRequestHeaders) getMailAnalyticsOverviewRes()                           {}
-func (*BadRequestHeaders) getMailAnalyticsSeriesRes()                             {}
-func (*BadRequestHeaders) getMailAnalyticsTaskSizeStatisticsRes()                 {}
-func (*BadRequestHeaders) getRecipientSetRes()                                    {}
-func (*BadRequestHeaders) getSMTPForwardDestinationByRefRes()                     {}
-func (*BadRequestHeaders) getSMTPForwardDestinationRes()                          {}
-func (*BadRequestHeaders) getSMTPRelayByRefRes()                                  {}
-func (*BadRequestHeaders) getSMTPRelayRes()                                       {}
-func (*BadRequestHeaders) getSendingDomainPolicyRes()                             {}
-func (*BadRequestHeaders) getStorageIntegrationByRefRes()                         {}
-func (*BadRequestHeaders) getStorageIntegrationRes()                              {}
-func (*BadRequestHeaders) getTenantIdentityProviderRes()                          {}
-func (*BadRequestHeaders) getTenantIdentityProvisioningRes()                      {}
-func (*BadRequestHeaders) getTenantMTARateLimitOverrideRes()                      {}
-func (*BadRequestHeaders) getTenantQuotasRes()                                    {}
-func (*BadRequestHeaders) getTenantRes()                                          {}
-func (*BadRequestHeaders) getTenantSuppressionRes()                               {}
-func (*BadRequestHeaders) getWebhookEndpointByRefRes()                            {}
-func (*BadRequestHeaders) getWebhookEndpointRes()                                 {}
-func (*BadRequestHeaders) listAPIKeysRes()                                        {}
-func (*BadRequestHeaders) listAuditLogRes()                                       {}
-func (*BadRequestHeaders) listAutoReplyTemplatesRes()                             {}
-func (*BadRequestHeaders) listConnectedAppsRes()                                  {}
-func (*BadRequestHeaders) listDomainListenerGrantsRes()                           {}
-func (*BadRequestHeaders) listDomainsRes()                                        {}
-func (*BadRequestHeaders) listInboundRoutesRes()                                  {}
-func (*BadRequestHeaders) listInboundRoutingOutcomesRes()                         {}
-func (*BadRequestHeaders) listListenerScriptRevisionsRes()                        {}
-func (*BadRequestHeaders) listListenersRes()                                      {}
-func (*BadRequestHeaders) listRecipientSetMembersRes()                            {}
-func (*BadRequestHeaders) listRecipientSetsRes()                                  {}
-func (*BadRequestHeaders) listSMTPForwardDestinationsRes()                        {}
-func (*BadRequestHeaders) listSMTPRelaysRes()                                     {}
-func (*BadRequestHeaders) listStorageIntegrationsRes()                            {}
-func (*BadRequestHeaders) listTenantDedicatedIPPoolsRes()                         {}
-func (*BadRequestHeaders) listTenantDeliverabilityFindingsRes()                   {}
-func (*BadRequestHeaders) listTenantIdentityProvidersRes()                        {}
-func (*BadRequestHeaders) listTenantSuppressionsRes()                             {}
-func (*BadRequestHeaders) listWebhookEndpointsRes()                               {}
-func (*BadRequestHeaders) publishListenerScriptRevisionRes()                      {}
-func (*BadRequestHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*BadRequestHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*BadRequestHeaders) replaceDomainRes()                                      {}
-func (*BadRequestHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*BadRequestHeaders) revokeConnectedAppRes()                                 {}
-func (*BadRequestHeaders) rollbackListenerScriptRes()                             {}
-func (*BadRequestHeaders) rotateWebhookEndpointSecretRes()                        {}
-func (*BadRequestHeaders) searchTenantResourcesRes()                              {}
-func (*BadRequestHeaders) sendSMTPForwardDestinationVerificationRes()             {}
-func (*BadRequestHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*BadRequestHeaders) setSMTPRelayActiveRes()                                 {}
-func (*BadRequestHeaders) setStorageIntegrationActiveRes()                        {}
-func (*BadRequestHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*BadRequestHeaders) setWebhookEndpointActiveRes()                           {}
-func (*BadRequestHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*BadRequestHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*BadRequestHeaders) updateAutoReplyTemplateRes()                            {}
-func (*BadRequestHeaders) updateInboundRouteRes()                                 {}
-func (*BadRequestHeaders) updateListenerNotificationsRes()                        {}
-func (*BadRequestHeaders) updateListenerRes()                                     {}
-func (*BadRequestHeaders) updateListenerRspamdScanningRes()                       {}
-func (*BadRequestHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*BadRequestHeaders) updateRecipientSetRes()                                 {}
-func (*BadRequestHeaders) updateSMTPRelayRes()                                    {}
-func (*BadRequestHeaders) updateStorageIntegrationRes()                           {}
-func (*BadRequestHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*BadRequestHeaders) updateTenantSuppressionRes()                            {}
-func (*BadRequestHeaders) updateWebhookEndpointRes()                              {}
+func (*BadRequestHeaders) addRecipientSetMemberRes()                  {}
+func (*BadRequestHeaders) batchAddRecipientSetMembersRes()            {}
+func (*BadRequestHeaders) batchDeleteRecipientSetMembersRes()         {}
+func (*BadRequestHeaders) confirmInviteRes()                          {}
+func (*BadRequestHeaders) createAPITokenRes()                         {}
+func (*BadRequestHeaders) createAutoReplyTemplateRes()                {}
+func (*BadRequestHeaders) createDomainRes()                           {}
+func (*BadRequestHeaders) createInboundRouteRes()                     {}
+func (*BadRequestHeaders) createInviteRes()                           {}
+func (*BadRequestHeaders) createListenerCredentialRes()               {}
+func (*BadRequestHeaders) createListenerRes()                         {}
+func (*BadRequestHeaders) createListenerScriptRevisionRes()           {}
+func (*BadRequestHeaders) createRecipientSetRes()                     {}
+func (*BadRequestHeaders) createSMTPForwardDestinationRes()           {}
+func (*BadRequestHeaders) createSMTPRelayRes()                        {}
+func (*BadRequestHeaders) createStorageIntegrationRes()               {}
+func (*BadRequestHeaders) createTenantSuppressionRes()                {}
+func (*BadRequestHeaders) createWebhookEndpointRes()                  {}
+func (*BadRequestHeaders) deleteAutoReplyTemplateRes()                {}
+func (*BadRequestHeaders) deleteDomainRes()                           {}
+func (*BadRequestHeaders) deleteInboundRouteRes()                     {}
+func (*BadRequestHeaders) deleteListenerCredentialRes()               {}
+func (*BadRequestHeaders) deleteListenerMTARateLimitOverrideRes()     {}
+func (*BadRequestHeaders) deleteListenerRes()                         {}
+func (*BadRequestHeaders) deleteListenerScriptRes()                   {}
+func (*BadRequestHeaders) deleteMemberRes()                           {}
+func (*BadRequestHeaders) deleteRecipientSetMemberRes()               {}
+func (*BadRequestHeaders) deleteRecipientSetRes()                     {}
+func (*BadRequestHeaders) deleteSMTPForwardDestinationRes()           {}
+func (*BadRequestHeaders) deleteSMTPRelayRes()                        {}
+func (*BadRequestHeaders) deleteStorageIntegrationRes()               {}
+func (*BadRequestHeaders) deleteTenantMTARateLimitOverrideRes()       {}
+func (*BadRequestHeaders) deleteTenantSuppressionRes()                {}
+func (*BadRequestHeaders) deleteWebhookEndpointCredentialRes()        {}
+func (*BadRequestHeaders) deleteWebhookEndpointRes()                  {}
+func (*BadRequestHeaders) exportListenerScriptRes()                   {}
+func (*BadRequestHeaders) getAutoReplyTemplateByRefRes()              {}
+func (*BadRequestHeaders) getAutoReplyTemplateContentRes()            {}
+func (*BadRequestHeaders) getAutoReplyTemplateRes()                   {}
+func (*BadRequestHeaders) getDomainRes()                              {}
+func (*BadRequestHeaders) getInboundRouteRes()                        {}
+func (*BadRequestHeaders) getListenerMTARateLimitOverrideRes()        {}
+func (*BadRequestHeaders) getListenerRes()                            {}
+func (*BadRequestHeaders) getListenerScriptRes()                      {}
+func (*BadRequestHeaders) getListenerScriptRevisionRes()              {}
+func (*BadRequestHeaders) getMailAnalyticsActivityHeatmapRes()        {}
+func (*BadRequestHeaders) getMailAnalyticsBreakdownRes()              {}
+func (*BadRequestHeaders) getMailAnalyticsComparisonRes()             {}
+func (*BadRequestHeaders) getMailAnalyticsDomainLifecycleRes()        {}
+func (*BadRequestHeaders) getMailAnalyticsLifecycleRes()              {}
+func (*BadRequestHeaders) getMailAnalyticsListenerOverviewRes()       {}
+func (*BadRequestHeaders) getMailAnalyticsOverviewRes()               {}
+func (*BadRequestHeaders) getMailAnalyticsSeriesRes()                 {}
+func (*BadRequestHeaders) getMailAnalyticsTaskSizeStatisticsRes()     {}
+func (*BadRequestHeaders) getRecipientSetRes()                        {}
+func (*BadRequestHeaders) getSMTPForwardDestinationByRefRes()         {}
+func (*BadRequestHeaders) getSMTPForwardDestinationRes()              {}
+func (*BadRequestHeaders) getSMTPRelayByRefRes()                      {}
+func (*BadRequestHeaders) getSMTPRelayRes()                           {}
+func (*BadRequestHeaders) getSendingDomainPolicyRes()                 {}
+func (*BadRequestHeaders) getStorageIntegrationByRefRes()             {}
+func (*BadRequestHeaders) getStorageIntegrationRes()                  {}
+func (*BadRequestHeaders) getTenantMTARateLimitOverrideRes()          {}
+func (*BadRequestHeaders) getTenantQuotasRes()                        {}
+func (*BadRequestHeaders) getTenantRes()                              {}
+func (*BadRequestHeaders) getTenantSuppressionRes()                   {}
+func (*BadRequestHeaders) getWebhookEndpointByRefRes()                {}
+func (*BadRequestHeaders) getWebhookEndpointRes()                     {}
+func (*BadRequestHeaders) listAPITokensRes()                          {}
+func (*BadRequestHeaders) listAuditLogRes()                           {}
+func (*BadRequestHeaders) listAutoReplyTemplatesRes()                 {}
+func (*BadRequestHeaders) listConnectedAppsRes()                      {}
+func (*BadRequestHeaders) listDomainListenerGrantsRes()               {}
+func (*BadRequestHeaders) listDomainsRes()                            {}
+func (*BadRequestHeaders) listInboundRoutesRes()                      {}
+func (*BadRequestHeaders) listInboundRoutingOutcomesRes()             {}
+func (*BadRequestHeaders) listInvitesRes()                            {}
+func (*BadRequestHeaders) listListenerCredentialsRes()                {}
+func (*BadRequestHeaders) listListenerScriptRevisionsRes()            {}
+func (*BadRequestHeaders) listListenersRes()                          {}
+func (*BadRequestHeaders) listMembersRes()                            {}
+func (*BadRequestHeaders) listRecipientSetMembersRes()                {}
+func (*BadRequestHeaders) listRecipientSetsRes()                      {}
+func (*BadRequestHeaders) listSMTPForwardDestinationsRes()            {}
+func (*BadRequestHeaders) listSMTPRelaysRes()                         {}
+func (*BadRequestHeaders) listStorageIntegrationsRes()                {}
+func (*BadRequestHeaders) listTenantDedicatedIPPoolsRes()             {}
+func (*BadRequestHeaders) listTenantSuppressionsRes()                 {}
+func (*BadRequestHeaders) listWebhookEndpointsRes()                   {}
+func (*BadRequestHeaders) publishListenerScriptRevisionRes()          {}
+func (*BadRequestHeaders) putListenerMTARateLimitOverrideRes()        {}
+func (*BadRequestHeaders) putTenantMTARateLimitOverrideRes()          {}
+func (*BadRequestHeaders) replaceDomainRes()                          {}
+func (*BadRequestHeaders) replaceMemberRes()                          {}
+func (*BadRequestHeaders) replaceSendingDomainPolicyRes()             {}
+func (*BadRequestHeaders) revokeAPITokenRes()                         {}
+func (*BadRequestHeaders) revokeConnectedAppRes()                     {}
+func (*BadRequestHeaders) revokeInviteRes()                           {}
+func (*BadRequestHeaders) rollbackListenerScriptRes()                 {}
+func (*BadRequestHeaders) rotateWebhookEndpointSecretRes()            {}
+func (*BadRequestHeaders) searchTenantResourcesRes()                  {}
+func (*BadRequestHeaders) sendSMTPForwardDestinationVerificationRes() {}
+func (*BadRequestHeaders) setAutoReplyTemplateActiveRes()             {}
+func (*BadRequestHeaders) setSMTPRelayActiveRes()                     {}
+func (*BadRequestHeaders) setStorageIntegrationActiveRes()            {}
+func (*BadRequestHeaders) setWebhookEndpointActiveRes()               {}
+func (*BadRequestHeaders) setWebhookEndpointCredentialRes()           {}
+func (*BadRequestHeaders) simulateListenerScriptRevisionRes()         {}
+func (*BadRequestHeaders) updateAutoReplyTemplateRes()                {}
+func (*BadRequestHeaders) updateInboundRouteRes()                     {}
+func (*BadRequestHeaders) updateListenerNotificationsRes()            {}
+func (*BadRequestHeaders) updateListenerRes()                         {}
+func (*BadRequestHeaders) updateListenerRspamdScanningRes()           {}
+func (*BadRequestHeaders) updateListenerScriptBodyAccessRes()         {}
+func (*BadRequestHeaders) updateRecipientSetRes()                     {}
+func (*BadRequestHeaders) updateSMTPRelayRes()                        {}
+func (*BadRequestHeaders) updateStorageIntegrationRes()               {}
+func (*BadRequestHeaders) updateTenantSuppressionRes()                {}
+func (*BadRequestHeaders) updateWebhookEndpointRes()                  {}
 
 type BearerAuth struct {
 	Token string
@@ -918,329 +894,81 @@ func (s *ConflictHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*ConflictHeaders) addRecipientSetMemberRes()                              {}
-func (*ConflictHeaders) claimTenantIdentityAccessRes()                          {}
-func (*ConflictHeaders) createAutoReplyTemplateRes()                            {}
-func (*ConflictHeaders) createDomainRes()                                       {}
-func (*ConflictHeaders) createInboundRouteRes()                                 {}
-func (*ConflictHeaders) createListenerScriptRevisionRes()                       {}
-func (*ConflictHeaders) createRecipientSetRes()                                 {}
-func (*ConflictHeaders) createSMTPForwardDestinationRes()                       {}
-func (*ConflictHeaders) createSMTPRelayRes()                                    {}
-func (*ConflictHeaders) createStorageIntegrationRes()                           {}
-func (*ConflictHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*ConflictHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*ConflictHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*ConflictHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*ConflictHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*ConflictHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*ConflictHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*ConflictHeaders) createTenantIdentityProviderRes()                       {}
-func (*ConflictHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*ConflictHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*ConflictHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*ConflictHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*ConflictHeaders) createTenantSuppressionRes()                            {}
-func (*ConflictHeaders) createWebhookEndpointRes()                              {}
-func (*ConflictHeaders) deleteAutoReplyTemplateRes()                            {}
-func (*ConflictHeaders) deleteSMTPForwardDestinationRes()                       {}
-func (*ConflictHeaders) deleteSMTPRelayRes()                                    {}
-func (*ConflictHeaders) deleteStorageIntegrationRes()                           {}
-func (*ConflictHeaders) deleteTenantIdentityProviderRes()                       {}
-func (*ConflictHeaders) deleteTenantSuppressionRes()                            {}
-func (*ConflictHeaders) deleteWebhookEndpointRes()                              {}
-func (*ConflictHeaders) getConnectedAppAuthorizationRequestRes()                {}
-func (*ConflictHeaders) getConnectedAppDeviceAuthorizationRes()                 {}
-func (*ConflictHeaders) listSMTPRelaysRes()                                     {}
-func (*ConflictHeaders) publishListenerScriptRevisionRes()                      {}
-func (*ConflictHeaders) replaceDomainRes()                                      {}
-func (*ConflictHeaders) revokeConnectedAppRes()                                 {}
-func (*ConflictHeaders) rollbackListenerScriptRes()                             {}
-func (*ConflictHeaders) sendSMTPForwardDestinationVerificationRes()             {}
-func (*ConflictHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*ConflictHeaders) setSMTPRelayActiveRes()                                 {}
-func (*ConflictHeaders) setStorageIntegrationActiveRes()                        {}
-func (*ConflictHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*ConflictHeaders) setWebhookEndpointActiveRes()                           {}
-func (*ConflictHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*ConflictHeaders) updateAutoReplyTemplateRes()                            {}
-func (*ConflictHeaders) updateInboundRouteRes()                                 {}
-func (*ConflictHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*ConflictHeaders) updateSMTPRelayRes()                                    {}
-func (*ConflictHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*ConflictHeaders) updateTenantSuppressionRes()                            {}
-
-// Ref: #/ConnectedAppAuthorizationRequest
-type ConnectedAppAuthorizationRequest struct {
-	AppID    uuid.UUID `json:"app_id"`
-	ClientID string    `json:"client_id"`
-	// The exact registered callback the approval will hand off to.
-	RedirectURI     string              `json:"redirect_uri"`
-	DisplayName     string              `json:"display_name"`
-	Description     OptString           `json:"description"`
-	HomepageURL     OptString           `json:"homepage_url"`
-	RequestedScopes []ConnectedAppScope `json:"requested_scopes"`
-}
-
-// GetAppID returns the value of AppID.
-func (s *ConnectedAppAuthorizationRequest) GetAppID() uuid.UUID {
-	return s.AppID
-}
-
-// GetClientID returns the value of ClientID.
-func (s *ConnectedAppAuthorizationRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetRedirectURI returns the value of RedirectURI.
-func (s *ConnectedAppAuthorizationRequest) GetRedirectURI() string {
-	return s.RedirectURI
-}
-
-// GetDisplayName returns the value of DisplayName.
-func (s *ConnectedAppAuthorizationRequest) GetDisplayName() string {
-	return s.DisplayName
-}
-
-// GetDescription returns the value of Description.
-func (s *ConnectedAppAuthorizationRequest) GetDescription() OptString {
-	return s.Description
-}
-
-// GetHomepageURL returns the value of HomepageURL.
-func (s *ConnectedAppAuthorizationRequest) GetHomepageURL() OptString {
-	return s.HomepageURL
-}
-
-// GetRequestedScopes returns the value of RequestedScopes.
-func (s *ConnectedAppAuthorizationRequest) GetRequestedScopes() []ConnectedAppScope {
-	return s.RequestedScopes
-}
-
-// SetAppID sets the value of AppID.
-func (s *ConnectedAppAuthorizationRequest) SetAppID(val uuid.UUID) {
-	s.AppID = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *ConnectedAppAuthorizationRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetRedirectURI sets the value of RedirectURI.
-func (s *ConnectedAppAuthorizationRequest) SetRedirectURI(val string) {
-	s.RedirectURI = val
-}
-
-// SetDisplayName sets the value of DisplayName.
-func (s *ConnectedAppAuthorizationRequest) SetDisplayName(val string) {
-	s.DisplayName = val
-}
-
-// SetDescription sets the value of Description.
-func (s *ConnectedAppAuthorizationRequest) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetHomepageURL sets the value of HomepageURL.
-func (s *ConnectedAppAuthorizationRequest) SetHomepageURL(val OptString) {
-	s.HomepageURL = val
-}
-
-// SetRequestedScopes sets the value of RequestedScopes.
-func (s *ConnectedAppAuthorizationRequest) SetRequestedScopes(val []ConnectedAppScope) {
-	s.RequestedScopes = val
-}
-
-// ConnectedAppAuthorizationRequestHeaders wraps ConnectedAppAuthorizationRequest with response headers.
-type ConnectedAppAuthorizationRequestHeaders struct {
-	XTraceID OptString
-	Response ConnectedAppAuthorizationRequest
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *ConnectedAppAuthorizationRequestHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *ConnectedAppAuthorizationRequestHeaders) GetResponse() ConnectedAppAuthorizationRequest {
-	return s.Response
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *ConnectedAppAuthorizationRequestHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ConnectedAppAuthorizationRequestHeaders) SetResponse(val ConnectedAppAuthorizationRequest) {
-	s.Response = val
-}
-
-func (*ConnectedAppAuthorizationRequestHeaders) getConnectedAppAuthorizationRequestRes() {}
-
-// Ref: #/ConnectedAppDeviceAuthorization
-type ConnectedAppDeviceAuthorization struct {
-	// Code the user will confirm at the identity provider after approving.
-	UserCode    string    `json:"user_code"`
-	AppID       uuid.UUID `json:"app_id"`
-	ClientID    string    `json:"client_id"`
-	DisplayName string    `json:"display_name"`
-	Description OptString `json:"description"`
-	HomepageURL OptString `json:"homepage_url"`
-	// The registration's scope ceiling, which is exactly what an approval grants.
-	RequestedScopes []ConnectedAppScope `json:"requested_scopes"`
-}
-
-// GetUserCode returns the value of UserCode.
-func (s *ConnectedAppDeviceAuthorization) GetUserCode() string {
-	return s.UserCode
-}
-
-// GetAppID returns the value of AppID.
-func (s *ConnectedAppDeviceAuthorization) GetAppID() uuid.UUID {
-	return s.AppID
-}
-
-// GetClientID returns the value of ClientID.
-func (s *ConnectedAppDeviceAuthorization) GetClientID() string {
-	return s.ClientID
-}
-
-// GetDisplayName returns the value of DisplayName.
-func (s *ConnectedAppDeviceAuthorization) GetDisplayName() string {
-	return s.DisplayName
-}
-
-// GetDescription returns the value of Description.
-func (s *ConnectedAppDeviceAuthorization) GetDescription() OptString {
-	return s.Description
-}
-
-// GetHomepageURL returns the value of HomepageURL.
-func (s *ConnectedAppDeviceAuthorization) GetHomepageURL() OptString {
-	return s.HomepageURL
-}
-
-// GetRequestedScopes returns the value of RequestedScopes.
-func (s *ConnectedAppDeviceAuthorization) GetRequestedScopes() []ConnectedAppScope {
-	return s.RequestedScopes
-}
-
-// SetUserCode sets the value of UserCode.
-func (s *ConnectedAppDeviceAuthorization) SetUserCode(val string) {
-	s.UserCode = val
-}
-
-// SetAppID sets the value of AppID.
-func (s *ConnectedAppDeviceAuthorization) SetAppID(val uuid.UUID) {
-	s.AppID = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *ConnectedAppDeviceAuthorization) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetDisplayName sets the value of DisplayName.
-func (s *ConnectedAppDeviceAuthorization) SetDisplayName(val string) {
-	s.DisplayName = val
-}
-
-// SetDescription sets the value of Description.
-func (s *ConnectedAppDeviceAuthorization) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetHomepageURL sets the value of HomepageURL.
-func (s *ConnectedAppDeviceAuthorization) SetHomepageURL(val OptString) {
-	s.HomepageURL = val
-}
-
-// SetRequestedScopes sets the value of RequestedScopes.
-func (s *ConnectedAppDeviceAuthorization) SetRequestedScopes(val []ConnectedAppScope) {
-	s.RequestedScopes = val
-}
-
-// ConnectedAppDeviceAuthorizationHeaders wraps ConnectedAppDeviceAuthorization with response headers.
-type ConnectedAppDeviceAuthorizationHeaders struct {
-	XTraceID OptString
-	Response ConnectedAppDeviceAuthorization
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *ConnectedAppDeviceAuthorizationHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *ConnectedAppDeviceAuthorizationHeaders) GetResponse() ConnectedAppDeviceAuthorization {
-	return s.Response
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *ConnectedAppDeviceAuthorizationHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ConnectedAppDeviceAuthorizationHeaders) SetResponse(val ConnectedAppDeviceAuthorization) {
-	s.Response = val
-}
-
-func (*ConnectedAppDeviceAuthorizationHeaders) getConnectedAppDeviceAuthorizationRes() {}
-
-// Ref: #/ConnectedAppGrantor
-type ConnectedAppGrantor struct {
-	Issuer  string `json:"issuer"`
-	Subject string `json:"subject"`
-	Email   string `json:"email"`
-}
-
-// GetIssuer returns the value of Issuer.
-func (s *ConnectedAppGrantor) GetIssuer() string {
-	return s.Issuer
-}
-
-// GetSubject returns the value of Subject.
-func (s *ConnectedAppGrantor) GetSubject() string {
-	return s.Subject
-}
-
-// GetEmail returns the value of Email.
-func (s *ConnectedAppGrantor) GetEmail() string {
-	return s.Email
-}
-
-// SetIssuer sets the value of Issuer.
-func (s *ConnectedAppGrantor) SetIssuer(val string) {
-	s.Issuer = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *ConnectedAppGrantor) SetSubject(val string) {
-	s.Subject = val
-}
-
-// SetEmail sets the value of Email.
-func (s *ConnectedAppGrantor) SetEmail(val string) {
-	s.Email = val
-}
+func (*ConflictHeaders) addRecipientSetMemberRes()                  {}
+func (*ConflictHeaders) batchAddRecipientSetMembersRes()            {}
+func (*ConflictHeaders) batchDeleteRecipientSetMembersRes()         {}
+func (*ConflictHeaders) confirmInviteRes()                          {}
+func (*ConflictHeaders) createAPITokenRes()                         {}
+func (*ConflictHeaders) createAutoReplyTemplateRes()                {}
+func (*ConflictHeaders) createDomainRes()                           {}
+func (*ConflictHeaders) createInboundRouteRes()                     {}
+func (*ConflictHeaders) createInviteRes()                           {}
+func (*ConflictHeaders) createListenerCredentialRes()               {}
+func (*ConflictHeaders) createListenerRes()                         {}
+func (*ConflictHeaders) createListenerScriptRevisionRes()           {}
+func (*ConflictHeaders) createRecipientSetRes()                     {}
+func (*ConflictHeaders) createSMTPForwardDestinationRes()           {}
+func (*ConflictHeaders) createSMTPRelayRes()                        {}
+func (*ConflictHeaders) createStorageIntegrationRes()               {}
+func (*ConflictHeaders) createTenantSuppressionRes()                {}
+func (*ConflictHeaders) createWebhookEndpointRes()                  {}
+func (*ConflictHeaders) deleteAutoReplyTemplateRes()                {}
+func (*ConflictHeaders) deleteDomainRes()                           {}
+func (*ConflictHeaders) deleteInboundRouteRes()                     {}
+func (*ConflictHeaders) deleteListenerCredentialRes()               {}
+func (*ConflictHeaders) deleteListenerMTARateLimitOverrideRes()     {}
+func (*ConflictHeaders) deleteListenerRes()                         {}
+func (*ConflictHeaders) deleteListenerScriptRes()                   {}
+func (*ConflictHeaders) deleteMemberRes()                           {}
+func (*ConflictHeaders) deleteRecipientSetMemberRes()               {}
+func (*ConflictHeaders) deleteRecipientSetRes()                     {}
+func (*ConflictHeaders) deleteSMTPForwardDestinationRes()           {}
+func (*ConflictHeaders) deleteSMTPRelayRes()                        {}
+func (*ConflictHeaders) deleteStorageIntegrationRes()               {}
+func (*ConflictHeaders) deleteTenantMTARateLimitOverrideRes()       {}
+func (*ConflictHeaders) deleteTenantSuppressionRes()                {}
+func (*ConflictHeaders) deleteWebhookEndpointCredentialRes()        {}
+func (*ConflictHeaders) deleteWebhookEndpointRes()                  {}
+func (*ConflictHeaders) exportListenerScriptRes()                   {}
+func (*ConflictHeaders) listSMTPRelaysRes()                         {}
+func (*ConflictHeaders) publishListenerScriptRevisionRes()          {}
+func (*ConflictHeaders) putListenerMTARateLimitOverrideRes()        {}
+func (*ConflictHeaders) putTenantMTARateLimitOverrideRes()          {}
+func (*ConflictHeaders) replaceDomainRes()                          {}
+func (*ConflictHeaders) replaceMemberRes()                          {}
+func (*ConflictHeaders) replaceSendingDomainPolicyRes()             {}
+func (*ConflictHeaders) revokeAPITokenRes()                         {}
+func (*ConflictHeaders) revokeConnectedAppRes()                     {}
+func (*ConflictHeaders) revokeInviteRes()                           {}
+func (*ConflictHeaders) rollbackListenerScriptRes()                 {}
+func (*ConflictHeaders) rotateWebhookEndpointSecretRes()            {}
+func (*ConflictHeaders) sendSMTPForwardDestinationVerificationRes() {}
+func (*ConflictHeaders) setAutoReplyTemplateActiveRes()             {}
+func (*ConflictHeaders) setSMTPRelayActiveRes()                     {}
+func (*ConflictHeaders) setStorageIntegrationActiveRes()            {}
+func (*ConflictHeaders) setWebhookEndpointActiveRes()               {}
+func (*ConflictHeaders) setWebhookEndpointCredentialRes()           {}
+func (*ConflictHeaders) simulateListenerScriptRevisionRes()         {}
+func (*ConflictHeaders) updateAutoReplyTemplateRes()                {}
+func (*ConflictHeaders) updateInboundRouteRes()                     {}
+func (*ConflictHeaders) updateListenerNotificationsRes()            {}
+func (*ConflictHeaders) updateListenerRes()                         {}
+func (*ConflictHeaders) updateListenerRspamdScanningRes()           {}
+func (*ConflictHeaders) updateListenerScriptBodyAccessRes()         {}
+func (*ConflictHeaders) updateRecipientSetRes()                     {}
+func (*ConflictHeaders) updateSMTPRelayRes()                        {}
+func (*ConflictHeaders) updateStorageIntegrationRes()               {}
+func (*ConflictHeaders) updateTenantSuppressionRes()                {}
+func (*ConflictHeaders) updateWebhookEndpointRes()                  {}
 
 // Ref: #/ConnectedAppInstallation
 type ConnectedAppInstallation struct {
-	ID            uuid.UUID                      `json:"id"`
-	TenantID      uuid.UUID                      `json:"tenant_id"`
-	AppID         uuid.UUID                      `json:"app_id"`
-	ClientID      OptString                      `json:"client_id"`
-	DisplayName   string                         `json:"display_name"`
-	HomepageURL   OptString                      `json:"homepage_url"`
-	GrantedScopes []string                       `json:"granted_scopes"`
-	Status        ConnectedAppInstallationStatus `json:"status"`
-	GrantedBy     ConnectedAppGrantor            `json:"granted_by"`
-	GrantedAt     time.Time                      `json:"granted_at"`
-	LastUsedAt    OptNilDateTime                 `json:"last_used_at"`
+	ID         uuid.UUID   `json:"id"`
+	AppName    string      `json:"app_name"`
+	ClientID   string      `json:"client_id"`
+	Scopes     []string    `json:"scopes"`
+	ApprovedAt time.Time   `json:"approved_at"`
+	LastUsedAt OptDateTime `json:"last_used_at"`
 }
 
 // GetID returns the value of ID.
@@ -1248,53 +976,28 @@ func (s *ConnectedAppInstallation) GetID() uuid.UUID {
 	return s.ID
 }
 
-// GetTenantID returns the value of TenantID.
-func (s *ConnectedAppInstallation) GetTenantID() uuid.UUID {
-	return s.TenantID
-}
-
-// GetAppID returns the value of AppID.
-func (s *ConnectedAppInstallation) GetAppID() uuid.UUID {
-	return s.AppID
+// GetAppName returns the value of AppName.
+func (s *ConnectedAppInstallation) GetAppName() string {
+	return s.AppName
 }
 
 // GetClientID returns the value of ClientID.
-func (s *ConnectedAppInstallation) GetClientID() OptString {
+func (s *ConnectedAppInstallation) GetClientID() string {
 	return s.ClientID
 }
 
-// GetDisplayName returns the value of DisplayName.
-func (s *ConnectedAppInstallation) GetDisplayName() string {
-	return s.DisplayName
+// GetScopes returns the value of Scopes.
+func (s *ConnectedAppInstallation) GetScopes() []string {
+	return s.Scopes
 }
 
-// GetHomepageURL returns the value of HomepageURL.
-func (s *ConnectedAppInstallation) GetHomepageURL() OptString {
-	return s.HomepageURL
-}
-
-// GetGrantedScopes returns the value of GrantedScopes.
-func (s *ConnectedAppInstallation) GetGrantedScopes() []string {
-	return s.GrantedScopes
-}
-
-// GetStatus returns the value of Status.
-func (s *ConnectedAppInstallation) GetStatus() ConnectedAppInstallationStatus {
-	return s.Status
-}
-
-// GetGrantedBy returns the value of GrantedBy.
-func (s *ConnectedAppInstallation) GetGrantedBy() ConnectedAppGrantor {
-	return s.GrantedBy
-}
-
-// GetGrantedAt returns the value of GrantedAt.
-func (s *ConnectedAppInstallation) GetGrantedAt() time.Time {
-	return s.GrantedAt
+// GetApprovedAt returns the value of ApprovedAt.
+func (s *ConnectedAppInstallation) GetApprovedAt() time.Time {
+	return s.ApprovedAt
 }
 
 // GetLastUsedAt returns the value of LastUsedAt.
-func (s *ConnectedAppInstallation) GetLastUsedAt() OptNilDateTime {
+func (s *ConnectedAppInstallation) GetLastUsedAt() OptDateTime {
 	return s.LastUsedAt
 }
 
@@ -1303,169 +1006,29 @@ func (s *ConnectedAppInstallation) SetID(val uuid.UUID) {
 	s.ID = val
 }
 
-// SetTenantID sets the value of TenantID.
-func (s *ConnectedAppInstallation) SetTenantID(val uuid.UUID) {
-	s.TenantID = val
-}
-
-// SetAppID sets the value of AppID.
-func (s *ConnectedAppInstallation) SetAppID(val uuid.UUID) {
-	s.AppID = val
+// SetAppName sets the value of AppName.
+func (s *ConnectedAppInstallation) SetAppName(val string) {
+	s.AppName = val
 }
 
 // SetClientID sets the value of ClientID.
-func (s *ConnectedAppInstallation) SetClientID(val OptString) {
+func (s *ConnectedAppInstallation) SetClientID(val string) {
 	s.ClientID = val
 }
 
-// SetDisplayName sets the value of DisplayName.
-func (s *ConnectedAppInstallation) SetDisplayName(val string) {
-	s.DisplayName = val
+// SetScopes sets the value of Scopes.
+func (s *ConnectedAppInstallation) SetScopes(val []string) {
+	s.Scopes = val
 }
 
-// SetHomepageURL sets the value of HomepageURL.
-func (s *ConnectedAppInstallation) SetHomepageURL(val OptString) {
-	s.HomepageURL = val
-}
-
-// SetGrantedScopes sets the value of GrantedScopes.
-func (s *ConnectedAppInstallation) SetGrantedScopes(val []string) {
-	s.GrantedScopes = val
-}
-
-// SetStatus sets the value of Status.
-func (s *ConnectedAppInstallation) SetStatus(val ConnectedAppInstallationStatus) {
-	s.Status = val
-}
-
-// SetGrantedBy sets the value of GrantedBy.
-func (s *ConnectedAppInstallation) SetGrantedBy(val ConnectedAppGrantor) {
-	s.GrantedBy = val
-}
-
-// SetGrantedAt sets the value of GrantedAt.
-func (s *ConnectedAppInstallation) SetGrantedAt(val time.Time) {
-	s.GrantedAt = val
+// SetApprovedAt sets the value of ApprovedAt.
+func (s *ConnectedAppInstallation) SetApprovedAt(val time.Time) {
+	s.ApprovedAt = val
 }
 
 // SetLastUsedAt sets the value of LastUsedAt.
-func (s *ConnectedAppInstallation) SetLastUsedAt(val OptNilDateTime) {
+func (s *ConnectedAppInstallation) SetLastUsedAt(val OptDateTime) {
 	s.LastUsedAt = val
-}
-
-// ConnectedAppInstallationHeaders wraps ConnectedAppInstallation with response headers.
-type ConnectedAppInstallationHeaders struct {
-	Location OptString
-	XTraceID OptString
-	Response ConnectedAppInstallation
-}
-
-// GetLocation returns the value of Location.
-func (s *ConnectedAppInstallationHeaders) GetLocation() OptString {
-	return s.Location
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *ConnectedAppInstallationHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *ConnectedAppInstallationHeaders) GetResponse() ConnectedAppInstallation {
-	return s.Response
-}
-
-// SetLocation sets the value of Location.
-func (s *ConnectedAppInstallationHeaders) SetLocation(val OptString) {
-	s.Location = val
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *ConnectedAppInstallationHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ConnectedAppInstallationHeaders) SetResponse(val ConnectedAppInstallation) {
-	s.Response = val
-}
-
-func (*ConnectedAppInstallationHeaders) createConnectedAppRes() {}
-
-// Ref: #/ConnectedAppInstallationStatus
-type ConnectedAppInstallationStatus string
-
-const (
-	ConnectedAppInstallationStatusPending ConnectedAppInstallationStatus = "pending"
-	ConnectedAppInstallationStatusActive  ConnectedAppInstallationStatus = "active"
-	ConnectedAppInstallationStatusRevoked ConnectedAppInstallationStatus = "revoked"
-)
-
-// AllValues returns all ConnectedAppInstallationStatus values.
-func (ConnectedAppInstallationStatus) AllValues() []ConnectedAppInstallationStatus {
-	return []ConnectedAppInstallationStatus{
-		ConnectedAppInstallationStatusPending,
-		ConnectedAppInstallationStatusActive,
-		ConnectedAppInstallationStatusRevoked,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectedAppInstallationStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectedAppInstallationStatusPending:
-		return []byte(s), nil
-	case ConnectedAppInstallationStatusActive:
-		return []byte(s), nil
-	case ConnectedAppInstallationStatusRevoked:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectedAppInstallationStatus) UnmarshalText(data []byte) error {
-	switch ConnectedAppInstallationStatus(data) {
-	case ConnectedAppInstallationStatusPending:
-		*s = ConnectedAppInstallationStatusPending
-		return nil
-	case ConnectedAppInstallationStatusActive:
-		*s = ConnectedAppInstallationStatusActive
-		return nil
-	case ConnectedAppInstallationStatusRevoked:
-		*s = ConnectedAppInstallationStatusRevoked
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/ConnectedAppScope
-type ConnectedAppScope struct {
-	Scope string `json:"scope"`
-	// Customer-facing explanation shown before an installation is approved.
-	Description string `json:"description"`
-}
-
-// GetScope returns the value of Scope.
-func (s *ConnectedAppScope) GetScope() string {
-	return s.Scope
-}
-
-// GetDescription returns the value of Description.
-func (s *ConnectedAppScope) GetDescription() string {
-	return s.Description
-}
-
-// SetScope sets the value of Scope.
-func (s *ConnectedAppScope) SetScope(val string) {
-	s.Scope = val
-}
-
-// SetDescription sets the value of Description.
-func (s *ConnectedAppScope) SetDescription(val string) {
-	s.Description = val
 }
 
 // ContentTooLargeHeaders wraps Problem with response headers.
@@ -1494,58 +1057,47 @@ func (s *ContentTooLargeHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*ContentTooLargeHeaders) addRecipientSetMemberRes()                              {}
-func (*ContentTooLargeHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*ContentTooLargeHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*ContentTooLargeHeaders) createAutoReplyTemplateRes()                            {}
-func (*ContentTooLargeHeaders) createConnectedAppRes()                                 {}
-func (*ContentTooLargeHeaders) createDomainRes()                                       {}
-func (*ContentTooLargeHeaders) createInboundRouteRes()                                 {}
-func (*ContentTooLargeHeaders) createListenerRes()                                     {}
-func (*ContentTooLargeHeaders) createListenerScriptRevisionRes()                       {}
-func (*ContentTooLargeHeaders) createRecipientSetRes()                                 {}
-func (*ContentTooLargeHeaders) createSMTPForwardDestinationRes()                       {}
-func (*ContentTooLargeHeaders) createSMTPRelayRes()                                    {}
-func (*ContentTooLargeHeaders) createStorageIntegrationRes()                           {}
-func (*ContentTooLargeHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*ContentTooLargeHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*ContentTooLargeHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*ContentTooLargeHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*ContentTooLargeHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*ContentTooLargeHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*ContentTooLargeHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*ContentTooLargeHeaders) createTenantIdentityProviderRes()                       {}
-func (*ContentTooLargeHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*ContentTooLargeHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*ContentTooLargeHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*ContentTooLargeHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*ContentTooLargeHeaders) createTenantSuppressionRes()                            {}
-func (*ContentTooLargeHeaders) createWebhookEndpointRes()                              {}
-func (*ContentTooLargeHeaders) publishListenerScriptRevisionRes()                      {}
-func (*ContentTooLargeHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*ContentTooLargeHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*ContentTooLargeHeaders) replaceDomainRes()                                      {}
-func (*ContentTooLargeHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*ContentTooLargeHeaders) rollbackListenerScriptRes()                             {}
-func (*ContentTooLargeHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*ContentTooLargeHeaders) setSMTPRelayActiveRes()                                 {}
-func (*ContentTooLargeHeaders) setStorageIntegrationActiveRes()                        {}
-func (*ContentTooLargeHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*ContentTooLargeHeaders) setWebhookEndpointActiveRes()                           {}
-func (*ContentTooLargeHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*ContentTooLargeHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*ContentTooLargeHeaders) updateAutoReplyTemplateRes()                            {}
-func (*ContentTooLargeHeaders) updateInboundRouteRes()                                 {}
-func (*ContentTooLargeHeaders) updateListenerNotificationsRes()                        {}
-func (*ContentTooLargeHeaders) updateListenerRes()                                     {}
-func (*ContentTooLargeHeaders) updateListenerRspamdScanningRes()                       {}
-func (*ContentTooLargeHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*ContentTooLargeHeaders) updateRecipientSetRes()                                 {}
-func (*ContentTooLargeHeaders) updateSMTPRelayRes()                                    {}
-func (*ContentTooLargeHeaders) updateStorageIntegrationRes()                           {}
-func (*ContentTooLargeHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*ContentTooLargeHeaders) updateTenantSuppressionRes()                            {}
-func (*ContentTooLargeHeaders) updateWebhookEndpointRes()                              {}
+func (*ContentTooLargeHeaders) addRecipientSetMemberRes()           {}
+func (*ContentTooLargeHeaders) batchAddRecipientSetMembersRes()     {}
+func (*ContentTooLargeHeaders) batchDeleteRecipientSetMembersRes()  {}
+func (*ContentTooLargeHeaders) confirmInviteRes()                   {}
+func (*ContentTooLargeHeaders) createAPITokenRes()                  {}
+func (*ContentTooLargeHeaders) createAutoReplyTemplateRes()         {}
+func (*ContentTooLargeHeaders) createDomainRes()                    {}
+func (*ContentTooLargeHeaders) createInboundRouteRes()              {}
+func (*ContentTooLargeHeaders) createInviteRes()                    {}
+func (*ContentTooLargeHeaders) createListenerRes()                  {}
+func (*ContentTooLargeHeaders) createListenerScriptRevisionRes()    {}
+func (*ContentTooLargeHeaders) createRecipientSetRes()              {}
+func (*ContentTooLargeHeaders) createSMTPForwardDestinationRes()    {}
+func (*ContentTooLargeHeaders) createSMTPRelayRes()                 {}
+func (*ContentTooLargeHeaders) createStorageIntegrationRes()        {}
+func (*ContentTooLargeHeaders) createTenantSuppressionRes()         {}
+func (*ContentTooLargeHeaders) createWebhookEndpointRes()           {}
+func (*ContentTooLargeHeaders) publishListenerScriptRevisionRes()   {}
+func (*ContentTooLargeHeaders) putListenerMTARateLimitOverrideRes() {}
+func (*ContentTooLargeHeaders) putTenantMTARateLimitOverrideRes()   {}
+func (*ContentTooLargeHeaders) replaceDomainRes()                   {}
+func (*ContentTooLargeHeaders) replaceMemberRes()                   {}
+func (*ContentTooLargeHeaders) replaceSendingDomainPolicyRes()      {}
+func (*ContentTooLargeHeaders) rollbackListenerScriptRes()          {}
+func (*ContentTooLargeHeaders) setAutoReplyTemplateActiveRes()      {}
+func (*ContentTooLargeHeaders) setSMTPRelayActiveRes()              {}
+func (*ContentTooLargeHeaders) setStorageIntegrationActiveRes()     {}
+func (*ContentTooLargeHeaders) setWebhookEndpointActiveRes()        {}
+func (*ContentTooLargeHeaders) setWebhookEndpointCredentialRes()    {}
+func (*ContentTooLargeHeaders) simulateListenerScriptRevisionRes()  {}
+func (*ContentTooLargeHeaders) updateAutoReplyTemplateRes()         {}
+func (*ContentTooLargeHeaders) updateInboundRouteRes()              {}
+func (*ContentTooLargeHeaders) updateListenerNotificationsRes()     {}
+func (*ContentTooLargeHeaders) updateListenerRes()                  {}
+func (*ContentTooLargeHeaders) updateListenerRspamdScanningRes()    {}
+func (*ContentTooLargeHeaders) updateListenerScriptBodyAccessRes()  {}
+func (*ContentTooLargeHeaders) updateRecipientSetRes()              {}
+func (*ContentTooLargeHeaders) updateSMTPRelayRes()                 {}
+func (*ContentTooLargeHeaders) updateStorageIntegrationRes()        {}
+func (*ContentTooLargeHeaders) updateTenantSuppressionRes()         {}
+func (*ContentTooLargeHeaders) updateWebhookEndpointRes()           {}
 
 // Ref: #/CreatableListenerStreamType
 type CreatableListenerStreamType string
@@ -1587,6 +1139,45 @@ func (s *CreatableListenerStreamType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/CreateAPITokenRequest
+type CreateAPITokenRequest struct {
+	Name string `json:"name"`
+	// A subset of the creating member's own scopes.
+	Scopes []string `json:"scopes"`
+	// When the token stops working; absent for a token that does not expire.
+	ExpiresAt OptDateTime `json:"expires_at"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateAPITokenRequest) GetName() string {
+	return s.Name
+}
+
+// GetScopes returns the value of Scopes.
+func (s *CreateAPITokenRequest) GetScopes() []string {
+	return s.Scopes
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *CreateAPITokenRequest) GetExpiresAt() OptDateTime {
+	return s.ExpiresAt
+}
+
+// SetName sets the value of Name.
+func (s *CreateAPITokenRequest) SetName(val string) {
+	s.Name = val
+}
+
+// SetScopes sets the value of Scopes.
+func (s *CreateAPITokenRequest) SetScopes(val []string) {
+	s.Scopes = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *CreateAPITokenRequest) SetExpiresAt(val OptDateTime) {
+	s.ExpiresAt = val
 }
 
 // Ref: #/CreateAutoReplyTemplateRequest
@@ -1676,33 +1267,6 @@ func (s *CreateAutoReplyTemplateRequest) SetHeaders(val []AutoReplyTemplateHeade
 	s.Headers = val
 }
 
-// Ref: #/CreateConnectedAppInstallationRequest
-type CreateConnectedAppInstallationRequest struct {
-	AppID uuid.UUID `json:"app_id"`
-	// Must be a subset of both the application's requested scopes and the approver's own scopes.
-	GrantedScopes []string `json:"granted_scopes"`
-}
-
-// GetAppID returns the value of AppID.
-func (s *CreateConnectedAppInstallationRequest) GetAppID() uuid.UUID {
-	return s.AppID
-}
-
-// GetGrantedScopes returns the value of GrantedScopes.
-func (s *CreateConnectedAppInstallationRequest) GetGrantedScopes() []string {
-	return s.GrantedScopes
-}
-
-// SetAppID sets the value of AppID.
-func (s *CreateConnectedAppInstallationRequest) SetAppID(val uuid.UUID) {
-	s.AppID = val
-}
-
-// SetGrantedScopes sets the value of GrantedScopes.
-func (s *CreateConnectedAppInstallationRequest) SetGrantedScopes(val []string) {
-	s.GrantedScopes = val
-}
-
 type CreateDomainAccepted DomainHeaders
 
 func (*CreateDomainAccepted) createDomainRes() {}
@@ -1778,6 +1342,32 @@ func (s *CreateInboundRouteRequest) SetDomainName(val string) {
 // SetOnboardDomainIfMissing sets the value of OnboardDomainIfMissing.
 func (s *CreateInboundRouteRequest) SetOnboardDomainIfMissing(val OptBool) {
 	s.OnboardDomainIfMissing = val
+}
+
+// Ref: #/CreateInviteRequest
+type CreateInviteRequest struct {
+	Email string     `json:"email"`
+	Role  MemberRole `json:"role"`
+}
+
+// GetEmail returns the value of Email.
+func (s *CreateInviteRequest) GetEmail() string {
+	return s.Email
+}
+
+// GetRole returns the value of Role.
+func (s *CreateInviteRequest) GetRole() MemberRole {
+	return s.Role
+}
+
+// SetEmail sets the value of Email.
+func (s *CreateInviteRequest) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetRole sets the value of Role.
+func (s *CreateInviteRequest) SetRole(val MemberRole) {
+	s.Role = val
 }
 
 // Ref: #/CreateListenerRequest
@@ -2082,1459 +1672,6 @@ func (s *CreateStorageIntegrationRequest) SetForcePathStyle(val bool) {
 	s.ForcePathStyle = val
 }
 
-// Ref: #/CreateTenantAppleIdentityProviderRequest
-type CreateTenantAppleIdentityProviderRequest struct {
-	IdpRef   string `json:"idp_ref"`
-	Name     string `json:"name"`
-	ClientID string `json:"client_id"`
-	TeamID   string `json:"team_id"`
-	KeyID    string `json:"key_id"`
-	// Apple private key in PEM format.
-	PrivateKey      string             `json:"private_key"`
-	Scopes          []string           `json:"scopes"`
-	ProviderOptions OptProviderOptions `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantAppleIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantAppleIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetClientID returns the value of ClientID.
-func (s *CreateTenantAppleIdentityProviderRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetTeamID returns the value of TeamID.
-func (s *CreateTenantAppleIdentityProviderRequest) GetTeamID() string {
-	return s.TeamID
-}
-
-// GetKeyID returns the value of KeyID.
-func (s *CreateTenantAppleIdentityProviderRequest) GetKeyID() string {
-	return s.KeyID
-}
-
-// GetPrivateKey returns the value of PrivateKey.
-func (s *CreateTenantAppleIdentityProviderRequest) GetPrivateKey() string {
-	return s.PrivateKey
-}
-
-// GetScopes returns the value of Scopes.
-func (s *CreateTenantAppleIdentityProviderRequest) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantAppleIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantAppleIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantAppleIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *CreateTenantAppleIdentityProviderRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetTeamID sets the value of TeamID.
-func (s *CreateTenantAppleIdentityProviderRequest) SetTeamID(val string) {
-	s.TeamID = val
-}
-
-// SetKeyID sets the value of KeyID.
-func (s *CreateTenantAppleIdentityProviderRequest) SetKeyID(val string) {
-	s.KeyID = val
-}
-
-// SetPrivateKey sets the value of PrivateKey.
-func (s *CreateTenantAppleIdentityProviderRequest) SetPrivateKey(val string) {
-	s.PrivateKey = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *CreateTenantAppleIdentityProviderRequest) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantAppleIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-// Ref: #/CreateTenantAzureADIdentityProviderRequest
-type CreateTenantAzureADIdentityProviderRequest struct {
-	IdpRef          string                                                  `json:"idp_ref"`
-	Name            string                                                  `json:"name"`
-	ClientID        string                                                  `json:"client_id"`
-	ClientSecret    string                                                  `json:"client_secret"`
-	TenantID        OptString                                               `json:"tenant_id"`
-	TenantType      OptCreateTenantAzureADIdentityProviderRequestTenantType `json:"tenant_type"`
-	EmailVerified   OptBool                                                 `json:"email_verified"`
-	Scopes          []string                                                `json:"scopes"`
-	ProviderOptions OptProviderOptions                                      `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantAzureADIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantAzureADIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetClientID returns the value of ClientID.
-func (s *CreateTenantAzureADIdentityProviderRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetClientSecret returns the value of ClientSecret.
-func (s *CreateTenantAzureADIdentityProviderRequest) GetClientSecret() string {
-	return s.ClientSecret
-}
-
-// GetTenantID returns the value of TenantID.
-func (s *CreateTenantAzureADIdentityProviderRequest) GetTenantID() OptString {
-	return s.TenantID
-}
-
-// GetTenantType returns the value of TenantType.
-func (s *CreateTenantAzureADIdentityProviderRequest) GetTenantType() OptCreateTenantAzureADIdentityProviderRequestTenantType {
-	return s.TenantType
-}
-
-// GetEmailVerified returns the value of EmailVerified.
-func (s *CreateTenantAzureADIdentityProviderRequest) GetEmailVerified() OptBool {
-	return s.EmailVerified
-}
-
-// GetScopes returns the value of Scopes.
-func (s *CreateTenantAzureADIdentityProviderRequest) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantAzureADIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantAzureADIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantAzureADIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *CreateTenantAzureADIdentityProviderRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetClientSecret sets the value of ClientSecret.
-func (s *CreateTenantAzureADIdentityProviderRequest) SetClientSecret(val string) {
-	s.ClientSecret = val
-}
-
-// SetTenantID sets the value of TenantID.
-func (s *CreateTenantAzureADIdentityProviderRequest) SetTenantID(val OptString) {
-	s.TenantID = val
-}
-
-// SetTenantType sets the value of TenantType.
-func (s *CreateTenantAzureADIdentityProviderRequest) SetTenantType(val OptCreateTenantAzureADIdentityProviderRequestTenantType) {
-	s.TenantType = val
-}
-
-// SetEmailVerified sets the value of EmailVerified.
-func (s *CreateTenantAzureADIdentityProviderRequest) SetEmailVerified(val OptBool) {
-	s.EmailVerified = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *CreateTenantAzureADIdentityProviderRequest) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantAzureADIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-type CreateTenantAzureADIdentityProviderRequestTenantType string
-
-const (
-	CreateTenantAzureADIdentityProviderRequestTenantTypeCommon        CreateTenantAzureADIdentityProviderRequestTenantType = "common"
-	CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations CreateTenantAzureADIdentityProviderRequestTenantType = "organisations"
-	CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers     CreateTenantAzureADIdentityProviderRequestTenantType = "consumers"
-)
-
-// AllValues returns all CreateTenantAzureADIdentityProviderRequestTenantType values.
-func (CreateTenantAzureADIdentityProviderRequestTenantType) AllValues() []CreateTenantAzureADIdentityProviderRequestTenantType {
-	return []CreateTenantAzureADIdentityProviderRequestTenantType{
-		CreateTenantAzureADIdentityProviderRequestTenantTypeCommon,
-		CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations,
-		CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateTenantAzureADIdentityProviderRequestTenantType) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateTenantAzureADIdentityProviderRequestTenantTypeCommon:
-		return []byte(s), nil
-	case CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations:
-		return []byte(s), nil
-	case CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateTenantAzureADIdentityProviderRequestTenantType) UnmarshalText(data []byte) error {
-	switch CreateTenantAzureADIdentityProviderRequestTenantType(data) {
-	case CreateTenantAzureADIdentityProviderRequestTenantTypeCommon:
-		*s = CreateTenantAzureADIdentityProviderRequestTenantTypeCommon
-		return nil
-	case CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations:
-		*s = CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations
-		return nil
-	case CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers:
-		*s = CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/CreateTenantGitHubEnterpriseServerIdentityProviderRequest
-type CreateTenantGitHubEnterpriseServerIdentityProviderRequest struct {
-	IdpRef                string             `json:"idp_ref"`
-	Name                  string             `json:"name"`
-	ClientID              string             `json:"client_id"`
-	ClientSecret          string             `json:"client_secret"`
-	AuthorizationEndpoint string             `json:"authorization_endpoint"`
-	TokenEndpoint         string             `json:"token_endpoint"`
-	UserEndpoint          string             `json:"user_endpoint"`
-	Scopes                []string           `json:"scopes"`
-	ProviderOptions       OptProviderOptions `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetClientID returns the value of ClientID.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetClientSecret returns the value of ClientSecret.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) GetClientSecret() string {
-	return s.ClientSecret
-}
-
-// GetAuthorizationEndpoint returns the value of AuthorizationEndpoint.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) GetAuthorizationEndpoint() string {
-	return s.AuthorizationEndpoint
-}
-
-// GetTokenEndpoint returns the value of TokenEndpoint.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) GetTokenEndpoint() string {
-	return s.TokenEndpoint
-}
-
-// GetUserEndpoint returns the value of UserEndpoint.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) GetUserEndpoint() string {
-	return s.UserEndpoint
-}
-
-// GetScopes returns the value of Scopes.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetClientSecret sets the value of ClientSecret.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) SetClientSecret(val string) {
-	s.ClientSecret = val
-}
-
-// SetAuthorizationEndpoint sets the value of AuthorizationEndpoint.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) SetAuthorizationEndpoint(val string) {
-	s.AuthorizationEndpoint = val
-}
-
-// SetTokenEndpoint sets the value of TokenEndpoint.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) SetTokenEndpoint(val string) {
-	s.TokenEndpoint = val
-}
-
-// SetUserEndpoint sets the value of UserEndpoint.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) SetUserEndpoint(val string) {
-	s.UserEndpoint = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantGitHubEnterpriseServerIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-// Ref: #/CreateTenantGitHubIdentityProviderRequest
-type CreateTenantGitHubIdentityProviderRequest struct {
-	IdpRef          string             `json:"idp_ref"`
-	Name            string             `json:"name"`
-	ClientID        string             `json:"client_id"`
-	ClientSecret    string             `json:"client_secret"`
-	Scopes          []string           `json:"scopes"`
-	ProviderOptions OptProviderOptions `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantGitHubIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantGitHubIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetClientID returns the value of ClientID.
-func (s *CreateTenantGitHubIdentityProviderRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetClientSecret returns the value of ClientSecret.
-func (s *CreateTenantGitHubIdentityProviderRequest) GetClientSecret() string {
-	return s.ClientSecret
-}
-
-// GetScopes returns the value of Scopes.
-func (s *CreateTenantGitHubIdentityProviderRequest) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantGitHubIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantGitHubIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantGitHubIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *CreateTenantGitHubIdentityProviderRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetClientSecret sets the value of ClientSecret.
-func (s *CreateTenantGitHubIdentityProviderRequest) SetClientSecret(val string) {
-	s.ClientSecret = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *CreateTenantGitHubIdentityProviderRequest) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantGitHubIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-// Ref: #/CreateTenantGitLabIdentityProviderRequest
-type CreateTenantGitLabIdentityProviderRequest struct {
-	IdpRef          string             `json:"idp_ref"`
-	Name            string             `json:"name"`
-	ClientID        string             `json:"client_id"`
-	ClientSecret    string             `json:"client_secret"`
-	Scopes          []string           `json:"scopes"`
-	ProviderOptions OptProviderOptions `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantGitLabIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantGitLabIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetClientID returns the value of ClientID.
-func (s *CreateTenantGitLabIdentityProviderRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetClientSecret returns the value of ClientSecret.
-func (s *CreateTenantGitLabIdentityProviderRequest) GetClientSecret() string {
-	return s.ClientSecret
-}
-
-// GetScopes returns the value of Scopes.
-func (s *CreateTenantGitLabIdentityProviderRequest) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantGitLabIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantGitLabIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantGitLabIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *CreateTenantGitLabIdentityProviderRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetClientSecret sets the value of ClientSecret.
-func (s *CreateTenantGitLabIdentityProviderRequest) SetClientSecret(val string) {
-	s.ClientSecret = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *CreateTenantGitLabIdentityProviderRequest) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantGitLabIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-// Ref: #/CreateTenantGitLabSelfHostedIdentityProviderRequest
-type CreateTenantGitLabSelfHostedIdentityProviderRequest struct {
-	IdpRef          string             `json:"idp_ref"`
-	Name            string             `json:"name"`
-	Issuer          string             `json:"issuer"`
-	ClientID        string             `json:"client_id"`
-	ClientSecret    string             `json:"client_secret"`
-	Scopes          []string           `json:"scopes"`
-	ProviderOptions OptProviderOptions `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetIssuer returns the value of Issuer.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) GetIssuer() string {
-	return s.Issuer
-}
-
-// GetClientID returns the value of ClientID.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetClientSecret returns the value of ClientSecret.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) GetClientSecret() string {
-	return s.ClientSecret
-}
-
-// GetScopes returns the value of Scopes.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetIssuer sets the value of Issuer.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) SetIssuer(val string) {
-	s.Issuer = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetClientSecret sets the value of ClientSecret.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) SetClientSecret(val string) {
-	s.ClientSecret = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantGitLabSelfHostedIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-// Ref: #/CreateTenantGoogleIdentityProviderRequest
-type CreateTenantGoogleIdentityProviderRequest struct {
-	IdpRef          string             `json:"idp_ref"`
-	Name            string             `json:"name"`
-	ClientID        string             `json:"client_id"`
-	ClientSecret    string             `json:"client_secret"`
-	Scopes          []string           `json:"scopes"`
-	ProviderOptions OptProviderOptions `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantGoogleIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantGoogleIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetClientID returns the value of ClientID.
-func (s *CreateTenantGoogleIdentityProviderRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetClientSecret returns the value of ClientSecret.
-func (s *CreateTenantGoogleIdentityProviderRequest) GetClientSecret() string {
-	return s.ClientSecret
-}
-
-// GetScopes returns the value of Scopes.
-func (s *CreateTenantGoogleIdentityProviderRequest) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantGoogleIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantGoogleIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantGoogleIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *CreateTenantGoogleIdentityProviderRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetClientSecret sets the value of ClientSecret.
-func (s *CreateTenantGoogleIdentityProviderRequest) SetClientSecret(val string) {
-	s.ClientSecret = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *CreateTenantGoogleIdentityProviderRequest) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantGoogleIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-// Ref: #/CreateTenantIdentityProviderRequest
-type CreateTenantIdentityProviderRequest struct {
-	IdpRef           string                                             `json:"idp_ref"`
-	DisplayName      string                                             `json:"display_name"`
-	ProviderType     OptCreateTenantIdentityProviderRequestProviderType `json:"provider_type"`
-	Issuer           string                                             `json:"issuer"`
-	ClientID         string                                             `json:"client_id"`
-	ClientSecret     string                                             `json:"client_secret"`
-	Scopes           []string                                           `json:"scopes"`
-	IsIDTokenMapping OptBool                                            `json:"is_id_token_mapping"`
-	UsePkce          OptBool                                            `json:"use_pkce"`
-	ProviderOptions  OptProviderOptions                                 `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetDisplayName returns the value of DisplayName.
-func (s *CreateTenantIdentityProviderRequest) GetDisplayName() string {
-	return s.DisplayName
-}
-
-// GetProviderType returns the value of ProviderType.
-func (s *CreateTenantIdentityProviderRequest) GetProviderType() OptCreateTenantIdentityProviderRequestProviderType {
-	return s.ProviderType
-}
-
-// GetIssuer returns the value of Issuer.
-func (s *CreateTenantIdentityProviderRequest) GetIssuer() string {
-	return s.Issuer
-}
-
-// GetClientID returns the value of ClientID.
-func (s *CreateTenantIdentityProviderRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetClientSecret returns the value of ClientSecret.
-func (s *CreateTenantIdentityProviderRequest) GetClientSecret() string {
-	return s.ClientSecret
-}
-
-// GetScopes returns the value of Scopes.
-func (s *CreateTenantIdentityProviderRequest) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetIsIDTokenMapping returns the value of IsIDTokenMapping.
-func (s *CreateTenantIdentityProviderRequest) GetIsIDTokenMapping() OptBool {
-	return s.IsIDTokenMapping
-}
-
-// GetUsePkce returns the value of UsePkce.
-func (s *CreateTenantIdentityProviderRequest) GetUsePkce() OptBool {
-	return s.UsePkce
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetDisplayName sets the value of DisplayName.
-func (s *CreateTenantIdentityProviderRequest) SetDisplayName(val string) {
-	s.DisplayName = val
-}
-
-// SetProviderType sets the value of ProviderType.
-func (s *CreateTenantIdentityProviderRequest) SetProviderType(val OptCreateTenantIdentityProviderRequestProviderType) {
-	s.ProviderType = val
-}
-
-// SetIssuer sets the value of Issuer.
-func (s *CreateTenantIdentityProviderRequest) SetIssuer(val string) {
-	s.Issuer = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *CreateTenantIdentityProviderRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetClientSecret sets the value of ClientSecret.
-func (s *CreateTenantIdentityProviderRequest) SetClientSecret(val string) {
-	s.ClientSecret = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *CreateTenantIdentityProviderRequest) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetIsIDTokenMapping sets the value of IsIDTokenMapping.
-func (s *CreateTenantIdentityProviderRequest) SetIsIDTokenMapping(val OptBool) {
-	s.IsIDTokenMapping = val
-}
-
-// SetUsePkce sets the value of UsePkce.
-func (s *CreateTenantIdentityProviderRequest) SetUsePkce(val OptBool) {
-	s.UsePkce = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-type CreateTenantIdentityProviderRequestProviderType string
-
-const (
-	CreateTenantIdentityProviderRequestProviderTypeOidc CreateTenantIdentityProviderRequestProviderType = "oidc"
-)
-
-// AllValues returns all CreateTenantIdentityProviderRequestProviderType values.
-func (CreateTenantIdentityProviderRequestProviderType) AllValues() []CreateTenantIdentityProviderRequestProviderType {
-	return []CreateTenantIdentityProviderRequestProviderType{
-		CreateTenantIdentityProviderRequestProviderTypeOidc,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateTenantIdentityProviderRequestProviderType) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateTenantIdentityProviderRequestProviderTypeOidc:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateTenantIdentityProviderRequestProviderType) UnmarshalText(data []byte) error {
-	switch CreateTenantIdentityProviderRequestProviderType(data) {
-	case CreateTenantIdentityProviderRequestProviderTypeOidc:
-		*s = CreateTenantIdentityProviderRequestProviderTypeOidc
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/CreateTenantJWTIdentityProviderRequest
-type CreateTenantJWTIdentityProviderRequest struct {
-	IdpRef          string             `json:"idp_ref"`
-	Name            string             `json:"name"`
-	Issuer          string             `json:"issuer"`
-	JwtEndpoint     string             `json:"jwt_endpoint"`
-	KeysEndpoint    string             `json:"keys_endpoint"`
-	HeaderName      OptString          `json:"header_name"`
-	Audience        OptString          `json:"audience"`
-	ProviderOptions OptProviderOptions `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantJWTIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantJWTIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetIssuer returns the value of Issuer.
-func (s *CreateTenantJWTIdentityProviderRequest) GetIssuer() string {
-	return s.Issuer
-}
-
-// GetJwtEndpoint returns the value of JwtEndpoint.
-func (s *CreateTenantJWTIdentityProviderRequest) GetJwtEndpoint() string {
-	return s.JwtEndpoint
-}
-
-// GetKeysEndpoint returns the value of KeysEndpoint.
-func (s *CreateTenantJWTIdentityProviderRequest) GetKeysEndpoint() string {
-	return s.KeysEndpoint
-}
-
-// GetHeaderName returns the value of HeaderName.
-func (s *CreateTenantJWTIdentityProviderRequest) GetHeaderName() OptString {
-	return s.HeaderName
-}
-
-// GetAudience returns the value of Audience.
-func (s *CreateTenantJWTIdentityProviderRequest) GetAudience() OptString {
-	return s.Audience
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantJWTIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantJWTIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantJWTIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetIssuer sets the value of Issuer.
-func (s *CreateTenantJWTIdentityProviderRequest) SetIssuer(val string) {
-	s.Issuer = val
-}
-
-// SetJwtEndpoint sets the value of JwtEndpoint.
-func (s *CreateTenantJWTIdentityProviderRequest) SetJwtEndpoint(val string) {
-	s.JwtEndpoint = val
-}
-
-// SetKeysEndpoint sets the value of KeysEndpoint.
-func (s *CreateTenantJWTIdentityProviderRequest) SetKeysEndpoint(val string) {
-	s.KeysEndpoint = val
-}
-
-// SetHeaderName sets the value of HeaderName.
-func (s *CreateTenantJWTIdentityProviderRequest) SetHeaderName(val OptString) {
-	s.HeaderName = val
-}
-
-// SetAudience sets the value of Audience.
-func (s *CreateTenantJWTIdentityProviderRequest) SetAudience(val OptString) {
-	s.Audience = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantJWTIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-// Ref: #/CreateTenantLDAPIdentityProviderRequest
-type CreateTenantLDAPIdentityProviderRequest struct {
-	IdpRef            string    `json:"idp_ref"`
-	Name              string    `json:"name"`
-	Servers           []string  `json:"servers"`
-	StartTLS          OptBool   `json:"start_tls"`
-	BaseDn            OptString `json:"base_dn"`
-	BindDn            OptString `json:"bind_dn"`
-	BindPassword      OptString `json:"bind_password"`
-	UserBase          OptString `json:"user_base"`
-	UserObjectClasses []string  `json:"user_object_classes"`
-	UserFilters       []string  `json:"user_filters"`
-	// Go duration string such as 5s.
-	Timeout         OptString          `json:"timeout"`
-	Attributes      OptLDAPAttributes  `json:"attributes"`
-	RootCa          OptString          `json:"root_ca"`
-	ProviderOptions OptProviderOptions `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetServers returns the value of Servers.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetServers() []string {
-	return s.Servers
-}
-
-// GetStartTLS returns the value of StartTLS.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetStartTLS() OptBool {
-	return s.StartTLS
-}
-
-// GetBaseDn returns the value of BaseDn.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetBaseDn() OptString {
-	return s.BaseDn
-}
-
-// GetBindDn returns the value of BindDn.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetBindDn() OptString {
-	return s.BindDn
-}
-
-// GetBindPassword returns the value of BindPassword.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetBindPassword() OptString {
-	return s.BindPassword
-}
-
-// GetUserBase returns the value of UserBase.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetUserBase() OptString {
-	return s.UserBase
-}
-
-// GetUserObjectClasses returns the value of UserObjectClasses.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetUserObjectClasses() []string {
-	return s.UserObjectClasses
-}
-
-// GetUserFilters returns the value of UserFilters.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetUserFilters() []string {
-	return s.UserFilters
-}
-
-// GetTimeout returns the value of Timeout.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetTimeout() OptString {
-	return s.Timeout
-}
-
-// GetAttributes returns the value of Attributes.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetAttributes() OptLDAPAttributes {
-	return s.Attributes
-}
-
-// GetRootCa returns the value of RootCa.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetRootCa() OptString {
-	return s.RootCa
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantLDAPIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetServers sets the value of Servers.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetServers(val []string) {
-	s.Servers = val
-}
-
-// SetStartTLS sets the value of StartTLS.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetStartTLS(val OptBool) {
-	s.StartTLS = val
-}
-
-// SetBaseDn sets the value of BaseDn.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetBaseDn(val OptString) {
-	s.BaseDn = val
-}
-
-// SetBindDn sets the value of BindDn.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetBindDn(val OptString) {
-	s.BindDn = val
-}
-
-// SetBindPassword sets the value of BindPassword.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetBindPassword(val OptString) {
-	s.BindPassword = val
-}
-
-// SetUserBase sets the value of UserBase.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetUserBase(val OptString) {
-	s.UserBase = val
-}
-
-// SetUserObjectClasses sets the value of UserObjectClasses.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetUserObjectClasses(val []string) {
-	s.UserObjectClasses = val
-}
-
-// SetUserFilters sets the value of UserFilters.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetUserFilters(val []string) {
-	s.UserFilters = val
-}
-
-// SetTimeout sets the value of Timeout.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetTimeout(val OptString) {
-	s.Timeout = val
-}
-
-// SetAttributes sets the value of Attributes.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetAttributes(val OptLDAPAttributes) {
-	s.Attributes = val
-}
-
-// SetRootCa sets the value of RootCa.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetRootCa(val OptString) {
-	s.RootCa = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantLDAPIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-// Ref: #/CreateTenantOAuthIdentityProviderRequest
-type CreateTenantOAuthIdentityProviderRequest struct {
-	IdpRef                string   `json:"idp_ref"`
-	Name                  string   `json:"name"`
-	ClientID              string   `json:"client_id"`
-	ClientSecret          string   `json:"client_secret"`
-	AuthorizationEndpoint string   `json:"authorization_endpoint"`
-	TokenEndpoint         string   `json:"token_endpoint"`
-	UserEndpoint          string   `json:"user_endpoint"`
-	Scopes                []string `json:"scopes"`
-	// Identifying attribute of the user in the response of the user endpoint. Required by ZITADEL.
-	IDAttribute     string             `json:"id_attribute"`
-	UsePkce         OptBool            `json:"use_pkce"`
-	ProviderOptions OptProviderOptions `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetClientID returns the value of ClientID.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetClientID() string {
-	return s.ClientID
-}
-
-// GetClientSecret returns the value of ClientSecret.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetClientSecret() string {
-	return s.ClientSecret
-}
-
-// GetAuthorizationEndpoint returns the value of AuthorizationEndpoint.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetAuthorizationEndpoint() string {
-	return s.AuthorizationEndpoint
-}
-
-// GetTokenEndpoint returns the value of TokenEndpoint.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetTokenEndpoint() string {
-	return s.TokenEndpoint
-}
-
-// GetUserEndpoint returns the value of UserEndpoint.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetUserEndpoint() string {
-	return s.UserEndpoint
-}
-
-// GetScopes returns the value of Scopes.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetIDAttribute returns the value of IDAttribute.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetIDAttribute() string {
-	return s.IDAttribute
-}
-
-// GetUsePkce returns the value of UsePkce.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetUsePkce() OptBool {
-	return s.UsePkce
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantOAuthIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetClientSecret sets the value of ClientSecret.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetClientSecret(val string) {
-	s.ClientSecret = val
-}
-
-// SetAuthorizationEndpoint sets the value of AuthorizationEndpoint.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetAuthorizationEndpoint(val string) {
-	s.AuthorizationEndpoint = val
-}
-
-// SetTokenEndpoint sets the value of TokenEndpoint.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetTokenEndpoint(val string) {
-	s.TokenEndpoint = val
-}
-
-// SetUserEndpoint sets the value of UserEndpoint.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetUserEndpoint(val string) {
-	s.UserEndpoint = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetIDAttribute sets the value of IDAttribute.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetIDAttribute(val string) {
-	s.IDAttribute = val
-}
-
-// SetUsePkce sets the value of UsePkce.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetUsePkce(val OptBool) {
-	s.UsePkce = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantOAuthIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-// Ref: #/CreateTenantSAMLIdentityProviderRequest
-type CreateTenantSAMLIdentityProviderRequest struct {
-	IdpRef                        string                                                       `json:"idp_ref"`
-	Name                          string                                                       `json:"name"`
-	MetadataURL                   OptString                                                    `json:"metadata_url"`
-	MetadataXML                   OptString                                                    `json:"metadata_xml"`
-	Binding                       OptCreateTenantSAMLIdentityProviderRequestBinding            `json:"binding"`
-	WithSignedRequest             OptBool                                                      `json:"with_signed_request"`
-	NameIDFormat                  OptCreateTenantSAMLIdentityProviderRequestNameIDFormat       `json:"name_id_format"`
-	TransientMappingAttributeName OptString                                                    `json:"transient_mapping_attribute_name"`
-	FederatedLogoutEnabled        OptBool                                                      `json:"federated_logout_enabled"`
-	SignatureAlgorithm            OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm `json:"signature_algorithm"`
-	ProviderOptions               OptProviderOptions                                           `json:"provider_options"`
-}
-
-// GetIdpRef returns the value of IdpRef.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetIdpRef() string {
-	return s.IdpRef
-}
-
-// GetName returns the value of Name.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetName() string {
-	return s.Name
-}
-
-// GetMetadataURL returns the value of MetadataURL.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetMetadataURL() OptString {
-	return s.MetadataURL
-}
-
-// GetMetadataXML returns the value of MetadataXML.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetMetadataXML() OptString {
-	return s.MetadataXML
-}
-
-// GetBinding returns the value of Binding.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetBinding() OptCreateTenantSAMLIdentityProviderRequestBinding {
-	return s.Binding
-}
-
-// GetWithSignedRequest returns the value of WithSignedRequest.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetWithSignedRequest() OptBool {
-	return s.WithSignedRequest
-}
-
-// GetNameIDFormat returns the value of NameIDFormat.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetNameIDFormat() OptCreateTenantSAMLIdentityProviderRequestNameIDFormat {
-	return s.NameIDFormat
-}
-
-// GetTransientMappingAttributeName returns the value of TransientMappingAttributeName.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetTransientMappingAttributeName() OptString {
-	return s.TransientMappingAttributeName
-}
-
-// GetFederatedLogoutEnabled returns the value of FederatedLogoutEnabled.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetFederatedLogoutEnabled() OptBool {
-	return s.FederatedLogoutEnabled
-}
-
-// GetSignatureAlgorithm returns the value of SignatureAlgorithm.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetSignatureAlgorithm() OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm {
-	return s.SignatureAlgorithm
-}
-
-// GetProviderOptions returns the value of ProviderOptions.
-func (s *CreateTenantSAMLIdentityProviderRequest) GetProviderOptions() OptProviderOptions {
-	return s.ProviderOptions
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetName sets the value of Name.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetName(val string) {
-	s.Name = val
-}
-
-// SetMetadataURL sets the value of MetadataURL.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetMetadataURL(val OptString) {
-	s.MetadataURL = val
-}
-
-// SetMetadataXML sets the value of MetadataXML.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetMetadataXML(val OptString) {
-	s.MetadataXML = val
-}
-
-// SetBinding sets the value of Binding.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetBinding(val OptCreateTenantSAMLIdentityProviderRequestBinding) {
-	s.Binding = val
-}
-
-// SetWithSignedRequest sets the value of WithSignedRequest.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetWithSignedRequest(val OptBool) {
-	s.WithSignedRequest = val
-}
-
-// SetNameIDFormat sets the value of NameIDFormat.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetNameIDFormat(val OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) {
-	s.NameIDFormat = val
-}
-
-// SetTransientMappingAttributeName sets the value of TransientMappingAttributeName.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetTransientMappingAttributeName(val OptString) {
-	s.TransientMappingAttributeName = val
-}
-
-// SetFederatedLogoutEnabled sets the value of FederatedLogoutEnabled.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetFederatedLogoutEnabled(val OptBool) {
-	s.FederatedLogoutEnabled = val
-}
-
-// SetSignatureAlgorithm sets the value of SignatureAlgorithm.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetSignatureAlgorithm(val OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) {
-	s.SignatureAlgorithm = val
-}
-
-// SetProviderOptions sets the value of ProviderOptions.
-func (s *CreateTenantSAMLIdentityProviderRequest) SetProviderOptions(val OptProviderOptions) {
-	s.ProviderOptions = val
-}
-
-type CreateTenantSAMLIdentityProviderRequestBinding string
-
-const (
-	CreateTenantSAMLIdentityProviderRequestBindingUnspecified CreateTenantSAMLIdentityProviderRequestBinding = "unspecified"
-	CreateTenantSAMLIdentityProviderRequestBindingRedirect    CreateTenantSAMLIdentityProviderRequestBinding = "redirect"
-	CreateTenantSAMLIdentityProviderRequestBindingPost        CreateTenantSAMLIdentityProviderRequestBinding = "post"
-	CreateTenantSAMLIdentityProviderRequestBindingArtifact    CreateTenantSAMLIdentityProviderRequestBinding = "artifact"
-)
-
-// AllValues returns all CreateTenantSAMLIdentityProviderRequestBinding values.
-func (CreateTenantSAMLIdentityProviderRequestBinding) AllValues() []CreateTenantSAMLIdentityProviderRequestBinding {
-	return []CreateTenantSAMLIdentityProviderRequestBinding{
-		CreateTenantSAMLIdentityProviderRequestBindingUnspecified,
-		CreateTenantSAMLIdentityProviderRequestBindingRedirect,
-		CreateTenantSAMLIdentityProviderRequestBindingPost,
-		CreateTenantSAMLIdentityProviderRequestBindingArtifact,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateTenantSAMLIdentityProviderRequestBinding) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateTenantSAMLIdentityProviderRequestBindingUnspecified:
-		return []byte(s), nil
-	case CreateTenantSAMLIdentityProviderRequestBindingRedirect:
-		return []byte(s), nil
-	case CreateTenantSAMLIdentityProviderRequestBindingPost:
-		return []byte(s), nil
-	case CreateTenantSAMLIdentityProviderRequestBindingArtifact:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateTenantSAMLIdentityProviderRequestBinding) UnmarshalText(data []byte) error {
-	switch CreateTenantSAMLIdentityProviderRequestBinding(data) {
-	case CreateTenantSAMLIdentityProviderRequestBindingUnspecified:
-		*s = CreateTenantSAMLIdentityProviderRequestBindingUnspecified
-		return nil
-	case CreateTenantSAMLIdentityProviderRequestBindingRedirect:
-		*s = CreateTenantSAMLIdentityProviderRequestBindingRedirect
-		return nil
-	case CreateTenantSAMLIdentityProviderRequestBindingPost:
-		*s = CreateTenantSAMLIdentityProviderRequestBindingPost
-		return nil
-	case CreateTenantSAMLIdentityProviderRequestBindingArtifact:
-		*s = CreateTenantSAMLIdentityProviderRequestBindingArtifact
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type CreateTenantSAMLIdentityProviderRequestNameIDFormat string
-
-const (
-	CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified CreateTenantSAMLIdentityProviderRequestNameIDFormat = "unspecified"
-	CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent  CreateTenantSAMLIdentityProviderRequestNameIDFormat = "persistent"
-	CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient   CreateTenantSAMLIdentityProviderRequestNameIDFormat = "transient"
-	CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail       CreateTenantSAMLIdentityProviderRequestNameIDFormat = "email"
-)
-
-// AllValues returns all CreateTenantSAMLIdentityProviderRequestNameIDFormat values.
-func (CreateTenantSAMLIdentityProviderRequestNameIDFormat) AllValues() []CreateTenantSAMLIdentityProviderRequestNameIDFormat {
-	return []CreateTenantSAMLIdentityProviderRequestNameIDFormat{
-		CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified,
-		CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent,
-		CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient,
-		CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateTenantSAMLIdentityProviderRequestNameIDFormat) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified:
-		return []byte(s), nil
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent:
-		return []byte(s), nil
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient:
-		return []byte(s), nil
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateTenantSAMLIdentityProviderRequestNameIDFormat) UnmarshalText(data []byte) error {
-	switch CreateTenantSAMLIdentityProviderRequestNameIDFormat(data) {
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified:
-		*s = CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified
-		return nil
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent:
-		*s = CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent
-		return nil
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient:
-		*s = CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient
-		return nil
-	case CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail:
-		*s = CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm string
-
-const (
-	CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm = "unspecified"
-	CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1     CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm = "rsa_sha1"
-	CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256   CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm = "rsa_sha256"
-	CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512   CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm = "rsa_sha512"
-)
-
-// AllValues returns all CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm values.
-func (CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) AllValues() []CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm {
-	return []CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm{
-		CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified,
-		CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1,
-		CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256,
-		CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) MarshalText() ([]byte, error) {
-	switch s {
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified:
-		return []byte(s), nil
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1:
-		return []byte(s), nil
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256:
-		return []byte(s), nil
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) UnmarshalText(data []byte) error {
-	switch CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm(data) {
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified:
-		*s = CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified
-		return nil
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1:
-		*s = CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1
-		return nil
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256:
-		*s = CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256
-		return nil
-	case CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512:
-		*s = CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/CreateTenantSuppressionRequest
 type CreateTenantSuppressionRequest struct {
 	EmailAddress string               `json:"email_address"`
@@ -3716,23 +1853,6 @@ func (s *DNSInstructionRecordType) UnmarshalText(data []byte) error {
 	}
 }
 
-// DeleteAPIKeyNoContent is response for DeleteAPIKey operation.
-type DeleteAPIKeyNoContent struct {
-	XTraceID OptString
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *DeleteAPIKeyNoContent) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *DeleteAPIKeyNoContent) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-func (*DeleteAPIKeyNoContent) deleteAPIKeyRes() {}
-
 // DeleteAutoReplyTemplateNoContent is response for DeleteAutoReplyTemplate operation.
 type DeleteAutoReplyTemplateNoContent struct {
 	XTraceID OptString
@@ -3784,6 +1904,23 @@ func (s *DeleteInboundRouteNoContent) SetXTraceID(val OptString) {
 
 func (*DeleteInboundRouteNoContent) deleteInboundRouteRes() {}
 
+// DeleteListenerCredentialNoContent is response for DeleteListenerCredential operation.
+type DeleteListenerCredentialNoContent struct {
+	XTraceID OptString
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *DeleteListenerCredentialNoContent) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *DeleteListenerCredentialNoContent) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+func (*DeleteListenerCredentialNoContent) deleteListenerCredentialRes() {}
+
 // DeleteListenerMTARateLimitOverrideNoContent is response for DeleteListenerMTARateLimitOverride operation.
 type DeleteListenerMTARateLimitOverrideNoContent struct {
 	XTraceID OptString
@@ -3817,6 +1954,23 @@ func (s *DeleteListenerNoContent) SetXTraceID(val OptString) {
 }
 
 func (*DeleteListenerNoContent) deleteListenerRes() {}
+
+// DeleteMemberNoContent is response for DeleteMember operation.
+type DeleteMemberNoContent struct {
+	XTraceID OptString
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *DeleteMemberNoContent) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *DeleteMemberNoContent) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+func (*DeleteMemberNoContent) deleteMemberRes() {}
 
 // DeleteRecipientSetMemberNoContent is response for DeleteRecipientSetMember operation.
 type DeleteRecipientSetMemberNoContent struct {
@@ -3902,23 +2056,6 @@ func (s *DeleteStorageIntegrationNoContent) SetXTraceID(val OptString) {
 }
 
 func (*DeleteStorageIntegrationNoContent) deleteStorageIntegrationRes() {}
-
-// DeleteTenantIdentityProviderAccepted is response for DeleteTenantIdentityProvider operation.
-type DeleteTenantIdentityProviderAccepted struct {
-	XTraceID OptString
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *DeleteTenantIdentityProviderAccepted) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *DeleteTenantIdentityProviderAccepted) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-func (*DeleteTenantIdentityProviderAccepted) deleteTenantIdentityProviderRes() {}
 
 // DeleteTenantMTARateLimitOverrideNoContent is response for DeleteTenantMTARateLimitOverride operation.
 type DeleteTenantMTARateLimitOverrideNoContent struct {
@@ -4353,60 +2490,48 @@ func (s *DomainStatus) UnmarshalText(data []byte) error {
 
 // Ref: #/EffectiveTenantQuotas
 type EffectiveTenantQuotas struct {
-	ProfileID                            uuid.UUID            `json:"profile_id"`
-	ProfileRef                           string               `json:"profile_ref"`
-	ProfileDisplayName                   string               `json:"profile_display_name"`
-	ProfileIsActive                      bool                 `json:"profile_is_active"`
-	MaxSubmissionListeners               OptQuotaLimitInt32   `json:"max_submission_listeners"`
-	MaxMtaListeners                      OptQuotaLimitInt32   `json:"max_mta_listeners"`
-	MaxDomains                           OptQuotaLimitInt32   `json:"max_domains"`
-	MaxInboundRoutes                     OptQuotaLimitInt32   `json:"max_inbound_routes"`
-	MaxAPIKeys                           OptQuotaLimitInt32   `json:"max_api_keys"`
-	MaxAPIKeysPerListener                OptQuotaLimitInt32   `json:"max_api_keys_per_listener"`
-	MaxScriptSourceBytes                 OptQuotaLimitInt32   `json:"max_script_source_bytes"`
-	MaxScriptRevisionsPerListener        OptQuotaLimitInt32   `json:"max_script_revisions_per_listener"`
-	MaxSMTPRelays                        OptQuotaLimitInt32   `json:"max_smtp_relays"`
-	MaxStorageIntegrations               OptQuotaLimitInt32   `json:"max_storage_integrations"`
-	MaxHTTPEndpoints                     OptQuotaLimitInt32   `json:"max_http_endpoints"`
-	MaxAutoReplyTemplates                OptQuotaLimitInt32   `json:"max_auto_reply_templates"`
-	MaxIdentityProviders                 OptQuotaLimitInt32   `json:"max_identity_providers"`
-	MaxManualTenantSuppressions          OptQuotaLimitInt32   `json:"max_manual_tenant_suppressions"`
-	MaxRecipientSets                     OptQuotaLimitInt32   `json:"max_recipient_sets"`
-	MaxRecipientSetMembers               OptQuotaLimitInt32   `json:"max_recipient_set_members"`
-	MaxRecipientSetMembersPerSet         OptQuotaLimitInt32   `json:"max_recipient_set_members_per_set"`
-	MaxDedicatedIPLeases                 OptQuotaLimitInt32   `json:"max_dedicated_ip_leases"`
-	MaxDedicatedIPAddresses              OptQuotaLimitInt32   `json:"max_dedicated_ip_addresses"`
-	SubmissionBaseRecipientRatePerMinute OptPositiveNumber    `json:"submission_base_recipient_rate_per_minute"`
-	SubmissionBurst                      OptPositiveInt32     `json:"submission_burst"`
-	SubmissionMaxConcurrency             OptPositiveInt32     `json:"submission_max_concurrency"`
-	SubmissionMinRateMultiplier          OptUnitInterval      `json:"submission_min_rate_multiplier"`
-	MtaMessageRatePerMinute              OptPositiveNumber    `json:"mta_message_rate_per_minute"`
-	MtaRecipientRatePerMinute            OptPositiveNumber    `json:"mta_recipient_rate_per_minute"`
-	MtaTaskRatePerMinute                 OptPositiveNumber    `json:"mta_task_rate_per_minute"`
-	MtaBurst                             OptPositiveInt32     `json:"mta_burst"`
-	MtaMaxConcurrency                    OptPositiveInt32     `json:"mta_max_concurrency"`
-	MtaRspamdScanningEnabled             OptBool              `json:"mta_rspamd_scanning_enabled"`
-	ReputationRecoveryTargetScore        OptScoreInt32        `json:"reputation_recovery_target_score"`
-	ReputationSpamComplaintWeight        OptInt32             `json:"reputation_spam_complaint_weight"`
-	ReputationPolicyViolationWeight      OptInt32             `json:"reputation_policy_violation_weight"`
-	ReputationHardBounceWeight           OptInt32             `json:"reputation_hard_bounce_weight"`
-	ReputationUnsubscribeWeight          OptInt32             `json:"reputation_unsubscribe_weight"`
-	ReputationNegativeStreakBonusCap     OptInt32             `json:"reputation_negative_streak_bonus_cap"`
-	ReputationUnsubscribeWindowSeconds   OptPositiveInt64     `json:"reputation_unsubscribe_window_seconds"`
-	ReputationUnsubscribeThreshold       OptNonNegativeInt64  `json:"reputation_unsubscribe_threshold"`
-	ReputationRecoveryQuietPeriodSeconds OptNonNegativeInt64  `json:"reputation_recovery_quiet_period_seconds"`
-	ReputationRecoverySuccessesPerPoint  OptPositiveInt64     `json:"reputation_recovery_successes_per_point"`
-	AbuseControlEnabled                  OptBool              `json:"abuse_control_enabled"`
-	AbuseAutoPauseEnabled                OptBool              `json:"abuse_auto_pause_enabled"`
-	AbuseEvaluationWindowSeconds         OptPositiveInt64     `json:"abuse_evaluation_window_seconds"`
-	AbuseMinEgressTasks                  OptNonNegativeInt64  `json:"abuse_min_egress_tasks"`
-	AbuseSuppressedSendRateThreshold     OptNonNegativeNumber `json:"abuse_suppressed_send_rate_threshold"`
-	AbuseSuppressionAppliedRateThreshold OptNonNegativeNumber `json:"abuse_suppression_applied_rate_threshold"`
-	AbuseSpamComplaintRateThreshold      OptNonNegativeNumber `json:"abuse_spam_complaint_rate_threshold"`
-	AbuseHardBounceRateThreshold         OptNonNegativeNumber `json:"abuse_hard_bounce_rate_threshold"`
-	AbusePolicyViolationRateThreshold    OptNonNegativeNumber `json:"abuse_policy_violation_rate_threshold"`
-	AbuseUnsubscribeRateThreshold        OptNonNegativeNumber `json:"abuse_unsubscribe_rate_threshold"`
-	AbuseLowReputationScoreThreshold     OptScoreInt32        `json:"abuse_low_reputation_score_threshold"`
+	ProfileID                            uuid.UUID           `json:"profile_id"`
+	ProfileRef                           string              `json:"profile_ref"`
+	ProfileDisplayName                   string              `json:"profile_display_name"`
+	ProfileIsActive                      bool                `json:"profile_is_active"`
+	MaxSubmissionListeners               OptQuotaLimitInt32  `json:"max_submission_listeners"`
+	MaxMtaListeners                      OptQuotaLimitInt32  `json:"max_mta_listeners"`
+	MaxDomains                           OptQuotaLimitInt32  `json:"max_domains"`
+	MaxInboundRoutes                     OptQuotaLimitInt32  `json:"max_inbound_routes"`
+	MaxListenerCredentials               OptQuotaLimitInt32  `json:"max_listener_credentials"`
+	MaxListenerCredentialsPerListener    OptQuotaLimitInt32  `json:"max_listener_credentials_per_listener"`
+	MaxScriptSourceBytes                 OptQuotaLimitInt32  `json:"max_script_source_bytes"`
+	MaxScriptRevisionsPerListener        OptQuotaLimitInt32  `json:"max_script_revisions_per_listener"`
+	MaxSMTPRelays                        OptQuotaLimitInt32  `json:"max_smtp_relays"`
+	MaxStorageIntegrations               OptQuotaLimitInt32  `json:"max_storage_integrations"`
+	MaxHTTPEndpoints                     OptQuotaLimitInt32  `json:"max_http_endpoints"`
+	MaxAutoReplyTemplates                OptQuotaLimitInt32  `json:"max_auto_reply_templates"`
+	MaxManualTenantSuppressions          OptQuotaLimitInt32  `json:"max_manual_tenant_suppressions"`
+	MaxRecipientSets                     OptQuotaLimitInt32  `json:"max_recipient_sets"`
+	MaxRecipientSetMembers               OptQuotaLimitInt32  `json:"max_recipient_set_members"`
+	MaxRecipientSetMembersPerSet         OptQuotaLimitInt32  `json:"max_recipient_set_members_per_set"`
+	MaxDedicatedIPLeases                 OptQuotaLimitInt32  `json:"max_dedicated_ip_leases"`
+	MaxDedicatedIPAddresses              OptQuotaLimitInt32  `json:"max_dedicated_ip_addresses"`
+	SubmissionBaseRecipientRatePerMinute OptPositiveNumber   `json:"submission_base_recipient_rate_per_minute"`
+	SubmissionBurst                      OptPositiveInt32    `json:"submission_burst"`
+	SubmissionMaxConcurrency             OptPositiveInt32    `json:"submission_max_concurrency"`
+	SubmissionMinRateMultiplier          OptUnitInterval     `json:"submission_min_rate_multiplier"`
+	MtaMessageRatePerMinute              OptPositiveNumber   `json:"mta_message_rate_per_minute"`
+	MtaRecipientRatePerMinute            OptPositiveNumber   `json:"mta_recipient_rate_per_minute"`
+	MtaTaskRatePerMinute                 OptPositiveNumber   `json:"mta_task_rate_per_minute"`
+	MtaBurst                             OptPositiveInt32    `json:"mta_burst"`
+	MtaMaxConcurrency                    OptPositiveInt32    `json:"mta_max_concurrency"`
+	MtaRspamdScanningEnabled             OptBool             `json:"mta_rspamd_scanning_enabled"`
+	ReputationRecoveryTargetScore        OptScoreInt32       `json:"reputation_recovery_target_score"`
+	ReputationSpamComplaintWeight        OptInt32            `json:"reputation_spam_complaint_weight"`
+	ReputationPolicyViolationWeight      OptInt32            `json:"reputation_policy_violation_weight"`
+	ReputationHardBounceWeight           OptInt32            `json:"reputation_hard_bounce_weight"`
+	ReputationUnsubscribeWeight          OptInt32            `json:"reputation_unsubscribe_weight"`
+	ReputationNegativeStreakBonusCap     OptInt32            `json:"reputation_negative_streak_bonus_cap"`
+	ReputationUnsubscribeWindowSeconds   OptPositiveInt64    `json:"reputation_unsubscribe_window_seconds"`
+	ReputationUnsubscribeThreshold       OptNonNegativeInt64 `json:"reputation_unsubscribe_threshold"`
+	ReputationRecoveryQuietPeriodSeconds OptNonNegativeInt64 `json:"reputation_recovery_quiet_period_seconds"`
+	ReputationRecoverySuccessesPerPoint  OptPositiveInt64    `json:"reputation_recovery_successes_per_point"`
 }
 
 // GetProfileID returns the value of ProfileID.
@@ -4449,14 +2574,14 @@ func (s *EffectiveTenantQuotas) GetMaxInboundRoutes() OptQuotaLimitInt32 {
 	return s.MaxInboundRoutes
 }
 
-// GetMaxAPIKeys returns the value of MaxAPIKeys.
-func (s *EffectiveTenantQuotas) GetMaxAPIKeys() OptQuotaLimitInt32 {
-	return s.MaxAPIKeys
+// GetMaxListenerCredentials returns the value of MaxListenerCredentials.
+func (s *EffectiveTenantQuotas) GetMaxListenerCredentials() OptQuotaLimitInt32 {
+	return s.MaxListenerCredentials
 }
 
-// GetMaxAPIKeysPerListener returns the value of MaxAPIKeysPerListener.
-func (s *EffectiveTenantQuotas) GetMaxAPIKeysPerListener() OptQuotaLimitInt32 {
-	return s.MaxAPIKeysPerListener
+// GetMaxListenerCredentialsPerListener returns the value of MaxListenerCredentialsPerListener.
+func (s *EffectiveTenantQuotas) GetMaxListenerCredentialsPerListener() OptQuotaLimitInt32 {
+	return s.MaxListenerCredentialsPerListener
 }
 
 // GetMaxScriptSourceBytes returns the value of MaxScriptSourceBytes.
@@ -4487,11 +2612,6 @@ func (s *EffectiveTenantQuotas) GetMaxHTTPEndpoints() OptQuotaLimitInt32 {
 // GetMaxAutoReplyTemplates returns the value of MaxAutoReplyTemplates.
 func (s *EffectiveTenantQuotas) GetMaxAutoReplyTemplates() OptQuotaLimitInt32 {
 	return s.MaxAutoReplyTemplates
-}
-
-// GetMaxIdentityProviders returns the value of MaxIdentityProviders.
-func (s *EffectiveTenantQuotas) GetMaxIdentityProviders() OptQuotaLimitInt32 {
-	return s.MaxIdentityProviders
 }
 
 // GetMaxManualTenantSuppressions returns the value of MaxManualTenantSuppressions.
@@ -4624,61 +2744,6 @@ func (s *EffectiveTenantQuotas) GetReputationRecoverySuccessesPerPoint() OptPosi
 	return s.ReputationRecoverySuccessesPerPoint
 }
 
-// GetAbuseControlEnabled returns the value of AbuseControlEnabled.
-func (s *EffectiveTenantQuotas) GetAbuseControlEnabled() OptBool {
-	return s.AbuseControlEnabled
-}
-
-// GetAbuseAutoPauseEnabled returns the value of AbuseAutoPauseEnabled.
-func (s *EffectiveTenantQuotas) GetAbuseAutoPauseEnabled() OptBool {
-	return s.AbuseAutoPauseEnabled
-}
-
-// GetAbuseEvaluationWindowSeconds returns the value of AbuseEvaluationWindowSeconds.
-func (s *EffectiveTenantQuotas) GetAbuseEvaluationWindowSeconds() OptPositiveInt64 {
-	return s.AbuseEvaluationWindowSeconds
-}
-
-// GetAbuseMinEgressTasks returns the value of AbuseMinEgressTasks.
-func (s *EffectiveTenantQuotas) GetAbuseMinEgressTasks() OptNonNegativeInt64 {
-	return s.AbuseMinEgressTasks
-}
-
-// GetAbuseSuppressedSendRateThreshold returns the value of AbuseSuppressedSendRateThreshold.
-func (s *EffectiveTenantQuotas) GetAbuseSuppressedSendRateThreshold() OptNonNegativeNumber {
-	return s.AbuseSuppressedSendRateThreshold
-}
-
-// GetAbuseSuppressionAppliedRateThreshold returns the value of AbuseSuppressionAppliedRateThreshold.
-func (s *EffectiveTenantQuotas) GetAbuseSuppressionAppliedRateThreshold() OptNonNegativeNumber {
-	return s.AbuseSuppressionAppliedRateThreshold
-}
-
-// GetAbuseSpamComplaintRateThreshold returns the value of AbuseSpamComplaintRateThreshold.
-func (s *EffectiveTenantQuotas) GetAbuseSpamComplaintRateThreshold() OptNonNegativeNumber {
-	return s.AbuseSpamComplaintRateThreshold
-}
-
-// GetAbuseHardBounceRateThreshold returns the value of AbuseHardBounceRateThreshold.
-func (s *EffectiveTenantQuotas) GetAbuseHardBounceRateThreshold() OptNonNegativeNumber {
-	return s.AbuseHardBounceRateThreshold
-}
-
-// GetAbusePolicyViolationRateThreshold returns the value of AbusePolicyViolationRateThreshold.
-func (s *EffectiveTenantQuotas) GetAbusePolicyViolationRateThreshold() OptNonNegativeNumber {
-	return s.AbusePolicyViolationRateThreshold
-}
-
-// GetAbuseUnsubscribeRateThreshold returns the value of AbuseUnsubscribeRateThreshold.
-func (s *EffectiveTenantQuotas) GetAbuseUnsubscribeRateThreshold() OptNonNegativeNumber {
-	return s.AbuseUnsubscribeRateThreshold
-}
-
-// GetAbuseLowReputationScoreThreshold returns the value of AbuseLowReputationScoreThreshold.
-func (s *EffectiveTenantQuotas) GetAbuseLowReputationScoreThreshold() OptScoreInt32 {
-	return s.AbuseLowReputationScoreThreshold
-}
-
 // SetProfileID sets the value of ProfileID.
 func (s *EffectiveTenantQuotas) SetProfileID(val uuid.UUID) {
 	s.ProfileID = val
@@ -4719,14 +2784,14 @@ func (s *EffectiveTenantQuotas) SetMaxInboundRoutes(val OptQuotaLimitInt32) {
 	s.MaxInboundRoutes = val
 }
 
-// SetMaxAPIKeys sets the value of MaxAPIKeys.
-func (s *EffectiveTenantQuotas) SetMaxAPIKeys(val OptQuotaLimitInt32) {
-	s.MaxAPIKeys = val
+// SetMaxListenerCredentials sets the value of MaxListenerCredentials.
+func (s *EffectiveTenantQuotas) SetMaxListenerCredentials(val OptQuotaLimitInt32) {
+	s.MaxListenerCredentials = val
 }
 
-// SetMaxAPIKeysPerListener sets the value of MaxAPIKeysPerListener.
-func (s *EffectiveTenantQuotas) SetMaxAPIKeysPerListener(val OptQuotaLimitInt32) {
-	s.MaxAPIKeysPerListener = val
+// SetMaxListenerCredentialsPerListener sets the value of MaxListenerCredentialsPerListener.
+func (s *EffectiveTenantQuotas) SetMaxListenerCredentialsPerListener(val OptQuotaLimitInt32) {
+	s.MaxListenerCredentialsPerListener = val
 }
 
 // SetMaxScriptSourceBytes sets the value of MaxScriptSourceBytes.
@@ -4757,11 +2822,6 @@ func (s *EffectiveTenantQuotas) SetMaxHTTPEndpoints(val OptQuotaLimitInt32) {
 // SetMaxAutoReplyTemplates sets the value of MaxAutoReplyTemplates.
 func (s *EffectiveTenantQuotas) SetMaxAutoReplyTemplates(val OptQuotaLimitInt32) {
 	s.MaxAutoReplyTemplates = val
-}
-
-// SetMaxIdentityProviders sets the value of MaxIdentityProviders.
-func (s *EffectiveTenantQuotas) SetMaxIdentityProviders(val OptQuotaLimitInt32) {
-	s.MaxIdentityProviders = val
 }
 
 // SetMaxManualTenantSuppressions sets the value of MaxManualTenantSuppressions.
@@ -4894,61 +2954,6 @@ func (s *EffectiveTenantQuotas) SetReputationRecoverySuccessesPerPoint(val OptPo
 	s.ReputationRecoverySuccessesPerPoint = val
 }
 
-// SetAbuseControlEnabled sets the value of AbuseControlEnabled.
-func (s *EffectiveTenantQuotas) SetAbuseControlEnabled(val OptBool) {
-	s.AbuseControlEnabled = val
-}
-
-// SetAbuseAutoPauseEnabled sets the value of AbuseAutoPauseEnabled.
-func (s *EffectiveTenantQuotas) SetAbuseAutoPauseEnabled(val OptBool) {
-	s.AbuseAutoPauseEnabled = val
-}
-
-// SetAbuseEvaluationWindowSeconds sets the value of AbuseEvaluationWindowSeconds.
-func (s *EffectiveTenantQuotas) SetAbuseEvaluationWindowSeconds(val OptPositiveInt64) {
-	s.AbuseEvaluationWindowSeconds = val
-}
-
-// SetAbuseMinEgressTasks sets the value of AbuseMinEgressTasks.
-func (s *EffectiveTenantQuotas) SetAbuseMinEgressTasks(val OptNonNegativeInt64) {
-	s.AbuseMinEgressTasks = val
-}
-
-// SetAbuseSuppressedSendRateThreshold sets the value of AbuseSuppressedSendRateThreshold.
-func (s *EffectiveTenantQuotas) SetAbuseSuppressedSendRateThreshold(val OptNonNegativeNumber) {
-	s.AbuseSuppressedSendRateThreshold = val
-}
-
-// SetAbuseSuppressionAppliedRateThreshold sets the value of AbuseSuppressionAppliedRateThreshold.
-func (s *EffectiveTenantQuotas) SetAbuseSuppressionAppliedRateThreshold(val OptNonNegativeNumber) {
-	s.AbuseSuppressionAppliedRateThreshold = val
-}
-
-// SetAbuseSpamComplaintRateThreshold sets the value of AbuseSpamComplaintRateThreshold.
-func (s *EffectiveTenantQuotas) SetAbuseSpamComplaintRateThreshold(val OptNonNegativeNumber) {
-	s.AbuseSpamComplaintRateThreshold = val
-}
-
-// SetAbuseHardBounceRateThreshold sets the value of AbuseHardBounceRateThreshold.
-func (s *EffectiveTenantQuotas) SetAbuseHardBounceRateThreshold(val OptNonNegativeNumber) {
-	s.AbuseHardBounceRateThreshold = val
-}
-
-// SetAbusePolicyViolationRateThreshold sets the value of AbusePolicyViolationRateThreshold.
-func (s *EffectiveTenantQuotas) SetAbusePolicyViolationRateThreshold(val OptNonNegativeNumber) {
-	s.AbusePolicyViolationRateThreshold = val
-}
-
-// SetAbuseUnsubscribeRateThreshold sets the value of AbuseUnsubscribeRateThreshold.
-func (s *EffectiveTenantQuotas) SetAbuseUnsubscribeRateThreshold(val OptNonNegativeNumber) {
-	s.AbuseUnsubscribeRateThreshold = val
-}
-
-// SetAbuseLowReputationScoreThreshold sets the value of AbuseLowReputationScoreThreshold.
-func (s *EffectiveTenantQuotas) SetAbuseLowReputationScoreThreshold(val OptScoreInt32) {
-	s.AbuseLowReputationScoreThreshold = val
-}
-
 // Ref: #/ExportedListenerScript
 type ExportedListenerScript struct {
 	ListenerID   uuid.UUID          `json:"listener_id"`
@@ -5051,142 +3056,127 @@ func (s *ForbiddenHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*ForbiddenHeaders) addRecipientSetMemberRes()                              {}
-func (*ForbiddenHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*ForbiddenHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*ForbiddenHeaders) claimTenantIdentityAccessRes()                          {}
-func (*ForbiddenHeaders) createAPIKeyRes()                                       {}
-func (*ForbiddenHeaders) createAutoReplyTemplateRes()                            {}
-func (*ForbiddenHeaders) createConnectedAppRes()                                 {}
-func (*ForbiddenHeaders) createDomainRes()                                       {}
-func (*ForbiddenHeaders) createInboundRouteRes()                                 {}
-func (*ForbiddenHeaders) createListenerRes()                                     {}
-func (*ForbiddenHeaders) createListenerScriptRevisionRes()                       {}
-func (*ForbiddenHeaders) createRecipientSetRes()                                 {}
-func (*ForbiddenHeaders) createSMTPForwardDestinationRes()                       {}
-func (*ForbiddenHeaders) createSMTPRelayRes()                                    {}
-func (*ForbiddenHeaders) createStorageIntegrationRes()                           {}
-func (*ForbiddenHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*ForbiddenHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*ForbiddenHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*ForbiddenHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*ForbiddenHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*ForbiddenHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*ForbiddenHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*ForbiddenHeaders) createTenantIdentityProviderRes()                       {}
-func (*ForbiddenHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*ForbiddenHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*ForbiddenHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*ForbiddenHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*ForbiddenHeaders) createTenantSuppressionRes()                            {}
-func (*ForbiddenHeaders) createWebhookEndpointRes()                              {}
-func (*ForbiddenHeaders) deleteAPIKeyRes()                                       {}
-func (*ForbiddenHeaders) deleteAutoReplyTemplateRes()                            {}
-func (*ForbiddenHeaders) deleteDomainRes()                                       {}
-func (*ForbiddenHeaders) deleteInboundRouteRes()                                 {}
-func (*ForbiddenHeaders) deleteListenerMTARateLimitOverrideRes()                 {}
-func (*ForbiddenHeaders) deleteListenerRes()                                     {}
-func (*ForbiddenHeaders) deleteListenerScriptRes()                               {}
-func (*ForbiddenHeaders) deleteRecipientSetMemberRes()                           {}
-func (*ForbiddenHeaders) deleteRecipientSetRes()                                 {}
-func (*ForbiddenHeaders) deleteSMTPForwardDestinationRes()                       {}
-func (*ForbiddenHeaders) deleteSMTPRelayRes()                                    {}
-func (*ForbiddenHeaders) deleteStorageIntegrationRes()                           {}
-func (*ForbiddenHeaders) deleteTenantIdentityProviderRes()                       {}
-func (*ForbiddenHeaders) deleteTenantMTARateLimitOverrideRes()                   {}
-func (*ForbiddenHeaders) deleteTenantSuppressionRes()                            {}
-func (*ForbiddenHeaders) deleteWebhookEndpointCredentialRes()                    {}
-func (*ForbiddenHeaders) deleteWebhookEndpointRes()                              {}
-func (*ForbiddenHeaders) exportListenerScriptRes()                               {}
-func (*ForbiddenHeaders) getAutoReplyTemplateByRefRes()                          {}
-func (*ForbiddenHeaders) getAutoReplyTemplateContentRes()                        {}
-func (*ForbiddenHeaders) getAutoReplyTemplateRes()                               {}
-func (*ForbiddenHeaders) getConnectedAppAuthorizationRequestRes()                {}
-func (*ForbiddenHeaders) getConnectedAppDeviceAuthorizationRes()                 {}
-func (*ForbiddenHeaders) getConnectedAppRes()                                    {}
-func (*ForbiddenHeaders) getDomainRes()                                          {}
-func (*ForbiddenHeaders) getInboundRouteRes()                                    {}
-func (*ForbiddenHeaders) getListenerMTARateLimitOverrideRes()                    {}
-func (*ForbiddenHeaders) getListenerNotificationsRes()                           {}
-func (*ForbiddenHeaders) getListenerRes()                                        {}
-func (*ForbiddenHeaders) getListenerScriptRes()                                  {}
-func (*ForbiddenHeaders) getListenerScriptRevisionRes()                          {}
-func (*ForbiddenHeaders) getMailAnalyticsActivityHeatmapRes()                    {}
-func (*ForbiddenHeaders) getMailAnalyticsBreakdownRes()                          {}
-func (*ForbiddenHeaders) getMailAnalyticsComparisonRes()                         {}
-func (*ForbiddenHeaders) getMailAnalyticsDomainLifecycleRes()                    {}
-func (*ForbiddenHeaders) getMailAnalyticsLifecycleRes()                          {}
-func (*ForbiddenHeaders) getMailAnalyticsListenerOverviewRes()                   {}
-func (*ForbiddenHeaders) getMailAnalyticsOverviewRes()                           {}
-func (*ForbiddenHeaders) getMailAnalyticsSeriesRes()                             {}
-func (*ForbiddenHeaders) getMailAnalyticsTaskSizeStatisticsRes()                 {}
-func (*ForbiddenHeaders) getRecipientSetRes()                                    {}
-func (*ForbiddenHeaders) getSMTPForwardDestinationByRefRes()                     {}
-func (*ForbiddenHeaders) getSMTPForwardDestinationRes()                          {}
-func (*ForbiddenHeaders) getSMTPRelayByRefRes()                                  {}
-func (*ForbiddenHeaders) getSMTPRelayRes()                                       {}
-func (*ForbiddenHeaders) getSendingDomainPolicyRes()                             {}
-func (*ForbiddenHeaders) getStorageIntegrationByRefRes()                         {}
-func (*ForbiddenHeaders) getStorageIntegrationRes()                              {}
-func (*ForbiddenHeaders) getTenantIdentityProviderRes()                          {}
-func (*ForbiddenHeaders) getTenantIdentityProvisioningRes()                      {}
-func (*ForbiddenHeaders) getTenantMTARateLimitOverrideRes()                      {}
-func (*ForbiddenHeaders) getTenantOutboundPauseRes()                             {}
-func (*ForbiddenHeaders) getTenantQuotasRes()                                    {}
-func (*ForbiddenHeaders) getTenantReputationRes()                                {}
-func (*ForbiddenHeaders) getTenantRes()                                          {}
-func (*ForbiddenHeaders) getTenantSuppressionRes()                               {}
-func (*ForbiddenHeaders) getWebhookEndpointByRefRes()                            {}
-func (*ForbiddenHeaders) getWebhookEndpointRes()                                 {}
-func (*ForbiddenHeaders) listAPIKeysRes()                                        {}
-func (*ForbiddenHeaders) listAuditLogRes()                                       {}
-func (*ForbiddenHeaders) listAutoReplyTemplatesRes()                             {}
-func (*ForbiddenHeaders) listConnectedAppsRes()                                  {}
-func (*ForbiddenHeaders) listDomainListenerGrantsRes()                           {}
-func (*ForbiddenHeaders) listDomainsRes()                                        {}
-func (*ForbiddenHeaders) listInboundRoutesRes()                                  {}
-func (*ForbiddenHeaders) listInboundRoutingOutcomesRes()                         {}
-func (*ForbiddenHeaders) listListenerScriptRevisionsRes()                        {}
-func (*ForbiddenHeaders) listListenersRes()                                      {}
-func (*ForbiddenHeaders) listRecipientSetMembersRes()                            {}
-func (*ForbiddenHeaders) listRecipientSetsRes()                                  {}
-func (*ForbiddenHeaders) listSMTPForwardDestinationsRes()                        {}
-func (*ForbiddenHeaders) listSMTPRelaysRes()                                     {}
-func (*ForbiddenHeaders) listStorageIntegrationsRes()                            {}
-func (*ForbiddenHeaders) listTenantDedicatedIPPoolsRes()                         {}
-func (*ForbiddenHeaders) listTenantDeliverabilityFindingsRes()                   {}
-func (*ForbiddenHeaders) listTenantIdentityProvidersRes()                        {}
-func (*ForbiddenHeaders) listTenantSuppressionsRes()                             {}
-func (*ForbiddenHeaders) listWebhookEndpointsRes()                               {}
-func (*ForbiddenHeaders) publishListenerScriptRevisionRes()                      {}
-func (*ForbiddenHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*ForbiddenHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*ForbiddenHeaders) replaceDomainRes()                                      {}
-func (*ForbiddenHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*ForbiddenHeaders) revokeConnectedAppRes()                                 {}
-func (*ForbiddenHeaders) rollbackListenerScriptRes()                             {}
-func (*ForbiddenHeaders) rotateWebhookEndpointSecretRes()                        {}
-func (*ForbiddenHeaders) searchTenantResourcesRes()                              {}
-func (*ForbiddenHeaders) sendSMTPForwardDestinationVerificationRes()             {}
-func (*ForbiddenHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*ForbiddenHeaders) setSMTPRelayActiveRes()                                 {}
-func (*ForbiddenHeaders) setStorageIntegrationActiveRes()                        {}
-func (*ForbiddenHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*ForbiddenHeaders) setWebhookEndpointActiveRes()                           {}
-func (*ForbiddenHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*ForbiddenHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*ForbiddenHeaders) updateAutoReplyTemplateRes()                            {}
-func (*ForbiddenHeaders) updateInboundRouteRes()                                 {}
-func (*ForbiddenHeaders) updateListenerNotificationsRes()                        {}
-func (*ForbiddenHeaders) updateListenerRes()                                     {}
-func (*ForbiddenHeaders) updateListenerRspamdScanningRes()                       {}
-func (*ForbiddenHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*ForbiddenHeaders) updateRecipientSetRes()                                 {}
-func (*ForbiddenHeaders) updateSMTPRelayRes()                                    {}
-func (*ForbiddenHeaders) updateStorageIntegrationRes()                           {}
-func (*ForbiddenHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*ForbiddenHeaders) updateTenantSuppressionRes()                            {}
-func (*ForbiddenHeaders) updateWebhookEndpointRes()                              {}
+func (*ForbiddenHeaders) addRecipientSetMemberRes()                  {}
+func (*ForbiddenHeaders) batchAddRecipientSetMembersRes()            {}
+func (*ForbiddenHeaders) batchDeleteRecipientSetMembersRes()         {}
+func (*ForbiddenHeaders) confirmInviteRes()                          {}
+func (*ForbiddenHeaders) createAPITokenRes()                         {}
+func (*ForbiddenHeaders) createAutoReplyTemplateRes()                {}
+func (*ForbiddenHeaders) createDomainRes()                           {}
+func (*ForbiddenHeaders) createInboundRouteRes()                     {}
+func (*ForbiddenHeaders) createInviteRes()                           {}
+func (*ForbiddenHeaders) createListenerCredentialRes()               {}
+func (*ForbiddenHeaders) createListenerRes()                         {}
+func (*ForbiddenHeaders) createListenerScriptRevisionRes()           {}
+func (*ForbiddenHeaders) createRecipientSetRes()                     {}
+func (*ForbiddenHeaders) createSMTPForwardDestinationRes()           {}
+func (*ForbiddenHeaders) createSMTPRelayRes()                        {}
+func (*ForbiddenHeaders) createStorageIntegrationRes()               {}
+func (*ForbiddenHeaders) createTenantSuppressionRes()                {}
+func (*ForbiddenHeaders) createWebhookEndpointRes()                  {}
+func (*ForbiddenHeaders) deleteAutoReplyTemplateRes()                {}
+func (*ForbiddenHeaders) deleteDomainRes()                           {}
+func (*ForbiddenHeaders) deleteInboundRouteRes()                     {}
+func (*ForbiddenHeaders) deleteListenerCredentialRes()               {}
+func (*ForbiddenHeaders) deleteListenerMTARateLimitOverrideRes()     {}
+func (*ForbiddenHeaders) deleteListenerRes()                         {}
+func (*ForbiddenHeaders) deleteListenerScriptRes()                   {}
+func (*ForbiddenHeaders) deleteMemberRes()                           {}
+func (*ForbiddenHeaders) deleteRecipientSetMemberRes()               {}
+func (*ForbiddenHeaders) deleteRecipientSetRes()                     {}
+func (*ForbiddenHeaders) deleteSMTPForwardDestinationRes()           {}
+func (*ForbiddenHeaders) deleteSMTPRelayRes()                        {}
+func (*ForbiddenHeaders) deleteStorageIntegrationRes()               {}
+func (*ForbiddenHeaders) deleteTenantMTARateLimitOverrideRes()       {}
+func (*ForbiddenHeaders) deleteTenantSuppressionRes()                {}
+func (*ForbiddenHeaders) deleteWebhookEndpointCredentialRes()        {}
+func (*ForbiddenHeaders) deleteWebhookEndpointRes()                  {}
+func (*ForbiddenHeaders) exportListenerScriptRes()                   {}
+func (*ForbiddenHeaders) getAutoReplyTemplateByRefRes()              {}
+func (*ForbiddenHeaders) getAutoReplyTemplateContentRes()            {}
+func (*ForbiddenHeaders) getAutoReplyTemplateRes()                   {}
+func (*ForbiddenHeaders) getDomainRes()                              {}
+func (*ForbiddenHeaders) getInboundRouteRes()                        {}
+func (*ForbiddenHeaders) getListenerMTARateLimitOverrideRes()        {}
+func (*ForbiddenHeaders) getListenerNotificationsRes()               {}
+func (*ForbiddenHeaders) getListenerRes()                            {}
+func (*ForbiddenHeaders) getListenerScriptRes()                      {}
+func (*ForbiddenHeaders) getListenerScriptRevisionRes()              {}
+func (*ForbiddenHeaders) getMailAnalyticsActivityHeatmapRes()        {}
+func (*ForbiddenHeaders) getMailAnalyticsBreakdownRes()              {}
+func (*ForbiddenHeaders) getMailAnalyticsComparisonRes()             {}
+func (*ForbiddenHeaders) getMailAnalyticsDomainLifecycleRes()        {}
+func (*ForbiddenHeaders) getMailAnalyticsLifecycleRes()              {}
+func (*ForbiddenHeaders) getMailAnalyticsListenerOverviewRes()       {}
+func (*ForbiddenHeaders) getMailAnalyticsOverviewRes()               {}
+func (*ForbiddenHeaders) getMailAnalyticsSeriesRes()                 {}
+func (*ForbiddenHeaders) getMailAnalyticsTaskSizeStatisticsRes()     {}
+func (*ForbiddenHeaders) getRecipientSetRes()                        {}
+func (*ForbiddenHeaders) getSMTPForwardDestinationByRefRes()         {}
+func (*ForbiddenHeaders) getSMTPForwardDestinationRes()              {}
+func (*ForbiddenHeaders) getSMTPRelayByRefRes()                      {}
+func (*ForbiddenHeaders) getSMTPRelayRes()                           {}
+func (*ForbiddenHeaders) getSendingDomainPolicyRes()                 {}
+func (*ForbiddenHeaders) getStorageIntegrationByRefRes()             {}
+func (*ForbiddenHeaders) getStorageIntegrationRes()                  {}
+func (*ForbiddenHeaders) getTenantMTARateLimitOverrideRes()          {}
+func (*ForbiddenHeaders) getTenantQuotasRes()                        {}
+func (*ForbiddenHeaders) getTenantReputationRes()                    {}
+func (*ForbiddenHeaders) getTenantRes()                              {}
+func (*ForbiddenHeaders) getTenantSuppressionRes()                   {}
+func (*ForbiddenHeaders) getWebhookEndpointByRefRes()                {}
+func (*ForbiddenHeaders) getWebhookEndpointRes()                     {}
+func (*ForbiddenHeaders) listAPITokensRes()                          {}
+func (*ForbiddenHeaders) listAuditLogRes()                           {}
+func (*ForbiddenHeaders) listAutoReplyTemplatesRes()                 {}
+func (*ForbiddenHeaders) listConnectedAppsRes()                      {}
+func (*ForbiddenHeaders) listDomainListenerGrantsRes()               {}
+func (*ForbiddenHeaders) listDomainsRes()                            {}
+func (*ForbiddenHeaders) listInboundRoutesRes()                      {}
+func (*ForbiddenHeaders) listInboundRoutingOutcomesRes()             {}
+func (*ForbiddenHeaders) listInvitesRes()                            {}
+func (*ForbiddenHeaders) listListenerCredentialsRes()                {}
+func (*ForbiddenHeaders) listListenerScriptRevisionsRes()            {}
+func (*ForbiddenHeaders) listListenersRes()                          {}
+func (*ForbiddenHeaders) listMembersRes()                            {}
+func (*ForbiddenHeaders) listRecipientSetMembersRes()                {}
+func (*ForbiddenHeaders) listRecipientSetsRes()                      {}
+func (*ForbiddenHeaders) listSMTPForwardDestinationsRes()            {}
+func (*ForbiddenHeaders) listSMTPRelaysRes()                         {}
+func (*ForbiddenHeaders) listStorageIntegrationsRes()                {}
+func (*ForbiddenHeaders) listTenantDedicatedIPPoolsRes()             {}
+func (*ForbiddenHeaders) listTenantSuppressionsRes()                 {}
+func (*ForbiddenHeaders) listWebhookEndpointsRes()                   {}
+func (*ForbiddenHeaders) publishListenerScriptRevisionRes()          {}
+func (*ForbiddenHeaders) putListenerMTARateLimitOverrideRes()        {}
+func (*ForbiddenHeaders) putTenantMTARateLimitOverrideRes()          {}
+func (*ForbiddenHeaders) replaceDomainRes()                          {}
+func (*ForbiddenHeaders) replaceMemberRes()                          {}
+func (*ForbiddenHeaders) replaceSendingDomainPolicyRes()             {}
+func (*ForbiddenHeaders) revokeAPITokenRes()                         {}
+func (*ForbiddenHeaders) revokeConnectedAppRes()                     {}
+func (*ForbiddenHeaders) revokeInviteRes()                           {}
+func (*ForbiddenHeaders) rollbackListenerScriptRes()                 {}
+func (*ForbiddenHeaders) rotateWebhookEndpointSecretRes()            {}
+func (*ForbiddenHeaders) searchTenantResourcesRes()                  {}
+func (*ForbiddenHeaders) sendSMTPForwardDestinationVerificationRes() {}
+func (*ForbiddenHeaders) setAutoReplyTemplateActiveRes()             {}
+func (*ForbiddenHeaders) setSMTPRelayActiveRes()                     {}
+func (*ForbiddenHeaders) setStorageIntegrationActiveRes()            {}
+func (*ForbiddenHeaders) setWebhookEndpointActiveRes()               {}
+func (*ForbiddenHeaders) setWebhookEndpointCredentialRes()           {}
+func (*ForbiddenHeaders) simulateListenerScriptRevisionRes()         {}
+func (*ForbiddenHeaders) updateAutoReplyTemplateRes()                {}
+func (*ForbiddenHeaders) updateInboundRouteRes()                     {}
+func (*ForbiddenHeaders) updateListenerNotificationsRes()            {}
+func (*ForbiddenHeaders) updateListenerRes()                         {}
+func (*ForbiddenHeaders) updateListenerRspamdScanningRes()           {}
+func (*ForbiddenHeaders) updateListenerScriptBodyAccessRes()         {}
+func (*ForbiddenHeaders) updateRecipientSetRes()                     {}
+func (*ForbiddenHeaders) updateSMTPRelayRes()                        {}
+func (*ForbiddenHeaders) updateStorageIntegrationRes()               {}
+func (*ForbiddenHeaders) updateTenantSuppressionRes()                {}
+func (*ForbiddenHeaders) updateWebhookEndpointRes()                  {}
 
 // GetAutoReplyTemplateByRefOKHeaders wraps AutoReplyTemplate with response headers.
 type GetAutoReplyTemplateByRefOKHeaders struct {
@@ -5218,34 +3208,6 @@ func (*GetAutoReplyTemplateByRefOKHeaders) getAutoReplyTemplateByRefRes()  {}
 func (*GetAutoReplyTemplateByRefOKHeaders) getAutoReplyTemplateRes()       {}
 func (*GetAutoReplyTemplateByRefOKHeaders) setAutoReplyTemplateActiveRes() {}
 func (*GetAutoReplyTemplateByRefOKHeaders) updateAutoReplyTemplateRes()    {}
-
-// GetConnectedAppOKHeaders wraps ConnectedAppInstallation with response headers.
-type GetConnectedAppOKHeaders struct {
-	XTraceID OptString
-	Response ConnectedAppInstallation
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *GetConnectedAppOKHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *GetConnectedAppOKHeaders) GetResponse() ConnectedAppInstallation {
-	return s.Response
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *GetConnectedAppOKHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *GetConnectedAppOKHeaders) SetResponse(val ConnectedAppInstallation) {
-	s.Response = val
-}
-
-func (*GetConnectedAppOKHeaders) getConnectedAppRes() {}
 
 // GetDomainOKHeaders wraps Domain with response headers.
 type GetDomainOKHeaders struct {
@@ -5484,35 +3446,6 @@ func (*GetStorageIntegrationByRefOKHeaders) getStorageIntegrationRes()       {}
 func (*GetStorageIntegrationByRefOKHeaders) setStorageIntegrationActiveRes() {}
 func (*GetStorageIntegrationByRefOKHeaders) updateStorageIntegrationRes()    {}
 
-// GetTenantIdentityProviderOKHeaders wraps TenantIdentityProvider with response headers.
-type GetTenantIdentityProviderOKHeaders struct {
-	XTraceID OptString
-	Response TenantIdentityProvider
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *GetTenantIdentityProviderOKHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *GetTenantIdentityProviderOKHeaders) GetResponse() TenantIdentityProvider {
-	return s.Response
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *GetTenantIdentityProviderOKHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *GetTenantIdentityProviderOKHeaders) SetResponse(val TenantIdentityProvider) {
-	s.Response = val
-}
-
-func (*GetTenantIdentityProviderOKHeaders) getTenantIdentityProviderRes()          {}
-func (*GetTenantIdentityProviderOKHeaders) setTenantIdentityProviderAutoGrantRes() {}
-
 // GetTenantSuppressionOKHeaders wraps TenantSuppression with response headers.
 type GetTenantSuppressionOKHeaders struct {
 	XTraceID OptString
@@ -5541,93 +3474,6 @@ func (s *GetTenantSuppressionOKHeaders) SetResponse(val TenantSuppression) {
 
 func (*GetTenantSuppressionOKHeaders) getTenantSuppressionRes()    {}
 func (*GetTenantSuppressionOKHeaders) updateTenantSuppressionRes() {}
-
-// Ref: #/IdentityAccessClaim
-type IdentityAccessClaim struct {
-	Granted bool `json:"granted"`
-}
-
-// GetGranted returns the value of Granted.
-func (s *IdentityAccessClaim) GetGranted() bool {
-	return s.Granted
-}
-
-// SetGranted sets the value of Granted.
-func (s *IdentityAccessClaim) SetGranted(val bool) {
-	s.Granted = val
-}
-
-// IdentityAccessClaimHeaders wraps IdentityAccessClaim with response headers.
-type IdentityAccessClaimHeaders struct {
-	XTraceID OptString
-	Response IdentityAccessClaim
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *IdentityAccessClaimHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *IdentityAccessClaimHeaders) GetResponse() IdentityAccessClaim {
-	return s.Response
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *IdentityAccessClaimHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *IdentityAccessClaimHeaders) SetResponse(val IdentityAccessClaim) {
-	s.Response = val
-}
-
-func (*IdentityAccessClaimHeaders) claimTenantIdentityAccessRes() {}
-
-// Ref: #/IdentityProvisioning
-type IdentityProvisioning struct {
-	Roles []string `json:"roles"`
-}
-
-// GetRoles returns the value of Roles.
-func (s *IdentityProvisioning) GetRoles() []string {
-	return s.Roles
-}
-
-// SetRoles sets the value of Roles.
-func (s *IdentityProvisioning) SetRoles(val []string) {
-	s.Roles = val
-}
-
-// IdentityProvisioningHeaders wraps IdentityProvisioning with response headers.
-type IdentityProvisioningHeaders struct {
-	XTraceID OptString
-	Response IdentityProvisioning
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *IdentityProvisioningHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *IdentityProvisioningHeaders) GetResponse() IdentityProvisioning {
-	return s.Response
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *IdentityProvisioningHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *IdentityProvisioningHeaders) SetResponse(val IdentityProvisioning) {
-	s.Response = val
-}
-
-func (*IdentityProvisioningHeaders) getTenantIdentityProvisioningRes()    {}
-func (*IdentityProvisioningHeaders) updateTenantIdentityProvisioningRes() {}
 
 // Ref: #/InboundRoute
 type InboundRoute struct {
@@ -6092,241 +3938,477 @@ func (s *InternalServerErrorHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*InternalServerErrorHeaders) addRecipientSetMemberRes()                              {}
-func (*InternalServerErrorHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*InternalServerErrorHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*InternalServerErrorHeaders) claimTenantIdentityAccessRes()                          {}
-func (*InternalServerErrorHeaders) createAPIKeyRes()                                       {}
-func (*InternalServerErrorHeaders) createAutoReplyTemplateRes()                            {}
-func (*InternalServerErrorHeaders) createConnectedAppRes()                                 {}
-func (*InternalServerErrorHeaders) createDomainRes()                                       {}
-func (*InternalServerErrorHeaders) createInboundRouteRes()                                 {}
-func (*InternalServerErrorHeaders) createListenerRes()                                     {}
-func (*InternalServerErrorHeaders) createListenerScriptRevisionRes()                       {}
-func (*InternalServerErrorHeaders) createRecipientSetRes()                                 {}
-func (*InternalServerErrorHeaders) createSMTPForwardDestinationRes()                       {}
-func (*InternalServerErrorHeaders) createSMTPRelayRes()                                    {}
-func (*InternalServerErrorHeaders) createStorageIntegrationRes()                           {}
-func (*InternalServerErrorHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*InternalServerErrorHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*InternalServerErrorHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*InternalServerErrorHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*InternalServerErrorHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*InternalServerErrorHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*InternalServerErrorHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*InternalServerErrorHeaders) createTenantIdentityProviderRes()                       {}
-func (*InternalServerErrorHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*InternalServerErrorHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*InternalServerErrorHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*InternalServerErrorHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*InternalServerErrorHeaders) createTenantSuppressionRes()                            {}
-func (*InternalServerErrorHeaders) createWebhookEndpointRes()                              {}
-func (*InternalServerErrorHeaders) deleteAPIKeyRes()                                       {}
-func (*InternalServerErrorHeaders) deleteAutoReplyTemplateRes()                            {}
-func (*InternalServerErrorHeaders) deleteDomainRes()                                       {}
-func (*InternalServerErrorHeaders) deleteInboundRouteRes()                                 {}
-func (*InternalServerErrorHeaders) deleteListenerMTARateLimitOverrideRes()                 {}
-func (*InternalServerErrorHeaders) deleteListenerRes()                                     {}
-func (*InternalServerErrorHeaders) deleteListenerScriptRes()                               {}
-func (*InternalServerErrorHeaders) deleteRecipientSetMemberRes()                           {}
-func (*InternalServerErrorHeaders) deleteRecipientSetRes()                                 {}
-func (*InternalServerErrorHeaders) deleteSMTPForwardDestinationRes()                       {}
-func (*InternalServerErrorHeaders) deleteSMTPRelayRes()                                    {}
-func (*InternalServerErrorHeaders) deleteStorageIntegrationRes()                           {}
-func (*InternalServerErrorHeaders) deleteTenantIdentityProviderRes()                       {}
-func (*InternalServerErrorHeaders) deleteTenantMTARateLimitOverrideRes()                   {}
-func (*InternalServerErrorHeaders) deleteTenantSuppressionRes()                            {}
-func (*InternalServerErrorHeaders) deleteWebhookEndpointCredentialRes()                    {}
-func (*InternalServerErrorHeaders) deleteWebhookEndpointRes()                              {}
-func (*InternalServerErrorHeaders) exportListenerScriptRes()                               {}
-func (*InternalServerErrorHeaders) getAutoReplyTemplateByRefRes()                          {}
-func (*InternalServerErrorHeaders) getAutoReplyTemplateContentRes()                        {}
-func (*InternalServerErrorHeaders) getAutoReplyTemplateRes()                               {}
-func (*InternalServerErrorHeaders) getConnectedAppAuthorizationRequestRes()                {}
-func (*InternalServerErrorHeaders) getConnectedAppDeviceAuthorizationRes()                 {}
-func (*InternalServerErrorHeaders) getConnectedAppRes()                                    {}
-func (*InternalServerErrorHeaders) getDomainRes()                                          {}
-func (*InternalServerErrorHeaders) getInboundRouteRes()                                    {}
-func (*InternalServerErrorHeaders) getListenerMTARateLimitOverrideRes()                    {}
-func (*InternalServerErrorHeaders) getListenerNotificationsRes()                           {}
-func (*InternalServerErrorHeaders) getListenerRes()                                        {}
-func (*InternalServerErrorHeaders) getListenerScriptRes()                                  {}
-func (*InternalServerErrorHeaders) getListenerScriptRevisionRes()                          {}
-func (*InternalServerErrorHeaders) getMailAnalyticsActivityHeatmapRes()                    {}
-func (*InternalServerErrorHeaders) getMailAnalyticsBreakdownRes()                          {}
-func (*InternalServerErrorHeaders) getMailAnalyticsComparisonRes()                         {}
-func (*InternalServerErrorHeaders) getMailAnalyticsDomainLifecycleRes()                    {}
-func (*InternalServerErrorHeaders) getMailAnalyticsLifecycleRes()                          {}
-func (*InternalServerErrorHeaders) getMailAnalyticsListenerOverviewRes()                   {}
-func (*InternalServerErrorHeaders) getMailAnalyticsOverviewRes()                           {}
-func (*InternalServerErrorHeaders) getMailAnalyticsSeriesRes()                             {}
-func (*InternalServerErrorHeaders) getMailAnalyticsTaskSizeStatisticsRes()                 {}
-func (*InternalServerErrorHeaders) getRecipientSetRes()                                    {}
-func (*InternalServerErrorHeaders) getSMTPForwardDestinationByRefRes()                     {}
-func (*InternalServerErrorHeaders) getSMTPForwardDestinationRes()                          {}
-func (*InternalServerErrorHeaders) getSMTPRelayByRefRes()                                  {}
-func (*InternalServerErrorHeaders) getSMTPRelayRes()                                       {}
-func (*InternalServerErrorHeaders) getSendingDomainPolicyRes()                             {}
-func (*InternalServerErrorHeaders) getStorageIntegrationByRefRes()                         {}
-func (*InternalServerErrorHeaders) getStorageIntegrationRes()                              {}
-func (*InternalServerErrorHeaders) getTenantIdentityProviderRes()                          {}
-func (*InternalServerErrorHeaders) getTenantIdentityProvisioningRes()                      {}
-func (*InternalServerErrorHeaders) getTenantMTARateLimitOverrideRes()                      {}
-func (*InternalServerErrorHeaders) getTenantOutboundPauseRes()                             {}
-func (*InternalServerErrorHeaders) getTenantQuotasRes()                                    {}
-func (*InternalServerErrorHeaders) getTenantReputationRes()                                {}
-func (*InternalServerErrorHeaders) getTenantRes()                                          {}
-func (*InternalServerErrorHeaders) getTenantSuppressionRes()                               {}
-func (*InternalServerErrorHeaders) getWebhookEndpointByRefRes()                            {}
-func (*InternalServerErrorHeaders) getWebhookEndpointRes()                                 {}
-func (*InternalServerErrorHeaders) listAPIKeysRes()                                        {}
-func (*InternalServerErrorHeaders) listAuditLogRes()                                       {}
-func (*InternalServerErrorHeaders) listAutoReplyTemplatesRes()                             {}
-func (*InternalServerErrorHeaders) listConnectedAppsRes()                                  {}
-func (*InternalServerErrorHeaders) listDomainListenerGrantsRes()                           {}
-func (*InternalServerErrorHeaders) listDomainsRes()                                        {}
-func (*InternalServerErrorHeaders) listInboundRoutesRes()                                  {}
-func (*InternalServerErrorHeaders) listInboundRoutingOutcomesRes()                         {}
-func (*InternalServerErrorHeaders) listListenerScriptRevisionsRes()                        {}
-func (*InternalServerErrorHeaders) listListenersRes()                                      {}
-func (*InternalServerErrorHeaders) listRecipientSetMembersRes()                            {}
-func (*InternalServerErrorHeaders) listRecipientSetsRes()                                  {}
-func (*InternalServerErrorHeaders) listSMTPForwardDestinationsRes()                        {}
-func (*InternalServerErrorHeaders) listSMTPRelaysRes()                                     {}
-func (*InternalServerErrorHeaders) listStorageIntegrationsRes()                            {}
-func (*InternalServerErrorHeaders) listTenantDedicatedIPPoolsRes()                         {}
-func (*InternalServerErrorHeaders) listTenantDeliverabilityFindingsRes()                   {}
-func (*InternalServerErrorHeaders) listTenantIdentityProvidersRes()                        {}
-func (*InternalServerErrorHeaders) listTenantSuppressionsRes()                             {}
-func (*InternalServerErrorHeaders) listWebhookEndpointsRes()                               {}
-func (*InternalServerErrorHeaders) publishListenerScriptRevisionRes()                      {}
-func (*InternalServerErrorHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*InternalServerErrorHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*InternalServerErrorHeaders) replaceDomainRes()                                      {}
-func (*InternalServerErrorHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*InternalServerErrorHeaders) revokeConnectedAppRes()                                 {}
-func (*InternalServerErrorHeaders) rollbackListenerScriptRes()                             {}
-func (*InternalServerErrorHeaders) rotateWebhookEndpointSecretRes()                        {}
-func (*InternalServerErrorHeaders) searchTenantResourcesRes()                              {}
-func (*InternalServerErrorHeaders) sendSMTPForwardDestinationVerificationRes()             {}
-func (*InternalServerErrorHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*InternalServerErrorHeaders) setSMTPRelayActiveRes()                                 {}
-func (*InternalServerErrorHeaders) setStorageIntegrationActiveRes()                        {}
-func (*InternalServerErrorHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*InternalServerErrorHeaders) setWebhookEndpointActiveRes()                           {}
-func (*InternalServerErrorHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*InternalServerErrorHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*InternalServerErrorHeaders) updateAutoReplyTemplateRes()                            {}
-func (*InternalServerErrorHeaders) updateInboundRouteRes()                                 {}
-func (*InternalServerErrorHeaders) updateListenerNotificationsRes()                        {}
-func (*InternalServerErrorHeaders) updateListenerRes()                                     {}
-func (*InternalServerErrorHeaders) updateListenerRspamdScanningRes()                       {}
-func (*InternalServerErrorHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*InternalServerErrorHeaders) updateRecipientSetRes()                                 {}
-func (*InternalServerErrorHeaders) updateSMTPRelayRes()                                    {}
-func (*InternalServerErrorHeaders) updateStorageIntegrationRes()                           {}
-func (*InternalServerErrorHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*InternalServerErrorHeaders) updateTenantSuppressionRes()                            {}
-func (*InternalServerErrorHeaders) updateWebhookEndpointRes()                              {}
+func (*InternalServerErrorHeaders) addRecipientSetMemberRes()                  {}
+func (*InternalServerErrorHeaders) batchAddRecipientSetMembersRes()            {}
+func (*InternalServerErrorHeaders) batchDeleteRecipientSetMembersRes()         {}
+func (*InternalServerErrorHeaders) confirmInviteRes()                          {}
+func (*InternalServerErrorHeaders) createAPITokenRes()                         {}
+func (*InternalServerErrorHeaders) createAutoReplyTemplateRes()                {}
+func (*InternalServerErrorHeaders) createDomainRes()                           {}
+func (*InternalServerErrorHeaders) createInboundRouteRes()                     {}
+func (*InternalServerErrorHeaders) createInviteRes()                           {}
+func (*InternalServerErrorHeaders) createListenerCredentialRes()               {}
+func (*InternalServerErrorHeaders) createListenerRes()                         {}
+func (*InternalServerErrorHeaders) createListenerScriptRevisionRes()           {}
+func (*InternalServerErrorHeaders) createRecipientSetRes()                     {}
+func (*InternalServerErrorHeaders) createSMTPForwardDestinationRes()           {}
+func (*InternalServerErrorHeaders) createSMTPRelayRes()                        {}
+func (*InternalServerErrorHeaders) createStorageIntegrationRes()               {}
+func (*InternalServerErrorHeaders) createTenantSuppressionRes()                {}
+func (*InternalServerErrorHeaders) createWebhookEndpointRes()                  {}
+func (*InternalServerErrorHeaders) deleteAutoReplyTemplateRes()                {}
+func (*InternalServerErrorHeaders) deleteDomainRes()                           {}
+func (*InternalServerErrorHeaders) deleteInboundRouteRes()                     {}
+func (*InternalServerErrorHeaders) deleteListenerCredentialRes()               {}
+func (*InternalServerErrorHeaders) deleteListenerMTARateLimitOverrideRes()     {}
+func (*InternalServerErrorHeaders) deleteListenerRes()                         {}
+func (*InternalServerErrorHeaders) deleteListenerScriptRes()                   {}
+func (*InternalServerErrorHeaders) deleteMemberRes()                           {}
+func (*InternalServerErrorHeaders) deleteRecipientSetMemberRes()               {}
+func (*InternalServerErrorHeaders) deleteRecipientSetRes()                     {}
+func (*InternalServerErrorHeaders) deleteSMTPForwardDestinationRes()           {}
+func (*InternalServerErrorHeaders) deleteSMTPRelayRes()                        {}
+func (*InternalServerErrorHeaders) deleteStorageIntegrationRes()               {}
+func (*InternalServerErrorHeaders) deleteTenantMTARateLimitOverrideRes()       {}
+func (*InternalServerErrorHeaders) deleteTenantSuppressionRes()                {}
+func (*InternalServerErrorHeaders) deleteWebhookEndpointCredentialRes()        {}
+func (*InternalServerErrorHeaders) deleteWebhookEndpointRes()                  {}
+func (*InternalServerErrorHeaders) exportListenerScriptRes()                   {}
+func (*InternalServerErrorHeaders) getAutoReplyTemplateByRefRes()              {}
+func (*InternalServerErrorHeaders) getAutoReplyTemplateContentRes()            {}
+func (*InternalServerErrorHeaders) getAutoReplyTemplateRes()                   {}
+func (*InternalServerErrorHeaders) getDomainRes()                              {}
+func (*InternalServerErrorHeaders) getInboundRouteRes()                        {}
+func (*InternalServerErrorHeaders) getListenerMTARateLimitOverrideRes()        {}
+func (*InternalServerErrorHeaders) getListenerNotificationsRes()               {}
+func (*InternalServerErrorHeaders) getListenerRes()                            {}
+func (*InternalServerErrorHeaders) getListenerScriptRes()                      {}
+func (*InternalServerErrorHeaders) getListenerScriptRevisionRes()              {}
+func (*InternalServerErrorHeaders) getMailAnalyticsActivityHeatmapRes()        {}
+func (*InternalServerErrorHeaders) getMailAnalyticsBreakdownRes()              {}
+func (*InternalServerErrorHeaders) getMailAnalyticsComparisonRes()             {}
+func (*InternalServerErrorHeaders) getMailAnalyticsDomainLifecycleRes()        {}
+func (*InternalServerErrorHeaders) getMailAnalyticsLifecycleRes()              {}
+func (*InternalServerErrorHeaders) getMailAnalyticsListenerOverviewRes()       {}
+func (*InternalServerErrorHeaders) getMailAnalyticsOverviewRes()               {}
+func (*InternalServerErrorHeaders) getMailAnalyticsSeriesRes()                 {}
+func (*InternalServerErrorHeaders) getMailAnalyticsTaskSizeStatisticsRes()     {}
+func (*InternalServerErrorHeaders) getRecipientSetRes()                        {}
+func (*InternalServerErrorHeaders) getSMTPForwardDestinationByRefRes()         {}
+func (*InternalServerErrorHeaders) getSMTPForwardDestinationRes()              {}
+func (*InternalServerErrorHeaders) getSMTPRelayByRefRes()                      {}
+func (*InternalServerErrorHeaders) getSMTPRelayRes()                           {}
+func (*InternalServerErrorHeaders) getSendingDomainPolicyRes()                 {}
+func (*InternalServerErrorHeaders) getStorageIntegrationByRefRes()             {}
+func (*InternalServerErrorHeaders) getStorageIntegrationRes()                  {}
+func (*InternalServerErrorHeaders) getTenantMTARateLimitOverrideRes()          {}
+func (*InternalServerErrorHeaders) getTenantQuotasRes()                        {}
+func (*InternalServerErrorHeaders) getTenantReputationRes()                    {}
+func (*InternalServerErrorHeaders) getTenantRes()                              {}
+func (*InternalServerErrorHeaders) getTenantSuppressionRes()                   {}
+func (*InternalServerErrorHeaders) getWebhookEndpointByRefRes()                {}
+func (*InternalServerErrorHeaders) getWebhookEndpointRes()                     {}
+func (*InternalServerErrorHeaders) listAPITokensRes()                          {}
+func (*InternalServerErrorHeaders) listAuditLogRes()                           {}
+func (*InternalServerErrorHeaders) listAutoReplyTemplatesRes()                 {}
+func (*InternalServerErrorHeaders) listConnectedAppsRes()                      {}
+func (*InternalServerErrorHeaders) listDomainListenerGrantsRes()               {}
+func (*InternalServerErrorHeaders) listDomainsRes()                            {}
+func (*InternalServerErrorHeaders) listInboundRoutesRes()                      {}
+func (*InternalServerErrorHeaders) listInboundRoutingOutcomesRes()             {}
+func (*InternalServerErrorHeaders) listInvitesRes()                            {}
+func (*InternalServerErrorHeaders) listListenerCredentialsRes()                {}
+func (*InternalServerErrorHeaders) listListenerScriptRevisionsRes()            {}
+func (*InternalServerErrorHeaders) listListenersRes()                          {}
+func (*InternalServerErrorHeaders) listMembersRes()                            {}
+func (*InternalServerErrorHeaders) listRecipientSetMembersRes()                {}
+func (*InternalServerErrorHeaders) listRecipientSetsRes()                      {}
+func (*InternalServerErrorHeaders) listSMTPForwardDestinationsRes()            {}
+func (*InternalServerErrorHeaders) listSMTPRelaysRes()                         {}
+func (*InternalServerErrorHeaders) listStorageIntegrationsRes()                {}
+func (*InternalServerErrorHeaders) listTenantDedicatedIPPoolsRes()             {}
+func (*InternalServerErrorHeaders) listTenantSuppressionsRes()                 {}
+func (*InternalServerErrorHeaders) listWebhookEndpointsRes()                   {}
+func (*InternalServerErrorHeaders) publishListenerScriptRevisionRes()          {}
+func (*InternalServerErrorHeaders) putListenerMTARateLimitOverrideRes()        {}
+func (*InternalServerErrorHeaders) putTenantMTARateLimitOverrideRes()          {}
+func (*InternalServerErrorHeaders) replaceDomainRes()                          {}
+func (*InternalServerErrorHeaders) replaceMemberRes()                          {}
+func (*InternalServerErrorHeaders) replaceSendingDomainPolicyRes()             {}
+func (*InternalServerErrorHeaders) revokeAPITokenRes()                         {}
+func (*InternalServerErrorHeaders) revokeConnectedAppRes()                     {}
+func (*InternalServerErrorHeaders) revokeInviteRes()                           {}
+func (*InternalServerErrorHeaders) rollbackListenerScriptRes()                 {}
+func (*InternalServerErrorHeaders) rotateWebhookEndpointSecretRes()            {}
+func (*InternalServerErrorHeaders) searchTenantResourcesRes()                  {}
+func (*InternalServerErrorHeaders) sendSMTPForwardDestinationVerificationRes() {}
+func (*InternalServerErrorHeaders) setAutoReplyTemplateActiveRes()             {}
+func (*InternalServerErrorHeaders) setSMTPRelayActiveRes()                     {}
+func (*InternalServerErrorHeaders) setStorageIntegrationActiveRes()            {}
+func (*InternalServerErrorHeaders) setWebhookEndpointActiveRes()               {}
+func (*InternalServerErrorHeaders) setWebhookEndpointCredentialRes()           {}
+func (*InternalServerErrorHeaders) simulateListenerScriptRevisionRes()         {}
+func (*InternalServerErrorHeaders) updateAutoReplyTemplateRes()                {}
+func (*InternalServerErrorHeaders) updateInboundRouteRes()                     {}
+func (*InternalServerErrorHeaders) updateListenerNotificationsRes()            {}
+func (*InternalServerErrorHeaders) updateListenerRes()                         {}
+func (*InternalServerErrorHeaders) updateListenerRspamdScanningRes()           {}
+func (*InternalServerErrorHeaders) updateListenerScriptBodyAccessRes()         {}
+func (*InternalServerErrorHeaders) updateRecipientSetRes()                     {}
+func (*InternalServerErrorHeaders) updateSMTPRelayRes()                        {}
+func (*InternalServerErrorHeaders) updateStorageIntegrationRes()               {}
+func (*InternalServerErrorHeaders) updateTenantSuppressionRes()                {}
+func (*InternalServerErrorHeaders) updateWebhookEndpointRes()                  {}
 
-// Ref: #/IssuedAPIKey
-type IssuedAPIKey struct {
-	ID         uuid.UUID `json:"id"`
-	TenantID   uuid.UUID `json:"tenant_id"`
-	ListenerID uuid.UUID `json:"listener_id"`
-	Username   string    `json:"username"`
-	// Plaintext API secret returned only once by the create operation.
-	Secret string `json:"secret"`
+// Ref: #/Invite
+type Invite struct {
+	ID         uuid.UUID    `json:"id"`
+	Email      string       `json:"email"`
+	Role       MemberRole   `json:"role"`
+	Status     InviteStatus `json:"status"`
+	ExpiresAt  time.Time    `json:"expires_at"`
+	CreatedAt  time.Time    `json:"created_at"`
+	AcceptedBy OptUUID      `json:"accepted_by"`
 }
 
 // GetID returns the value of ID.
-func (s *IssuedAPIKey) GetID() uuid.UUID {
+func (s *Invite) GetID() uuid.UUID {
 	return s.ID
 }
 
-// GetTenantID returns the value of TenantID.
-func (s *IssuedAPIKey) GetTenantID() uuid.UUID {
-	return s.TenantID
+// GetEmail returns the value of Email.
+func (s *Invite) GetEmail() string {
+	return s.Email
 }
 
-// GetListenerID returns the value of ListenerID.
-func (s *IssuedAPIKey) GetListenerID() uuid.UUID {
-	return s.ListenerID
+// GetRole returns the value of Role.
+func (s *Invite) GetRole() MemberRole {
+	return s.Role
 }
 
-// GetUsername returns the value of Username.
-func (s *IssuedAPIKey) GetUsername() string {
-	return s.Username
+// GetStatus returns the value of Status.
+func (s *Invite) GetStatus() InviteStatus {
+	return s.Status
 }
 
-// GetSecret returns the value of Secret.
-func (s *IssuedAPIKey) GetSecret() string {
-	return s.Secret
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *Invite) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *Invite) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// GetAcceptedBy returns the value of AcceptedBy.
+func (s *Invite) GetAcceptedBy() OptUUID {
+	return s.AcceptedBy
 }
 
 // SetID sets the value of ID.
-func (s *IssuedAPIKey) SetID(val uuid.UUID) {
+func (s *Invite) SetID(val uuid.UUID) {
 	s.ID = val
 }
 
-// SetTenantID sets the value of TenantID.
-func (s *IssuedAPIKey) SetTenantID(val uuid.UUID) {
-	s.TenantID = val
+// SetEmail sets the value of Email.
+func (s *Invite) SetEmail(val string) {
+	s.Email = val
 }
 
-// SetListenerID sets the value of ListenerID.
-func (s *IssuedAPIKey) SetListenerID(val uuid.UUID) {
-	s.ListenerID = val
+// SetRole sets the value of Role.
+func (s *Invite) SetRole(val MemberRole) {
+	s.Role = val
 }
 
-// SetUsername sets the value of Username.
-func (s *IssuedAPIKey) SetUsername(val string) {
-	s.Username = val
+// SetStatus sets the value of Status.
+func (s *Invite) SetStatus(val InviteStatus) {
+	s.Status = val
 }
 
-// SetSecret sets the value of Secret.
-func (s *IssuedAPIKey) SetSecret(val string) {
-	s.Secret = val
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *Invite) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
 }
 
-// IssuedAPIKeyHeaders wraps IssuedAPIKey with response headers.
-type IssuedAPIKeyHeaders struct {
+// SetCreatedAt sets the value of CreatedAt.
+func (s *Invite) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// SetAcceptedBy sets the value of AcceptedBy.
+func (s *Invite) SetAcceptedBy(val OptUUID) {
+	s.AcceptedBy = val
+}
+
+// InviteHeaders wraps Invite with response headers.
+type InviteHeaders struct {
 	Location OptString
 	XTraceID OptString
-	Response IssuedAPIKey
+	Response Invite
 }
 
 // GetLocation returns the value of Location.
-func (s *IssuedAPIKeyHeaders) GetLocation() OptString {
+func (s *InviteHeaders) GetLocation() OptString {
 	return s.Location
 }
 
 // GetXTraceID returns the value of XTraceID.
-func (s *IssuedAPIKeyHeaders) GetXTraceID() OptString {
+func (s *InviteHeaders) GetXTraceID() OptString {
 	return s.XTraceID
 }
 
 // GetResponse returns the value of Response.
-func (s *IssuedAPIKeyHeaders) GetResponse() IssuedAPIKey {
+func (s *InviteHeaders) GetResponse() Invite {
 	return s.Response
 }
 
 // SetLocation sets the value of Location.
-func (s *IssuedAPIKeyHeaders) SetLocation(val OptString) {
+func (s *InviteHeaders) SetLocation(val OptString) {
 	s.Location = val
 }
 
 // SetXTraceID sets the value of XTraceID.
-func (s *IssuedAPIKeyHeaders) SetXTraceID(val OptString) {
+func (s *InviteHeaders) SetXTraceID(val OptString) {
 	s.XTraceID = val
 }
 
 // SetResponse sets the value of Response.
-func (s *IssuedAPIKeyHeaders) SetResponse(val IssuedAPIKey) {
+func (s *InviteHeaders) SetResponse(val Invite) {
 	s.Response = val
 }
 
-func (*IssuedAPIKeyHeaders) createAPIKeyRes() {}
+func (*InviteHeaders) createInviteRes() {}
+
+// Pending waits for the invitee; awaiting_confirmation was accepted by a person whose provider did not
+// report a verified email matching the invite, and waits for a member to confirm it.
+// Ref: #/InviteStatus
+type InviteStatus string
+
+const (
+	InviteStatusPending              InviteStatus = "pending"
+	InviteStatusAwaitingConfirmation InviteStatus = "awaiting_confirmation"
+	InviteStatusAccepted             InviteStatus = "accepted"
+	InviteStatusRevoked              InviteStatus = "revoked"
+	InviteStatusExpired              InviteStatus = "expired"
+)
+
+// AllValues returns all InviteStatus values.
+func (InviteStatus) AllValues() []InviteStatus {
+	return []InviteStatus{
+		InviteStatusPending,
+		InviteStatusAwaitingConfirmation,
+		InviteStatusAccepted,
+		InviteStatusRevoked,
+		InviteStatusExpired,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s InviteStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case InviteStatusPending:
+		return []byte(s), nil
+	case InviteStatusAwaitingConfirmation:
+		return []byte(s), nil
+	case InviteStatusAccepted:
+		return []byte(s), nil
+	case InviteStatusRevoked:
+		return []byte(s), nil
+	case InviteStatusExpired:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *InviteStatus) UnmarshalText(data []byte) error {
+	switch InviteStatus(data) {
+	case InviteStatusPending:
+		*s = InviteStatusPending
+		return nil
+	case InviteStatusAwaitingConfirmation:
+		*s = InviteStatusAwaitingConfirmation
+		return nil
+	case InviteStatusAccepted:
+		*s = InviteStatusAccepted
+		return nil
+	case InviteStatusRevoked:
+		*s = InviteStatusRevoked
+		return nil
+	case InviteStatusExpired:
+		*s = InviteStatusExpired
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/IssuedAPIToken
+type IssuedAPIToken struct {
+	// The token's bearer value. It is shown once and stored only as a hash.
+	Token    string   `json:"token"`
+	APIToken APIToken `json:"api_token"`
+}
+
+// GetToken returns the value of Token.
+func (s *IssuedAPIToken) GetToken() string {
+	return s.Token
+}
+
+// GetAPIToken returns the value of APIToken.
+func (s *IssuedAPIToken) GetAPIToken() APIToken {
+	return s.APIToken
+}
+
+// SetToken sets the value of Token.
+func (s *IssuedAPIToken) SetToken(val string) {
+	s.Token = val
+}
+
+// SetAPIToken sets the value of APIToken.
+func (s *IssuedAPIToken) SetAPIToken(val APIToken) {
+	s.APIToken = val
+}
+
+// IssuedAPITokenHeaders wraps IssuedAPIToken with response headers.
+type IssuedAPITokenHeaders struct {
+	Location OptString
+	XTraceID OptString
+	Response IssuedAPIToken
+}
+
+// GetLocation returns the value of Location.
+func (s *IssuedAPITokenHeaders) GetLocation() OptString {
+	return s.Location
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *IssuedAPITokenHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *IssuedAPITokenHeaders) GetResponse() IssuedAPIToken {
+	return s.Response
+}
+
+// SetLocation sets the value of Location.
+func (s *IssuedAPITokenHeaders) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *IssuedAPITokenHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *IssuedAPITokenHeaders) SetResponse(val IssuedAPIToken) {
+	s.Response = val
+}
+
+func (*IssuedAPITokenHeaders) createAPITokenRes() {}
+
+// Ref: #/IssuedListenerCredential
+type IssuedListenerCredential struct {
+	ID         uuid.UUID `json:"id"`
+	TenantID   uuid.UUID `json:"tenant_id"`
+	ListenerID uuid.UUID `json:"listener_id"`
+	Username   string    `json:"username"`
+	// Plaintext credential secret returned only once by the create operation.
+	Secret string `json:"secret"`
+}
+
+// GetID returns the value of ID.
+func (s *IssuedListenerCredential) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetTenantID returns the value of TenantID.
+func (s *IssuedListenerCredential) GetTenantID() uuid.UUID {
+	return s.TenantID
+}
+
+// GetListenerID returns the value of ListenerID.
+func (s *IssuedListenerCredential) GetListenerID() uuid.UUID {
+	return s.ListenerID
+}
+
+// GetUsername returns the value of Username.
+func (s *IssuedListenerCredential) GetUsername() string {
+	return s.Username
+}
+
+// GetSecret returns the value of Secret.
+func (s *IssuedListenerCredential) GetSecret() string {
+	return s.Secret
+}
+
+// SetID sets the value of ID.
+func (s *IssuedListenerCredential) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetTenantID sets the value of TenantID.
+func (s *IssuedListenerCredential) SetTenantID(val uuid.UUID) {
+	s.TenantID = val
+}
+
+// SetListenerID sets the value of ListenerID.
+func (s *IssuedListenerCredential) SetListenerID(val uuid.UUID) {
+	s.ListenerID = val
+}
+
+// SetUsername sets the value of Username.
+func (s *IssuedListenerCredential) SetUsername(val string) {
+	s.Username = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *IssuedListenerCredential) SetSecret(val string) {
+	s.Secret = val
+}
+
+// IssuedListenerCredentialHeaders wraps IssuedListenerCredential with response headers.
+type IssuedListenerCredentialHeaders struct {
+	Location OptString
+	XTraceID OptString
+	Response IssuedListenerCredential
+}
+
+// GetLocation returns the value of Location.
+func (s *IssuedListenerCredentialHeaders) GetLocation() OptString {
+	return s.Location
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *IssuedListenerCredentialHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *IssuedListenerCredentialHeaders) GetResponse() IssuedListenerCredential {
+	return s.Response
+}
+
+// SetLocation sets the value of Location.
+func (s *IssuedListenerCredentialHeaders) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *IssuedListenerCredentialHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *IssuedListenerCredentialHeaders) SetResponse(val IssuedListenerCredential) {
+	s.Response = val
+}
+
+func (*IssuedListenerCredentialHeaders) createListenerCredentialRes() {}
 
 // Ref: #/IssuedWebhookEndpoint
 type IssuedWebhookEndpoint struct {
@@ -6506,191 +4588,44 @@ func (s *IssuedWebhookEndpointHeaders) SetResponse(val IssuedWebhookEndpoint) {
 
 func (*IssuedWebhookEndpointHeaders) createWebhookEndpointRes() {}
 
-// Ref: #/LDAPAttributes
-type LDAPAttributes struct {
-	IDAttribute                OptString `json:"id_attribute"`
-	FirstNameAttribute         OptString `json:"first_name_attribute"`
-	LastNameAttribute          OptString `json:"last_name_attribute"`
-	DisplayNameAttribute       OptString `json:"display_name_attribute"`
-	NickNameAttribute          OptString `json:"nick_name_attribute"`
-	PreferredUsernameAttribute OptString `json:"preferred_username_attribute"`
-	EmailAttribute             OptString `json:"email_attribute"`
-	EmailVerifiedAttribute     OptString `json:"email_verified_attribute"`
-	PhoneAttribute             OptString `json:"phone_attribute"`
-	PhoneVerifiedAttribute     OptString `json:"phone_verified_attribute"`
-	PreferredLanguageAttribute OptString `json:"preferred_language_attribute"`
-	AvatarURLAttribute         OptString `json:"avatar_url_attribute"`
-	ProfileAttribute           OptString `json:"profile_attribute"`
-}
-
-// GetIDAttribute returns the value of IDAttribute.
-func (s *LDAPAttributes) GetIDAttribute() OptString {
-	return s.IDAttribute
-}
-
-// GetFirstNameAttribute returns the value of FirstNameAttribute.
-func (s *LDAPAttributes) GetFirstNameAttribute() OptString {
-	return s.FirstNameAttribute
-}
-
-// GetLastNameAttribute returns the value of LastNameAttribute.
-func (s *LDAPAttributes) GetLastNameAttribute() OptString {
-	return s.LastNameAttribute
-}
-
-// GetDisplayNameAttribute returns the value of DisplayNameAttribute.
-func (s *LDAPAttributes) GetDisplayNameAttribute() OptString {
-	return s.DisplayNameAttribute
-}
-
-// GetNickNameAttribute returns the value of NickNameAttribute.
-func (s *LDAPAttributes) GetNickNameAttribute() OptString {
-	return s.NickNameAttribute
-}
-
-// GetPreferredUsernameAttribute returns the value of PreferredUsernameAttribute.
-func (s *LDAPAttributes) GetPreferredUsernameAttribute() OptString {
-	return s.PreferredUsernameAttribute
-}
-
-// GetEmailAttribute returns the value of EmailAttribute.
-func (s *LDAPAttributes) GetEmailAttribute() OptString {
-	return s.EmailAttribute
-}
-
-// GetEmailVerifiedAttribute returns the value of EmailVerifiedAttribute.
-func (s *LDAPAttributes) GetEmailVerifiedAttribute() OptString {
-	return s.EmailVerifiedAttribute
-}
-
-// GetPhoneAttribute returns the value of PhoneAttribute.
-func (s *LDAPAttributes) GetPhoneAttribute() OptString {
-	return s.PhoneAttribute
-}
-
-// GetPhoneVerifiedAttribute returns the value of PhoneVerifiedAttribute.
-func (s *LDAPAttributes) GetPhoneVerifiedAttribute() OptString {
-	return s.PhoneVerifiedAttribute
-}
-
-// GetPreferredLanguageAttribute returns the value of PreferredLanguageAttribute.
-func (s *LDAPAttributes) GetPreferredLanguageAttribute() OptString {
-	return s.PreferredLanguageAttribute
-}
-
-// GetAvatarURLAttribute returns the value of AvatarURLAttribute.
-func (s *LDAPAttributes) GetAvatarURLAttribute() OptString {
-	return s.AvatarURLAttribute
-}
-
-// GetProfileAttribute returns the value of ProfileAttribute.
-func (s *LDAPAttributes) GetProfileAttribute() OptString {
-	return s.ProfileAttribute
-}
-
-// SetIDAttribute sets the value of IDAttribute.
-func (s *LDAPAttributes) SetIDAttribute(val OptString) {
-	s.IDAttribute = val
-}
-
-// SetFirstNameAttribute sets the value of FirstNameAttribute.
-func (s *LDAPAttributes) SetFirstNameAttribute(val OptString) {
-	s.FirstNameAttribute = val
-}
-
-// SetLastNameAttribute sets the value of LastNameAttribute.
-func (s *LDAPAttributes) SetLastNameAttribute(val OptString) {
-	s.LastNameAttribute = val
-}
-
-// SetDisplayNameAttribute sets the value of DisplayNameAttribute.
-func (s *LDAPAttributes) SetDisplayNameAttribute(val OptString) {
-	s.DisplayNameAttribute = val
-}
-
-// SetNickNameAttribute sets the value of NickNameAttribute.
-func (s *LDAPAttributes) SetNickNameAttribute(val OptString) {
-	s.NickNameAttribute = val
-}
-
-// SetPreferredUsernameAttribute sets the value of PreferredUsernameAttribute.
-func (s *LDAPAttributes) SetPreferredUsernameAttribute(val OptString) {
-	s.PreferredUsernameAttribute = val
-}
-
-// SetEmailAttribute sets the value of EmailAttribute.
-func (s *LDAPAttributes) SetEmailAttribute(val OptString) {
-	s.EmailAttribute = val
-}
-
-// SetEmailVerifiedAttribute sets the value of EmailVerifiedAttribute.
-func (s *LDAPAttributes) SetEmailVerifiedAttribute(val OptString) {
-	s.EmailVerifiedAttribute = val
-}
-
-// SetPhoneAttribute sets the value of PhoneAttribute.
-func (s *LDAPAttributes) SetPhoneAttribute(val OptString) {
-	s.PhoneAttribute = val
-}
-
-// SetPhoneVerifiedAttribute sets the value of PhoneVerifiedAttribute.
-func (s *LDAPAttributes) SetPhoneVerifiedAttribute(val OptString) {
-	s.PhoneVerifiedAttribute = val
-}
-
-// SetPreferredLanguageAttribute sets the value of PreferredLanguageAttribute.
-func (s *LDAPAttributes) SetPreferredLanguageAttribute(val OptString) {
-	s.PreferredLanguageAttribute = val
-}
-
-// SetAvatarURLAttribute sets the value of AvatarURLAttribute.
-func (s *LDAPAttributes) SetAvatarURLAttribute(val OptString) {
-	s.AvatarURLAttribute = val
-}
-
-// SetProfileAttribute sets the value of ProfileAttribute.
-func (s *LDAPAttributes) SetProfileAttribute(val OptString) {
-	s.ProfileAttribute = val
-}
-
-// ListAPIKeysOKHeaders wraps []APIKey with response headers.
-type ListAPIKeysOKHeaders struct {
+// ListAPITokensOKHeaders wraps []APIToken with response headers.
+type ListAPITokensOKHeaders struct {
 	XNextPageToken OptString
 	XTraceID       OptString
-	Response       []APIKey
+	Response       []APIToken
 }
 
 // GetXNextPageToken returns the value of XNextPageToken.
-func (s *ListAPIKeysOKHeaders) GetXNextPageToken() OptString {
+func (s *ListAPITokensOKHeaders) GetXNextPageToken() OptString {
 	return s.XNextPageToken
 }
 
 // GetXTraceID returns the value of XTraceID.
-func (s *ListAPIKeysOKHeaders) GetXTraceID() OptString {
+func (s *ListAPITokensOKHeaders) GetXTraceID() OptString {
 	return s.XTraceID
 }
 
 // GetResponse returns the value of Response.
-func (s *ListAPIKeysOKHeaders) GetResponse() []APIKey {
+func (s *ListAPITokensOKHeaders) GetResponse() []APIToken {
 	return s.Response
 }
 
 // SetXNextPageToken sets the value of XNextPageToken.
-func (s *ListAPIKeysOKHeaders) SetXNextPageToken(val OptString) {
+func (s *ListAPITokensOKHeaders) SetXNextPageToken(val OptString) {
 	s.XNextPageToken = val
 }
 
 // SetXTraceID sets the value of XTraceID.
-func (s *ListAPIKeysOKHeaders) SetXTraceID(val OptString) {
+func (s *ListAPITokensOKHeaders) SetXTraceID(val OptString) {
 	s.XTraceID = val
 }
 
 // SetResponse sets the value of Response.
-func (s *ListAPIKeysOKHeaders) SetResponse(val []APIKey) {
+func (s *ListAPITokensOKHeaders) SetResponse(val []APIToken) {
 	s.Response = val
 }
 
-func (*ListAPIKeysOKHeaders) listAPIKeysRes() {}
+func (*ListAPITokensOKHeaders) listAPITokensRes() {}
 
 type ListAuditLogActorKind string
 
@@ -7087,6 +5022,84 @@ func (s *ListInboundRoutingOutcomesOKHeaders) SetResponse(val []InboundRoutingOu
 
 func (*ListInboundRoutingOutcomesOKHeaders) listInboundRoutingOutcomesRes() {}
 
+// ListInvitesOKHeaders wraps []Invite with response headers.
+type ListInvitesOKHeaders struct {
+	XNextPageToken OptString
+	XTraceID       OptString
+	Response       []Invite
+}
+
+// GetXNextPageToken returns the value of XNextPageToken.
+func (s *ListInvitesOKHeaders) GetXNextPageToken() OptString {
+	return s.XNextPageToken
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *ListInvitesOKHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *ListInvitesOKHeaders) GetResponse() []Invite {
+	return s.Response
+}
+
+// SetXNextPageToken sets the value of XNextPageToken.
+func (s *ListInvitesOKHeaders) SetXNextPageToken(val OptString) {
+	s.XNextPageToken = val
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *ListInvitesOKHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ListInvitesOKHeaders) SetResponse(val []Invite) {
+	s.Response = val
+}
+
+func (*ListInvitesOKHeaders) listInvitesRes() {}
+
+// ListListenerCredentialsOKHeaders wraps []ListenerCredential with response headers.
+type ListListenerCredentialsOKHeaders struct {
+	XNextPageToken OptString
+	XTraceID       OptString
+	Response       []ListenerCredential
+}
+
+// GetXNextPageToken returns the value of XNextPageToken.
+func (s *ListListenerCredentialsOKHeaders) GetXNextPageToken() OptString {
+	return s.XNextPageToken
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *ListListenerCredentialsOKHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *ListListenerCredentialsOKHeaders) GetResponse() []ListenerCredential {
+	return s.Response
+}
+
+// SetXNextPageToken sets the value of XNextPageToken.
+func (s *ListListenerCredentialsOKHeaders) SetXNextPageToken(val OptString) {
+	s.XNextPageToken = val
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *ListListenerCredentialsOKHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ListListenerCredentialsOKHeaders) SetResponse(val []ListenerCredential) {
+	s.Response = val
+}
+
+func (*ListListenerCredentialsOKHeaders) listListenerCredentialsRes() {}
+
 // ListListenerScriptRevisionsOKHeaders wraps []ScriptRevisionSummary with response headers.
 type ListListenerScriptRevisionsOKHeaders struct {
 	XNextPageToken OptString
@@ -7164,6 +5177,45 @@ func (s *ListListenersOKHeaders) SetResponse(val []Listener) {
 }
 
 func (*ListListenersOKHeaders) listListenersRes() {}
+
+// ListMembersOKHeaders wraps []Member with response headers.
+type ListMembersOKHeaders struct {
+	XNextPageToken OptString
+	XTraceID       OptString
+	Response       []Member
+}
+
+// GetXNextPageToken returns the value of XNextPageToken.
+func (s *ListMembersOKHeaders) GetXNextPageToken() OptString {
+	return s.XNextPageToken
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *ListMembersOKHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *ListMembersOKHeaders) GetResponse() []Member {
+	return s.Response
+}
+
+// SetXNextPageToken sets the value of XNextPageToken.
+func (s *ListMembersOKHeaders) SetXNextPageToken(val OptString) {
+	s.XNextPageToken = val
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *ListMembersOKHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ListMembersOKHeaders) SetResponse(val []Member) {
+	s.Response = val
+}
+
+func (*ListMembersOKHeaders) listMembersRes() {}
 
 // ListRecipientSetMembersOKHeaders wraps []RecipientSetMember with response headers.
 type ListRecipientSetMembersOKHeaders struct {
@@ -7509,106 +5561,6 @@ func (s *ListTenantDedicatedIPPoolsOKHeaders) SetResponse(val []TenantDedicatedI
 
 func (*ListTenantDedicatedIPPoolsOKHeaders) listTenantDedicatedIPPoolsRes() {}
 
-// ListTenantDeliverabilityFindingsOKHeaders wraps []TenantAbuseFindingSummary with response headers.
-type ListTenantDeliverabilityFindingsOKHeaders struct {
-	XNextPageToken OptString
-	XTraceID       OptString
-	Response       []TenantAbuseFindingSummary
-}
-
-// GetXNextPageToken returns the value of XNextPageToken.
-func (s *ListTenantDeliverabilityFindingsOKHeaders) GetXNextPageToken() OptString {
-	return s.XNextPageToken
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *ListTenantDeliverabilityFindingsOKHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *ListTenantDeliverabilityFindingsOKHeaders) GetResponse() []TenantAbuseFindingSummary {
-	return s.Response
-}
-
-// SetXNextPageToken sets the value of XNextPageToken.
-func (s *ListTenantDeliverabilityFindingsOKHeaders) SetXNextPageToken(val OptString) {
-	s.XNextPageToken = val
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *ListTenantDeliverabilityFindingsOKHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ListTenantDeliverabilityFindingsOKHeaders) SetResponse(val []TenantAbuseFindingSummary) {
-	s.Response = val
-}
-
-func (*ListTenantDeliverabilityFindingsOKHeaders) listTenantDeliverabilityFindingsRes() {}
-
-// ListTenantIdentityProvidersOKHeaders wraps []TenantIdentityProvider with response headers.
-type ListTenantIdentityProvidersOKHeaders struct {
-	XLastPageToken     OptString
-	XNextPageToken     OptString
-	XPreviousPageToken OptString
-	XTraceID           OptString
-	Response           []TenantIdentityProvider
-}
-
-// GetXLastPageToken returns the value of XLastPageToken.
-func (s *ListTenantIdentityProvidersOKHeaders) GetXLastPageToken() OptString {
-	return s.XLastPageToken
-}
-
-// GetXNextPageToken returns the value of XNextPageToken.
-func (s *ListTenantIdentityProvidersOKHeaders) GetXNextPageToken() OptString {
-	return s.XNextPageToken
-}
-
-// GetXPreviousPageToken returns the value of XPreviousPageToken.
-func (s *ListTenantIdentityProvidersOKHeaders) GetXPreviousPageToken() OptString {
-	return s.XPreviousPageToken
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *ListTenantIdentityProvidersOKHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *ListTenantIdentityProvidersOKHeaders) GetResponse() []TenantIdentityProvider {
-	return s.Response
-}
-
-// SetXLastPageToken sets the value of XLastPageToken.
-func (s *ListTenantIdentityProvidersOKHeaders) SetXLastPageToken(val OptString) {
-	s.XLastPageToken = val
-}
-
-// SetXNextPageToken sets the value of XNextPageToken.
-func (s *ListTenantIdentityProvidersOKHeaders) SetXNextPageToken(val OptString) {
-	s.XNextPageToken = val
-}
-
-// SetXPreviousPageToken sets the value of XPreviousPageToken.
-func (s *ListTenantIdentityProvidersOKHeaders) SetXPreviousPageToken(val OptString) {
-	s.XPreviousPageToken = val
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *ListTenantIdentityProvidersOKHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ListTenantIdentityProvidersOKHeaders) SetResponse(val []TenantIdentityProvider) {
-	s.Response = val
-}
-
-func (*ListTenantIdentityProvidersOKHeaders) listTenantIdentityProvidersRes() {}
-
 // ListTenantSuppressionsOKHeaders wraps []TenantSuppression with response headers.
 type ListTenantSuppressionsOKHeaders struct {
 	XLastPageToken     OptString
@@ -7824,6 +5776,54 @@ func (s *Listener) SetActiveScriptRevisionID(val OptUUID) {
 // SetScriptBodyAccess sets the value of ScriptBodyAccess.
 func (s *Listener) SetScriptBodyAccess(val bool) {
 	s.ScriptBodyAccess = val
+}
+
+// Ref: #/ListenerCredential
+type ListenerCredential struct {
+	ID         uuid.UUID `json:"id"`
+	TenantID   uuid.UUID `json:"tenant_id"`
+	ListenerID uuid.UUID `json:"listener_id"`
+	Username   string    `json:"username"`
+}
+
+// GetID returns the value of ID.
+func (s *ListenerCredential) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetTenantID returns the value of TenantID.
+func (s *ListenerCredential) GetTenantID() uuid.UUID {
+	return s.TenantID
+}
+
+// GetListenerID returns the value of ListenerID.
+func (s *ListenerCredential) GetListenerID() uuid.UUID {
+	return s.ListenerID
+}
+
+// GetUsername returns the value of Username.
+func (s *ListenerCredential) GetUsername() string {
+	return s.Username
+}
+
+// SetID sets the value of ID.
+func (s *ListenerCredential) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetTenantID sets the value of TenantID.
+func (s *ListenerCredential) SetTenantID(val uuid.UUID) {
+	s.TenantID = val
+}
+
+// SetListenerID sets the value of ListenerID.
+func (s *ListenerCredential) SetListenerID(val uuid.UUID) {
+	s.ListenerID = val
+}
+
+// SetUsername sets the value of Username.
+func (s *ListenerCredential) SetUsername(val string) {
+	s.Username = val
 }
 
 // ListenerHeaders wraps Listener with response headers.
@@ -8145,6 +6145,99 @@ func (s *ListenerType) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+// LockedHeaders wraps Problem with response headers.
+type LockedHeaders struct {
+	XTraceID OptString
+	Response Problem
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *LockedHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *LockedHeaders) GetResponse() Problem {
+	return s.Response
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *LockedHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *LockedHeaders) SetResponse(val Problem) {
+	s.Response = val
+}
+
+func (*LockedHeaders) addRecipientSetMemberRes()                  {}
+func (*LockedHeaders) batchAddRecipientSetMembersRes()            {}
+func (*LockedHeaders) batchDeleteRecipientSetMembersRes()         {}
+func (*LockedHeaders) confirmInviteRes()                          {}
+func (*LockedHeaders) createAPITokenRes()                         {}
+func (*LockedHeaders) createAutoReplyTemplateRes()                {}
+func (*LockedHeaders) createDomainRes()                           {}
+func (*LockedHeaders) createInboundRouteRes()                     {}
+func (*LockedHeaders) createInviteRes()                           {}
+func (*LockedHeaders) createListenerCredentialRes()               {}
+func (*LockedHeaders) createListenerRes()                         {}
+func (*LockedHeaders) createListenerScriptRevisionRes()           {}
+func (*LockedHeaders) createRecipientSetRes()                     {}
+func (*LockedHeaders) createSMTPForwardDestinationRes()           {}
+func (*LockedHeaders) createSMTPRelayRes()                        {}
+func (*LockedHeaders) createStorageIntegrationRes()               {}
+func (*LockedHeaders) createTenantSuppressionRes()                {}
+func (*LockedHeaders) createWebhookEndpointRes()                  {}
+func (*LockedHeaders) deleteAutoReplyTemplateRes()                {}
+func (*LockedHeaders) deleteDomainRes()                           {}
+func (*LockedHeaders) deleteInboundRouteRes()                     {}
+func (*LockedHeaders) deleteListenerCredentialRes()               {}
+func (*LockedHeaders) deleteListenerMTARateLimitOverrideRes()     {}
+func (*LockedHeaders) deleteListenerRes()                         {}
+func (*LockedHeaders) deleteListenerScriptRes()                   {}
+func (*LockedHeaders) deleteMemberRes()                           {}
+func (*LockedHeaders) deleteRecipientSetMemberRes()               {}
+func (*LockedHeaders) deleteRecipientSetRes()                     {}
+func (*LockedHeaders) deleteSMTPForwardDestinationRes()           {}
+func (*LockedHeaders) deleteSMTPRelayRes()                        {}
+func (*LockedHeaders) deleteStorageIntegrationRes()               {}
+func (*LockedHeaders) deleteTenantMTARateLimitOverrideRes()       {}
+func (*LockedHeaders) deleteTenantSuppressionRes()                {}
+func (*LockedHeaders) deleteWebhookEndpointCredentialRes()        {}
+func (*LockedHeaders) deleteWebhookEndpointRes()                  {}
+func (*LockedHeaders) exportListenerScriptRes()                   {}
+func (*LockedHeaders) listConnectedAppsRes()                      {}
+func (*LockedHeaders) publishListenerScriptRevisionRes()          {}
+func (*LockedHeaders) putListenerMTARateLimitOverrideRes()        {}
+func (*LockedHeaders) putTenantMTARateLimitOverrideRes()          {}
+func (*LockedHeaders) replaceDomainRes()                          {}
+func (*LockedHeaders) replaceMemberRes()                          {}
+func (*LockedHeaders) replaceSendingDomainPolicyRes()             {}
+func (*LockedHeaders) revokeAPITokenRes()                         {}
+func (*LockedHeaders) revokeConnectedAppRes()                     {}
+func (*LockedHeaders) revokeInviteRes()                           {}
+func (*LockedHeaders) rollbackListenerScriptRes()                 {}
+func (*LockedHeaders) rotateWebhookEndpointSecretRes()            {}
+func (*LockedHeaders) sendSMTPForwardDestinationVerificationRes() {}
+func (*LockedHeaders) setAutoReplyTemplateActiveRes()             {}
+func (*LockedHeaders) setSMTPRelayActiveRes()                     {}
+func (*LockedHeaders) setStorageIntegrationActiveRes()            {}
+func (*LockedHeaders) setWebhookEndpointActiveRes()               {}
+func (*LockedHeaders) setWebhookEndpointCredentialRes()           {}
+func (*LockedHeaders) simulateListenerScriptRevisionRes()         {}
+func (*LockedHeaders) updateAutoReplyTemplateRes()                {}
+func (*LockedHeaders) updateInboundRouteRes()                     {}
+func (*LockedHeaders) updateListenerNotificationsRes()            {}
+func (*LockedHeaders) updateListenerRes()                         {}
+func (*LockedHeaders) updateListenerRspamdScanningRes()           {}
+func (*LockedHeaders) updateListenerScriptBodyAccessRes()         {}
+func (*LockedHeaders) updateRecipientSetRes()                     {}
+func (*LockedHeaders) updateSMTPRelayRes()                        {}
+func (*LockedHeaders) updateStorageIntegrationRes()               {}
+func (*LockedHeaders) updateTenantSuppressionRes()                {}
+func (*LockedHeaders) updateWebhookEndpointRes()                  {}
 
 // Ref: #/MTARateLimitOverride
 type MTARateLimitOverride struct {
@@ -8801,7 +6894,7 @@ const (
 	MailAnalyticsBreakdownDimensionDirection                MailAnalyticsBreakdownDimension = "direction"
 	MailAnalyticsBreakdownDimensionStream                   MailAnalyticsBreakdownDimension = "stream"
 	MailAnalyticsBreakdownDimensionChannel                  MailAnalyticsBreakdownDimension = "channel"
-	MailAnalyticsBreakdownDimensionBillableMetric           MailAnalyticsBreakdownDimension = "billable_metric"
+	MailAnalyticsBreakdownDimensionUsageMetric              MailAnalyticsBreakdownDimension = "usage_metric"
 	MailAnalyticsBreakdownDimensionOutcome                  MailAnalyticsBreakdownDimension = "outcome"
 	MailAnalyticsBreakdownDimensionSMTPResponseClass        MailAnalyticsBreakdownDimension = "smtp_response_class"
 	MailAnalyticsBreakdownDimensionSMTPStatusCode           MailAnalyticsBreakdownDimension = "smtp_status_code"
@@ -8826,7 +6919,7 @@ func (MailAnalyticsBreakdownDimension) AllValues() []MailAnalyticsBreakdownDimen
 		MailAnalyticsBreakdownDimensionDirection,
 		MailAnalyticsBreakdownDimensionStream,
 		MailAnalyticsBreakdownDimensionChannel,
-		MailAnalyticsBreakdownDimensionBillableMetric,
+		MailAnalyticsBreakdownDimensionUsageMetric,
 		MailAnalyticsBreakdownDimensionOutcome,
 		MailAnalyticsBreakdownDimensionSMTPResponseClass,
 		MailAnalyticsBreakdownDimensionSMTPStatusCode,
@@ -8857,7 +6950,7 @@ func (s MailAnalyticsBreakdownDimension) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case MailAnalyticsBreakdownDimensionChannel:
 		return []byte(s), nil
-	case MailAnalyticsBreakdownDimensionBillableMetric:
+	case MailAnalyticsBreakdownDimensionUsageMetric:
 		return []byte(s), nil
 	case MailAnalyticsBreakdownDimensionOutcome:
 		return []byte(s), nil
@@ -8910,8 +7003,8 @@ func (s *MailAnalyticsBreakdownDimension) UnmarshalText(data []byte) error {
 	case MailAnalyticsBreakdownDimensionChannel:
 		*s = MailAnalyticsBreakdownDimensionChannel
 		return nil
-	case MailAnalyticsBreakdownDimensionBillableMetric:
-		*s = MailAnalyticsBreakdownDimensionBillableMetric
+	case MailAnalyticsBreakdownDimensionUsageMetric:
+		*s = MailAnalyticsBreakdownDimensionUsageMetric
 		return nil
 	case MailAnalyticsBreakdownDimensionOutcome:
 		*s = MailAnalyticsBreakdownDimensionOutcome
@@ -9090,7 +7183,7 @@ type MailAnalyticsBreakdownMetric string
 const (
 	MailAnalyticsBreakdownMetricEgressTasks             MailAnalyticsBreakdownMetric = "egress_tasks"
 	MailAnalyticsBreakdownMetricDataBytes               MailAnalyticsBreakdownMetric = "data_bytes"
-	MailAnalyticsBreakdownMetricBillableUnits           MailAnalyticsBreakdownMetric = "billable_units"
+	MailAnalyticsBreakdownMetricUsageUnits              MailAnalyticsBreakdownMetric = "usage_units"
 	MailAnalyticsBreakdownMetricTerminalTasks           MailAnalyticsBreakdownMetric = "terminal_tasks"
 	MailAnalyticsBreakdownMetricSucceededTasks          MailAnalyticsBreakdownMetric = "succeeded_tasks"
 	MailAnalyticsBreakdownMetricFailedTasks             MailAnalyticsBreakdownMetric = "failed_tasks"
@@ -9112,7 +7205,7 @@ func (MailAnalyticsBreakdownMetric) AllValues() []MailAnalyticsBreakdownMetric {
 	return []MailAnalyticsBreakdownMetric{
 		MailAnalyticsBreakdownMetricEgressTasks,
 		MailAnalyticsBreakdownMetricDataBytes,
-		MailAnalyticsBreakdownMetricBillableUnits,
+		MailAnalyticsBreakdownMetricUsageUnits,
 		MailAnalyticsBreakdownMetricTerminalTasks,
 		MailAnalyticsBreakdownMetricSucceededTasks,
 		MailAnalyticsBreakdownMetricFailedTasks,
@@ -9137,7 +7230,7 @@ func (s MailAnalyticsBreakdownMetric) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case MailAnalyticsBreakdownMetricDataBytes:
 		return []byte(s), nil
-	case MailAnalyticsBreakdownMetricBillableUnits:
+	case MailAnalyticsBreakdownMetricUsageUnits:
 		return []byte(s), nil
 	case MailAnalyticsBreakdownMetricTerminalTasks:
 		return []byte(s), nil
@@ -9181,8 +7274,8 @@ func (s *MailAnalyticsBreakdownMetric) UnmarshalText(data []byte) error {
 	case MailAnalyticsBreakdownMetricDataBytes:
 		*s = MailAnalyticsBreakdownMetricDataBytes
 		return nil
-	case MailAnalyticsBreakdownMetricBillableUnits:
-		*s = MailAnalyticsBreakdownMetricBillableUnits
+	case MailAnalyticsBreakdownMetricUsageUnits:
+		*s = MailAnalyticsBreakdownMetricUsageUnits
 		return nil
 	case MailAnalyticsBreakdownMetricTerminalTasks:
 		*s = MailAnalyticsBreakdownMetricTerminalTasks
@@ -10964,8 +9057,9 @@ type MailAnalyticsMetrics struct {
 	EgressTasks int64 `json:"egress_tasks"`
 	// Bytes recorded on egress task-created facts.
 	DataBytes int64 `json:"data_bytes"`
-	// Billable units carried by ledger facts in the interval.
-	BillableUnits       int64                         `json:"billable_units"`
+	// Usage units carried by egress-task-created ledger facts in the interval. Acceptance scan units are
+	// not included.
+	UsageUnits          int64                         `json:"usage_units"`
 	TerminalOutcomes    MailAnalyticsTerminalOutcomes `json:"terminal_outcomes"`
 	DeliverySuccessRate MailAnalyticsRate             `json:"delivery_success_rate"`
 	SMTPResponses       MailAnalyticsSMTPResponses    `json:"smtp_responses"`
@@ -10988,9 +9082,9 @@ func (s *MailAnalyticsMetrics) GetDataBytes() int64 {
 	return s.DataBytes
 }
 
-// GetBillableUnits returns the value of BillableUnits.
-func (s *MailAnalyticsMetrics) GetBillableUnits() int64 {
-	return s.BillableUnits
+// GetUsageUnits returns the value of UsageUnits.
+func (s *MailAnalyticsMetrics) GetUsageUnits() int64 {
+	return s.UsageUnits
 }
 
 // GetTerminalOutcomes returns the value of TerminalOutcomes.
@@ -11033,9 +9127,9 @@ func (s *MailAnalyticsMetrics) SetDataBytes(val int64) {
 	s.DataBytes = val
 }
 
-// SetBillableUnits sets the value of BillableUnits.
-func (s *MailAnalyticsMetrics) SetBillableUnits(val int64) {
-	s.BillableUnits = val
+// SetUsageUnits sets the value of UsageUnits.
+func (s *MailAnalyticsMetrics) SetUsageUnits(val int64) {
+	s.UsageUnits = val
 }
 
 // SetTerminalOutcomes sets the value of TerminalOutcomes.
@@ -12117,6 +10211,145 @@ func (s *MaskedTemplateField) SetLength(val int) {
 	s.Length = val
 }
 
+// Ref: #/Member
+type Member struct {
+	UserID      uuid.UUID  `json:"user_id"`
+	DisplayName string     `json:"display_name"`
+	Email       OptString  `json:"email"`
+	Role        MemberRole `json:"role"`
+	JoinedAt    time.Time  `json:"joined_at"`
+}
+
+// GetUserID returns the value of UserID.
+func (s *Member) GetUserID() uuid.UUID {
+	return s.UserID
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *Member) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetEmail returns the value of Email.
+func (s *Member) GetEmail() OptString {
+	return s.Email
+}
+
+// GetRole returns the value of Role.
+func (s *Member) GetRole() MemberRole {
+	return s.Role
+}
+
+// GetJoinedAt returns the value of JoinedAt.
+func (s *Member) GetJoinedAt() time.Time {
+	return s.JoinedAt
+}
+
+// SetUserID sets the value of UserID.
+func (s *Member) SetUserID(val uuid.UUID) {
+	s.UserID = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *Member) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetEmail sets the value of Email.
+func (s *Member) SetEmail(val OptString) {
+	s.Email = val
+}
+
+// SetRole sets the value of Role.
+func (s *Member) SetRole(val MemberRole) {
+	s.Role = val
+}
+
+// SetJoinedAt sets the value of JoinedAt.
+func (s *Member) SetJoinedAt(val time.Time) {
+	s.JoinedAt = val
+}
+
+// MemberHeaders wraps Member with response headers.
+type MemberHeaders struct {
+	XTraceID OptString
+	Response Member
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *MemberHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *MemberHeaders) GetResponse() Member {
+	return s.Response
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *MemberHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *MemberHeaders) SetResponse(val Member) {
+	s.Response = val
+}
+
+func (*MemberHeaders) confirmInviteRes() {}
+func (*MemberHeaders) replaceMemberRes() {}
+
+// Owner manages members and closes the workspace; admin has every other permission and invites and
+// removes members who are not owners; operator configures mail (docs/design/identity.md).
+// Ref: #/MemberRole
+type MemberRole string
+
+const (
+	MemberRoleOwner    MemberRole = "owner"
+	MemberRoleAdmin    MemberRole = "admin"
+	MemberRoleOperator MemberRole = "operator"
+)
+
+// AllValues returns all MemberRole values.
+func (MemberRole) AllValues() []MemberRole {
+	return []MemberRole{
+		MemberRoleOwner,
+		MemberRoleAdmin,
+		MemberRoleOperator,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MemberRole) MarshalText() ([]byte, error) {
+	switch s {
+	case MemberRoleOwner:
+		return []byte(s), nil
+	case MemberRoleAdmin:
+		return []byte(s), nil
+	case MemberRoleOperator:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MemberRole) UnmarshalText(data []byte) error {
+	switch MemberRole(data) {
+	case MemberRoleOwner:
+		*s = MemberRoleOwner
+		return nil
+	case MemberRoleAdmin:
+		*s = MemberRoleAdmin
+		return nil
+	case MemberRoleOperator:
+		*s = MemberRoleOperator
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // NewNilDateTime returns new NilDateTime with value set to v.
 func NewNilDateTime(v time.Time) NilDateTime {
 	return NilDateTime{
@@ -12344,8 +10577,6 @@ func (o NilSuppressionReason) Or(d SuppressionReason) SuppressionReason {
 
 type NonNegativeInt64 int64
 
-type NonNegativeNumber float64
-
 // NotFoundHeaders wraps Problem with response headers.
 type NotFoundHeaders struct {
 	XTraceID OptString
@@ -12372,142 +10603,127 @@ func (s *NotFoundHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*NotFoundHeaders) addRecipientSetMemberRes()                              {}
-func (*NotFoundHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*NotFoundHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*NotFoundHeaders) claimTenantIdentityAccessRes()                          {}
-func (*NotFoundHeaders) createAPIKeyRes()                                       {}
-func (*NotFoundHeaders) createAutoReplyTemplateRes()                            {}
-func (*NotFoundHeaders) createConnectedAppRes()                                 {}
-func (*NotFoundHeaders) createDomainRes()                                       {}
-func (*NotFoundHeaders) createInboundRouteRes()                                 {}
-func (*NotFoundHeaders) createListenerRes()                                     {}
-func (*NotFoundHeaders) createListenerScriptRevisionRes()                       {}
-func (*NotFoundHeaders) createRecipientSetRes()                                 {}
-func (*NotFoundHeaders) createSMTPForwardDestinationRes()                       {}
-func (*NotFoundHeaders) createSMTPRelayRes()                                    {}
-func (*NotFoundHeaders) createStorageIntegrationRes()                           {}
-func (*NotFoundHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*NotFoundHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*NotFoundHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*NotFoundHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*NotFoundHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*NotFoundHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*NotFoundHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*NotFoundHeaders) createTenantIdentityProviderRes()                       {}
-func (*NotFoundHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*NotFoundHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*NotFoundHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*NotFoundHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*NotFoundHeaders) createTenantSuppressionRes()                            {}
-func (*NotFoundHeaders) createWebhookEndpointRes()                              {}
-func (*NotFoundHeaders) deleteAPIKeyRes()                                       {}
-func (*NotFoundHeaders) deleteAutoReplyTemplateRes()                            {}
-func (*NotFoundHeaders) deleteDomainRes()                                       {}
-func (*NotFoundHeaders) deleteInboundRouteRes()                                 {}
-func (*NotFoundHeaders) deleteListenerMTARateLimitOverrideRes()                 {}
-func (*NotFoundHeaders) deleteListenerRes()                                     {}
-func (*NotFoundHeaders) deleteListenerScriptRes()                               {}
-func (*NotFoundHeaders) deleteRecipientSetMemberRes()                           {}
-func (*NotFoundHeaders) deleteRecipientSetRes()                                 {}
-func (*NotFoundHeaders) deleteSMTPForwardDestinationRes()                       {}
-func (*NotFoundHeaders) deleteSMTPRelayRes()                                    {}
-func (*NotFoundHeaders) deleteStorageIntegrationRes()                           {}
-func (*NotFoundHeaders) deleteTenantIdentityProviderRes()                       {}
-func (*NotFoundHeaders) deleteTenantMTARateLimitOverrideRes()                   {}
-func (*NotFoundHeaders) deleteTenantSuppressionRes()                            {}
-func (*NotFoundHeaders) deleteWebhookEndpointCredentialRes()                    {}
-func (*NotFoundHeaders) deleteWebhookEndpointRes()                              {}
-func (*NotFoundHeaders) exportListenerScriptRes()                               {}
-func (*NotFoundHeaders) getAutoReplyTemplateByRefRes()                          {}
-func (*NotFoundHeaders) getAutoReplyTemplateContentRes()                        {}
-func (*NotFoundHeaders) getAutoReplyTemplateRes()                               {}
-func (*NotFoundHeaders) getConnectedAppAuthorizationRequestRes()                {}
-func (*NotFoundHeaders) getConnectedAppDeviceAuthorizationRes()                 {}
-func (*NotFoundHeaders) getConnectedAppRes()                                    {}
-func (*NotFoundHeaders) getDomainRes()                                          {}
-func (*NotFoundHeaders) getInboundRouteRes()                                    {}
-func (*NotFoundHeaders) getListenerMTARateLimitOverrideRes()                    {}
-func (*NotFoundHeaders) getListenerNotificationsRes()                           {}
-func (*NotFoundHeaders) getListenerRes()                                        {}
-func (*NotFoundHeaders) getListenerScriptRes()                                  {}
-func (*NotFoundHeaders) getListenerScriptRevisionRes()                          {}
-func (*NotFoundHeaders) getMailAnalyticsActivityHeatmapRes()                    {}
-func (*NotFoundHeaders) getMailAnalyticsBreakdownRes()                          {}
-func (*NotFoundHeaders) getMailAnalyticsComparisonRes()                         {}
-func (*NotFoundHeaders) getMailAnalyticsDomainLifecycleRes()                    {}
-func (*NotFoundHeaders) getMailAnalyticsLifecycleRes()                          {}
-func (*NotFoundHeaders) getMailAnalyticsListenerOverviewRes()                   {}
-func (*NotFoundHeaders) getMailAnalyticsOverviewRes()                           {}
-func (*NotFoundHeaders) getMailAnalyticsSeriesRes()                             {}
-func (*NotFoundHeaders) getMailAnalyticsTaskSizeStatisticsRes()                 {}
-func (*NotFoundHeaders) getRecipientSetRes()                                    {}
-func (*NotFoundHeaders) getSMTPForwardDestinationByRefRes()                     {}
-func (*NotFoundHeaders) getSMTPForwardDestinationRes()                          {}
-func (*NotFoundHeaders) getSMTPRelayByRefRes()                                  {}
-func (*NotFoundHeaders) getSMTPRelayRes()                                       {}
-func (*NotFoundHeaders) getSendingDomainPolicyRes()                             {}
-func (*NotFoundHeaders) getStorageIntegrationByRefRes()                         {}
-func (*NotFoundHeaders) getStorageIntegrationRes()                              {}
-func (*NotFoundHeaders) getTenantIdentityProviderRes()                          {}
-func (*NotFoundHeaders) getTenantIdentityProvisioningRes()                      {}
-func (*NotFoundHeaders) getTenantMTARateLimitOverrideRes()                      {}
-func (*NotFoundHeaders) getTenantOutboundPauseRes()                             {}
-func (*NotFoundHeaders) getTenantQuotasRes()                                    {}
-func (*NotFoundHeaders) getTenantReputationRes()                                {}
-func (*NotFoundHeaders) getTenantRes()                                          {}
-func (*NotFoundHeaders) getTenantSuppressionRes()                               {}
-func (*NotFoundHeaders) getWebhookEndpointByRefRes()                            {}
-func (*NotFoundHeaders) getWebhookEndpointRes()                                 {}
-func (*NotFoundHeaders) listAPIKeysRes()                                        {}
-func (*NotFoundHeaders) listAuditLogRes()                                       {}
-func (*NotFoundHeaders) listAutoReplyTemplatesRes()                             {}
-func (*NotFoundHeaders) listConnectedAppsRes()                                  {}
-func (*NotFoundHeaders) listDomainListenerGrantsRes()                           {}
-func (*NotFoundHeaders) listDomainsRes()                                        {}
-func (*NotFoundHeaders) listInboundRoutesRes()                                  {}
-func (*NotFoundHeaders) listInboundRoutingOutcomesRes()                         {}
-func (*NotFoundHeaders) listListenerScriptRevisionsRes()                        {}
-func (*NotFoundHeaders) listListenersRes()                                      {}
-func (*NotFoundHeaders) listRecipientSetMembersRes()                            {}
-func (*NotFoundHeaders) listRecipientSetsRes()                                  {}
-func (*NotFoundHeaders) listSMTPForwardDestinationsRes()                        {}
-func (*NotFoundHeaders) listSMTPRelaysRes()                                     {}
-func (*NotFoundHeaders) listStorageIntegrationsRes()                            {}
-func (*NotFoundHeaders) listTenantDedicatedIPPoolsRes()                         {}
-func (*NotFoundHeaders) listTenantDeliverabilityFindingsRes()                   {}
-func (*NotFoundHeaders) listTenantIdentityProvidersRes()                        {}
-func (*NotFoundHeaders) listTenantSuppressionsRes()                             {}
-func (*NotFoundHeaders) listWebhookEndpointsRes()                               {}
-func (*NotFoundHeaders) publishListenerScriptRevisionRes()                      {}
-func (*NotFoundHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*NotFoundHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*NotFoundHeaders) replaceDomainRes()                                      {}
-func (*NotFoundHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*NotFoundHeaders) revokeConnectedAppRes()                                 {}
-func (*NotFoundHeaders) rollbackListenerScriptRes()                             {}
-func (*NotFoundHeaders) rotateWebhookEndpointSecretRes()                        {}
-func (*NotFoundHeaders) searchTenantResourcesRes()                              {}
-func (*NotFoundHeaders) sendSMTPForwardDestinationVerificationRes()             {}
-func (*NotFoundHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*NotFoundHeaders) setSMTPRelayActiveRes()                                 {}
-func (*NotFoundHeaders) setStorageIntegrationActiveRes()                        {}
-func (*NotFoundHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*NotFoundHeaders) setWebhookEndpointActiveRes()                           {}
-func (*NotFoundHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*NotFoundHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*NotFoundHeaders) updateAutoReplyTemplateRes()                            {}
-func (*NotFoundHeaders) updateInboundRouteRes()                                 {}
-func (*NotFoundHeaders) updateListenerNotificationsRes()                        {}
-func (*NotFoundHeaders) updateListenerRes()                                     {}
-func (*NotFoundHeaders) updateListenerRspamdScanningRes()                       {}
-func (*NotFoundHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*NotFoundHeaders) updateRecipientSetRes()                                 {}
-func (*NotFoundHeaders) updateSMTPRelayRes()                                    {}
-func (*NotFoundHeaders) updateStorageIntegrationRes()                           {}
-func (*NotFoundHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*NotFoundHeaders) updateTenantSuppressionRes()                            {}
-func (*NotFoundHeaders) updateWebhookEndpointRes()                              {}
+func (*NotFoundHeaders) addRecipientSetMemberRes()                  {}
+func (*NotFoundHeaders) batchAddRecipientSetMembersRes()            {}
+func (*NotFoundHeaders) batchDeleteRecipientSetMembersRes()         {}
+func (*NotFoundHeaders) confirmInviteRes()                          {}
+func (*NotFoundHeaders) createAPITokenRes()                         {}
+func (*NotFoundHeaders) createAutoReplyTemplateRes()                {}
+func (*NotFoundHeaders) createDomainRes()                           {}
+func (*NotFoundHeaders) createInboundRouteRes()                     {}
+func (*NotFoundHeaders) createInviteRes()                           {}
+func (*NotFoundHeaders) createListenerCredentialRes()               {}
+func (*NotFoundHeaders) createListenerRes()                         {}
+func (*NotFoundHeaders) createListenerScriptRevisionRes()           {}
+func (*NotFoundHeaders) createRecipientSetRes()                     {}
+func (*NotFoundHeaders) createSMTPForwardDestinationRes()           {}
+func (*NotFoundHeaders) createSMTPRelayRes()                        {}
+func (*NotFoundHeaders) createStorageIntegrationRes()               {}
+func (*NotFoundHeaders) createTenantSuppressionRes()                {}
+func (*NotFoundHeaders) createWebhookEndpointRes()                  {}
+func (*NotFoundHeaders) deleteAutoReplyTemplateRes()                {}
+func (*NotFoundHeaders) deleteDomainRes()                           {}
+func (*NotFoundHeaders) deleteInboundRouteRes()                     {}
+func (*NotFoundHeaders) deleteListenerCredentialRes()               {}
+func (*NotFoundHeaders) deleteListenerMTARateLimitOverrideRes()     {}
+func (*NotFoundHeaders) deleteListenerRes()                         {}
+func (*NotFoundHeaders) deleteListenerScriptRes()                   {}
+func (*NotFoundHeaders) deleteMemberRes()                           {}
+func (*NotFoundHeaders) deleteRecipientSetMemberRes()               {}
+func (*NotFoundHeaders) deleteRecipientSetRes()                     {}
+func (*NotFoundHeaders) deleteSMTPForwardDestinationRes()           {}
+func (*NotFoundHeaders) deleteSMTPRelayRes()                        {}
+func (*NotFoundHeaders) deleteStorageIntegrationRes()               {}
+func (*NotFoundHeaders) deleteTenantMTARateLimitOverrideRes()       {}
+func (*NotFoundHeaders) deleteTenantSuppressionRes()                {}
+func (*NotFoundHeaders) deleteWebhookEndpointCredentialRes()        {}
+func (*NotFoundHeaders) deleteWebhookEndpointRes()                  {}
+func (*NotFoundHeaders) exportListenerScriptRes()                   {}
+func (*NotFoundHeaders) getAutoReplyTemplateByRefRes()              {}
+func (*NotFoundHeaders) getAutoReplyTemplateContentRes()            {}
+func (*NotFoundHeaders) getAutoReplyTemplateRes()                   {}
+func (*NotFoundHeaders) getDomainRes()                              {}
+func (*NotFoundHeaders) getInboundRouteRes()                        {}
+func (*NotFoundHeaders) getListenerMTARateLimitOverrideRes()        {}
+func (*NotFoundHeaders) getListenerNotificationsRes()               {}
+func (*NotFoundHeaders) getListenerRes()                            {}
+func (*NotFoundHeaders) getListenerScriptRes()                      {}
+func (*NotFoundHeaders) getListenerScriptRevisionRes()              {}
+func (*NotFoundHeaders) getMailAnalyticsActivityHeatmapRes()        {}
+func (*NotFoundHeaders) getMailAnalyticsBreakdownRes()              {}
+func (*NotFoundHeaders) getMailAnalyticsComparisonRes()             {}
+func (*NotFoundHeaders) getMailAnalyticsDomainLifecycleRes()        {}
+func (*NotFoundHeaders) getMailAnalyticsLifecycleRes()              {}
+func (*NotFoundHeaders) getMailAnalyticsListenerOverviewRes()       {}
+func (*NotFoundHeaders) getMailAnalyticsOverviewRes()               {}
+func (*NotFoundHeaders) getMailAnalyticsSeriesRes()                 {}
+func (*NotFoundHeaders) getMailAnalyticsTaskSizeStatisticsRes()     {}
+func (*NotFoundHeaders) getRecipientSetRes()                        {}
+func (*NotFoundHeaders) getSMTPForwardDestinationByRefRes()         {}
+func (*NotFoundHeaders) getSMTPForwardDestinationRes()              {}
+func (*NotFoundHeaders) getSMTPRelayByRefRes()                      {}
+func (*NotFoundHeaders) getSMTPRelayRes()                           {}
+func (*NotFoundHeaders) getSendingDomainPolicyRes()                 {}
+func (*NotFoundHeaders) getStorageIntegrationByRefRes()             {}
+func (*NotFoundHeaders) getStorageIntegrationRes()                  {}
+func (*NotFoundHeaders) getTenantMTARateLimitOverrideRes()          {}
+func (*NotFoundHeaders) getTenantQuotasRes()                        {}
+func (*NotFoundHeaders) getTenantReputationRes()                    {}
+func (*NotFoundHeaders) getTenantRes()                              {}
+func (*NotFoundHeaders) getTenantSuppressionRes()                   {}
+func (*NotFoundHeaders) getWebhookEndpointByRefRes()                {}
+func (*NotFoundHeaders) getWebhookEndpointRes()                     {}
+func (*NotFoundHeaders) listAPITokensRes()                          {}
+func (*NotFoundHeaders) listAuditLogRes()                           {}
+func (*NotFoundHeaders) listAutoReplyTemplatesRes()                 {}
+func (*NotFoundHeaders) listConnectedAppsRes()                      {}
+func (*NotFoundHeaders) listDomainListenerGrantsRes()               {}
+func (*NotFoundHeaders) listDomainsRes()                            {}
+func (*NotFoundHeaders) listInboundRoutesRes()                      {}
+func (*NotFoundHeaders) listInboundRoutingOutcomesRes()             {}
+func (*NotFoundHeaders) listInvitesRes()                            {}
+func (*NotFoundHeaders) listListenerCredentialsRes()                {}
+func (*NotFoundHeaders) listListenerScriptRevisionsRes()            {}
+func (*NotFoundHeaders) listListenersRes()                          {}
+func (*NotFoundHeaders) listMembersRes()                            {}
+func (*NotFoundHeaders) listRecipientSetMembersRes()                {}
+func (*NotFoundHeaders) listRecipientSetsRes()                      {}
+func (*NotFoundHeaders) listSMTPForwardDestinationsRes()            {}
+func (*NotFoundHeaders) listSMTPRelaysRes()                         {}
+func (*NotFoundHeaders) listStorageIntegrationsRes()                {}
+func (*NotFoundHeaders) listTenantDedicatedIPPoolsRes()             {}
+func (*NotFoundHeaders) listTenantSuppressionsRes()                 {}
+func (*NotFoundHeaders) listWebhookEndpointsRes()                   {}
+func (*NotFoundHeaders) publishListenerScriptRevisionRes()          {}
+func (*NotFoundHeaders) putListenerMTARateLimitOverrideRes()        {}
+func (*NotFoundHeaders) putTenantMTARateLimitOverrideRes()          {}
+func (*NotFoundHeaders) replaceDomainRes()                          {}
+func (*NotFoundHeaders) replaceMemberRes()                          {}
+func (*NotFoundHeaders) replaceSendingDomainPolicyRes()             {}
+func (*NotFoundHeaders) revokeAPITokenRes()                         {}
+func (*NotFoundHeaders) revokeConnectedAppRes()                     {}
+func (*NotFoundHeaders) revokeInviteRes()                           {}
+func (*NotFoundHeaders) rollbackListenerScriptRes()                 {}
+func (*NotFoundHeaders) rotateWebhookEndpointSecretRes()            {}
+func (*NotFoundHeaders) searchTenantResourcesRes()                  {}
+func (*NotFoundHeaders) sendSMTPForwardDestinationVerificationRes() {}
+func (*NotFoundHeaders) setAutoReplyTemplateActiveRes()             {}
+func (*NotFoundHeaders) setSMTPRelayActiveRes()                     {}
+func (*NotFoundHeaders) setStorageIntegrationActiveRes()            {}
+func (*NotFoundHeaders) setWebhookEndpointActiveRes()               {}
+func (*NotFoundHeaders) setWebhookEndpointCredentialRes()           {}
+func (*NotFoundHeaders) simulateListenerScriptRevisionRes()         {}
+func (*NotFoundHeaders) updateAutoReplyTemplateRes()                {}
+func (*NotFoundHeaders) updateInboundRouteRes()                     {}
+func (*NotFoundHeaders) updateListenerNotificationsRes()            {}
+func (*NotFoundHeaders) updateListenerRes()                         {}
+func (*NotFoundHeaders) updateListenerRspamdScanningRes()           {}
+func (*NotFoundHeaders) updateListenerScriptBodyAccessRes()         {}
+func (*NotFoundHeaders) updateRecipientSetRes()                     {}
+func (*NotFoundHeaders) updateSMTPRelayRes()                        {}
+func (*NotFoundHeaders) updateStorageIntegrationRes()               {}
+func (*NotFoundHeaders) updateTenantSuppressionRes()                {}
+func (*NotFoundHeaders) updateWebhookEndpointRes()                  {}
 
 // NewOptBool returns new OptBool with value set to v.
 func NewOptBool(v bool) OptBool {
@@ -12549,236 +10765,6 @@ func (o OptBool) Get() (v bool, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptBool) Or(d bool) bool {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCreateTenantAzureADIdentityProviderRequestTenantType returns new OptCreateTenantAzureADIdentityProviderRequestTenantType with value set to v.
-func NewOptCreateTenantAzureADIdentityProviderRequestTenantType(v CreateTenantAzureADIdentityProviderRequestTenantType) OptCreateTenantAzureADIdentityProviderRequestTenantType {
-	return OptCreateTenantAzureADIdentityProviderRequestTenantType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCreateTenantAzureADIdentityProviderRequestTenantType is optional CreateTenantAzureADIdentityProviderRequestTenantType.
-type OptCreateTenantAzureADIdentityProviderRequestTenantType struct {
-	Value CreateTenantAzureADIdentityProviderRequestTenantType
-	Set   bool
-}
-
-// IsSet returns true if OptCreateTenantAzureADIdentityProviderRequestTenantType was set.
-func (o OptCreateTenantAzureADIdentityProviderRequestTenantType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCreateTenantAzureADIdentityProviderRequestTenantType) Reset() {
-	var v CreateTenantAzureADIdentityProviderRequestTenantType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCreateTenantAzureADIdentityProviderRequestTenantType) SetTo(v CreateTenantAzureADIdentityProviderRequestTenantType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCreateTenantAzureADIdentityProviderRequestTenantType) Get() (v CreateTenantAzureADIdentityProviderRequestTenantType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCreateTenantAzureADIdentityProviderRequestTenantType) Or(d CreateTenantAzureADIdentityProviderRequestTenantType) CreateTenantAzureADIdentityProviderRequestTenantType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCreateTenantIdentityProviderRequestProviderType returns new OptCreateTenantIdentityProviderRequestProviderType with value set to v.
-func NewOptCreateTenantIdentityProviderRequestProviderType(v CreateTenantIdentityProviderRequestProviderType) OptCreateTenantIdentityProviderRequestProviderType {
-	return OptCreateTenantIdentityProviderRequestProviderType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCreateTenantIdentityProviderRequestProviderType is optional CreateTenantIdentityProviderRequestProviderType.
-type OptCreateTenantIdentityProviderRequestProviderType struct {
-	Value CreateTenantIdentityProviderRequestProviderType
-	Set   bool
-}
-
-// IsSet returns true if OptCreateTenantIdentityProviderRequestProviderType was set.
-func (o OptCreateTenantIdentityProviderRequestProviderType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCreateTenantIdentityProviderRequestProviderType) Reset() {
-	var v CreateTenantIdentityProviderRequestProviderType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCreateTenantIdentityProviderRequestProviderType) SetTo(v CreateTenantIdentityProviderRequestProviderType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCreateTenantIdentityProviderRequestProviderType) Get() (v CreateTenantIdentityProviderRequestProviderType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCreateTenantIdentityProviderRequestProviderType) Or(d CreateTenantIdentityProviderRequestProviderType) CreateTenantIdentityProviderRequestProviderType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCreateTenantSAMLIdentityProviderRequestBinding returns new OptCreateTenantSAMLIdentityProviderRequestBinding with value set to v.
-func NewOptCreateTenantSAMLIdentityProviderRequestBinding(v CreateTenantSAMLIdentityProviderRequestBinding) OptCreateTenantSAMLIdentityProviderRequestBinding {
-	return OptCreateTenantSAMLIdentityProviderRequestBinding{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCreateTenantSAMLIdentityProviderRequestBinding is optional CreateTenantSAMLIdentityProviderRequestBinding.
-type OptCreateTenantSAMLIdentityProviderRequestBinding struct {
-	Value CreateTenantSAMLIdentityProviderRequestBinding
-	Set   bool
-}
-
-// IsSet returns true if OptCreateTenantSAMLIdentityProviderRequestBinding was set.
-func (o OptCreateTenantSAMLIdentityProviderRequestBinding) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCreateTenantSAMLIdentityProviderRequestBinding) Reset() {
-	var v CreateTenantSAMLIdentityProviderRequestBinding
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCreateTenantSAMLIdentityProviderRequestBinding) SetTo(v CreateTenantSAMLIdentityProviderRequestBinding) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCreateTenantSAMLIdentityProviderRequestBinding) Get() (v CreateTenantSAMLIdentityProviderRequestBinding, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCreateTenantSAMLIdentityProviderRequestBinding) Or(d CreateTenantSAMLIdentityProviderRequestBinding) CreateTenantSAMLIdentityProviderRequestBinding {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCreateTenantSAMLIdentityProviderRequestNameIDFormat returns new OptCreateTenantSAMLIdentityProviderRequestNameIDFormat with value set to v.
-func NewOptCreateTenantSAMLIdentityProviderRequestNameIDFormat(v CreateTenantSAMLIdentityProviderRequestNameIDFormat) OptCreateTenantSAMLIdentityProviderRequestNameIDFormat {
-	return OptCreateTenantSAMLIdentityProviderRequestNameIDFormat{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCreateTenantSAMLIdentityProviderRequestNameIDFormat is optional CreateTenantSAMLIdentityProviderRequestNameIDFormat.
-type OptCreateTenantSAMLIdentityProviderRequestNameIDFormat struct {
-	Value CreateTenantSAMLIdentityProviderRequestNameIDFormat
-	Set   bool
-}
-
-// IsSet returns true if OptCreateTenantSAMLIdentityProviderRequestNameIDFormat was set.
-func (o OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) Reset() {
-	var v CreateTenantSAMLIdentityProviderRequestNameIDFormat
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) SetTo(v CreateTenantSAMLIdentityProviderRequestNameIDFormat) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) Get() (v CreateTenantSAMLIdentityProviderRequestNameIDFormat, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCreateTenantSAMLIdentityProviderRequestNameIDFormat) Or(d CreateTenantSAMLIdentityProviderRequestNameIDFormat) CreateTenantSAMLIdentityProviderRequestNameIDFormat {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm returns new OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm with value set to v.
-func NewOptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm(v CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm {
-	return OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm is optional CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm.
-type OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm struct {
-	Value CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm
-	Set   bool
-}
-
-// IsSet returns true if OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm was set.
-func (o OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) Reset() {
-	var v CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) SetTo(v CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) Get() (v CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) Or(d CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm) CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -13009,52 +10995,6 @@ func (o OptInt64) Get() (v int64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptInt64) Or(d int64) int64 {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptLDAPAttributes returns new OptLDAPAttributes with value set to v.
-func NewOptLDAPAttributes(v LDAPAttributes) OptLDAPAttributes {
-	return OptLDAPAttributes{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptLDAPAttributes is optional LDAPAttributes.
-type OptLDAPAttributes struct {
-	Value LDAPAttributes
-	Set   bool
-}
-
-// IsSet returns true if OptLDAPAttributes was set.
-func (o OptLDAPAttributes) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptLDAPAttributes) Reset() {
-	var v LDAPAttributes
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptLDAPAttributes) SetTo(v LDAPAttributes) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptLDAPAttributes) Get() (v LDAPAttributes, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptLDAPAttributes) Or(d LDAPAttributes) LDAPAttributes {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -13609,52 +11549,6 @@ func (o OptNonNegativeInt64) Or(d NonNegativeInt64) NonNegativeInt64 {
 	return d
 }
 
-// NewOptNonNegativeNumber returns new OptNonNegativeNumber with value set to v.
-func NewOptNonNegativeNumber(v NonNegativeNumber) OptNonNegativeNumber {
-	return OptNonNegativeNumber{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptNonNegativeNumber is optional NonNegativeNumber.
-type OptNonNegativeNumber struct {
-	Value NonNegativeNumber
-	Set   bool
-}
-
-// IsSet returns true if OptNonNegativeNumber was set.
-func (o OptNonNegativeNumber) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptNonNegativeNumber) Reset() {
-	var v NonNegativeNumber
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptNonNegativeNumber) SetTo(v NonNegativeNumber) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptNonNegativeNumber) Get() (v NonNegativeNumber, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptNonNegativeNumber) Or(d NonNegativeNumber) NonNegativeNumber {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptPositiveInt32 returns new OptPositiveInt32 with value set to v.
 func NewOptPositiveInt32(v PositiveInt32) OptPositiveInt32 {
 	return OptPositiveInt32{
@@ -13787,98 +11681,6 @@ func (o OptPositiveNumber) Get() (v PositiveNumber, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptPositiveNumber) Or(d PositiveNumber) PositiveNumber {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProviderOptions returns new OptProviderOptions with value set to v.
-func NewOptProviderOptions(v ProviderOptions) OptProviderOptions {
-	return OptProviderOptions{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProviderOptions is optional ProviderOptions.
-type OptProviderOptions struct {
-	Value ProviderOptions
-	Set   bool
-}
-
-// IsSet returns true if OptProviderOptions was set.
-func (o OptProviderOptions) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProviderOptions) Reset() {
-	var v ProviderOptions
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProviderOptions) SetTo(v ProviderOptions) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProviderOptions) Get() (v ProviderOptions, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProviderOptions) Or(d ProviderOptions) ProviderOptions {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProviderOptionsAutoLinking returns new OptProviderOptionsAutoLinking with value set to v.
-func NewOptProviderOptionsAutoLinking(v ProviderOptionsAutoLinking) OptProviderOptionsAutoLinking {
-	return OptProviderOptionsAutoLinking{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProviderOptionsAutoLinking is optional ProviderOptionsAutoLinking.
-type OptProviderOptionsAutoLinking struct {
-	Value ProviderOptionsAutoLinking
-	Set   bool
-}
-
-// IsSet returns true if OptProviderOptionsAutoLinking was set.
-func (o OptProviderOptionsAutoLinking) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProviderOptionsAutoLinking) Reset() {
-	var v ProviderOptionsAutoLinking
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProviderOptionsAutoLinking) SetTo(v ProviderOptionsAutoLinking) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProviderOptionsAutoLinking) Get() (v ProviderOptionsAutoLinking, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProviderOptionsAutoLinking) Or(d ProviderOptionsAutoLinking) ProviderOptionsAutoLinking {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -14437,98 +12239,6 @@ func (o OptSuppressionReason) Or(d SuppressionReason) SuppressionReason {
 	return d
 }
 
-// NewOptTenantIdentityProviderProviderConfig returns new OptTenantIdentityProviderProviderConfig with value set to v.
-func NewOptTenantIdentityProviderProviderConfig(v TenantIdentityProviderProviderConfig) OptTenantIdentityProviderProviderConfig {
-	return OptTenantIdentityProviderProviderConfig{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptTenantIdentityProviderProviderConfig is optional TenantIdentityProviderProviderConfig.
-type OptTenantIdentityProviderProviderConfig struct {
-	Value TenantIdentityProviderProviderConfig
-	Set   bool
-}
-
-// IsSet returns true if OptTenantIdentityProviderProviderConfig was set.
-func (o OptTenantIdentityProviderProviderConfig) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptTenantIdentityProviderProviderConfig) Reset() {
-	var v TenantIdentityProviderProviderConfig
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptTenantIdentityProviderProviderConfig) SetTo(v TenantIdentityProviderProviderConfig) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptTenantIdentityProviderProviderConfig) Get() (v TenantIdentityProviderProviderConfig, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptTenantIdentityProviderProviderConfig) Or(d TenantIdentityProviderProviderConfig) TenantIdentityProviderProviderConfig {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptTenantOutboundPauseSource returns new OptTenantOutboundPauseSource with value set to v.
-func NewOptTenantOutboundPauseSource(v TenantOutboundPauseSource) OptTenantOutboundPauseSource {
-	return OptTenantOutboundPauseSource{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptTenantOutboundPauseSource is optional TenantOutboundPauseSource.
-type OptTenantOutboundPauseSource struct {
-	Value TenantOutboundPauseSource
-	Set   bool
-}
-
-// IsSet returns true if OptTenantOutboundPauseSource was set.
-func (o OptTenantOutboundPauseSource) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptTenantOutboundPauseSource) Reset() {
-	var v TenantOutboundPauseSource
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptTenantOutboundPauseSource) SetTo(v TenantOutboundPauseSource) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptTenantOutboundPauseSource) Get() (v TenantOutboundPauseSource, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptTenantOutboundPauseSource) Or(d TenantOutboundPauseSource) TenantOutboundPauseSource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptUUID returns new OptUUID with value set to v.
 func NewOptUUID(v uuid.UUID) OptUUID {
 	return OptUUID{
@@ -14635,7 +12345,7 @@ type Problem struct {
 	Title string `json:"title"`
 	// HTTP status code returned for this occurrence.
 	Status int `json:"status"`
-	// Stable machine-readable mxRaven error code.
+	// Stable machine-readable error code.
 	Code string `json:"code"`
 	// Safe human-readable detail specific to this occurrence.
 	Detail OptString `json:"detail"`
@@ -14765,113 +12475,6 @@ func (s *ProblemError) SetCode(val string) {
 // SetDetail sets the value of Detail.
 func (s *ProblemError) SetDetail(val string) {
 	s.Detail = val
-}
-
-// Ref: #/ProviderOptions
-type ProviderOptions struct {
-	IsLinkingAllowed  OptBool                       `json:"is_linking_allowed"`
-	IsCreationAllowed OptBool                       `json:"is_creation_allowed"`
-	IsAutoCreation    OptBool                       `json:"is_auto_creation"`
-	IsAutoUpdate      OptBool                       `json:"is_auto_update"`
-	AutoLinking       OptProviderOptionsAutoLinking `json:"auto_linking"`
-}
-
-// GetIsLinkingAllowed returns the value of IsLinkingAllowed.
-func (s *ProviderOptions) GetIsLinkingAllowed() OptBool {
-	return s.IsLinkingAllowed
-}
-
-// GetIsCreationAllowed returns the value of IsCreationAllowed.
-func (s *ProviderOptions) GetIsCreationAllowed() OptBool {
-	return s.IsCreationAllowed
-}
-
-// GetIsAutoCreation returns the value of IsAutoCreation.
-func (s *ProviderOptions) GetIsAutoCreation() OptBool {
-	return s.IsAutoCreation
-}
-
-// GetIsAutoUpdate returns the value of IsAutoUpdate.
-func (s *ProviderOptions) GetIsAutoUpdate() OptBool {
-	return s.IsAutoUpdate
-}
-
-// GetAutoLinking returns the value of AutoLinking.
-func (s *ProviderOptions) GetAutoLinking() OptProviderOptionsAutoLinking {
-	return s.AutoLinking
-}
-
-// SetIsLinkingAllowed sets the value of IsLinkingAllowed.
-func (s *ProviderOptions) SetIsLinkingAllowed(val OptBool) {
-	s.IsLinkingAllowed = val
-}
-
-// SetIsCreationAllowed sets the value of IsCreationAllowed.
-func (s *ProviderOptions) SetIsCreationAllowed(val OptBool) {
-	s.IsCreationAllowed = val
-}
-
-// SetIsAutoCreation sets the value of IsAutoCreation.
-func (s *ProviderOptions) SetIsAutoCreation(val OptBool) {
-	s.IsAutoCreation = val
-}
-
-// SetIsAutoUpdate sets the value of IsAutoUpdate.
-func (s *ProviderOptions) SetIsAutoUpdate(val OptBool) {
-	s.IsAutoUpdate = val
-}
-
-// SetAutoLinking sets the value of AutoLinking.
-func (s *ProviderOptions) SetAutoLinking(val OptProviderOptionsAutoLinking) {
-	s.AutoLinking = val
-}
-
-type ProviderOptionsAutoLinking string
-
-const (
-	ProviderOptionsAutoLinkingUnspecified ProviderOptionsAutoLinking = "unspecified"
-	ProviderOptionsAutoLinkingUsername    ProviderOptionsAutoLinking = "username"
-	ProviderOptionsAutoLinkingEmail       ProviderOptionsAutoLinking = "email"
-)
-
-// AllValues returns all ProviderOptionsAutoLinking values.
-func (ProviderOptionsAutoLinking) AllValues() []ProviderOptionsAutoLinking {
-	return []ProviderOptionsAutoLinking{
-		ProviderOptionsAutoLinkingUnspecified,
-		ProviderOptionsAutoLinkingUsername,
-		ProviderOptionsAutoLinkingEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ProviderOptionsAutoLinking) MarshalText() ([]byte, error) {
-	switch s {
-	case ProviderOptionsAutoLinkingUnspecified:
-		return []byte(s), nil
-	case ProviderOptionsAutoLinkingUsername:
-		return []byte(s), nil
-	case ProviderOptionsAutoLinkingEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ProviderOptionsAutoLinking) UnmarshalText(data []byte) error {
-	switch ProviderOptionsAutoLinking(data) {
-	case ProviderOptionsAutoLinkingUnspecified:
-		*s = ProviderOptionsAutoLinkingUnspecified
-		return nil
-	case ProviderOptionsAutoLinkingUsername:
-		*s = ProviderOptionsAutoLinkingUsername
-		return nil
-	case ProviderOptionsAutoLinkingEmail:
-		*s = ProviderOptionsAutoLinkingEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 type QuotaLimitInt32 int32
@@ -15255,6 +12858,21 @@ func (s *ReplaceDomainRequest) SetDmarcReportAddress(val NilString) {
 	s.DmarcReportAddress = val
 }
 
+// Ref: #/ReplaceMemberRequest
+type ReplaceMemberRequest struct {
+	Role MemberRole `json:"role"`
+}
+
+// GetRole returns the value of Role.
+func (s *ReplaceMemberRequest) GetRole() MemberRole {
+	return s.Role
+}
+
+// SetRole sets the value of Role.
+func (s *ReplaceMemberRequest) SetRole(val MemberRole) {
+	s.Role = val
+}
+
 // Ref: #/ReplaceSendingDomainPolicyRequest
 type ReplaceSendingDomainPolicyRequest struct {
 	Grants []SendingDomainPolicyGrantRequest `json:"grants"`
@@ -15269,6 +12887,23 @@ func (s *ReplaceSendingDomainPolicyRequest) GetGrants() []SendingDomainPolicyGra
 func (s *ReplaceSendingDomainPolicyRequest) SetGrants(val []SendingDomainPolicyGrantRequest) {
 	s.Grants = val
 }
+
+// RevokeAPITokenNoContent is response for RevokeAPIToken operation.
+type RevokeAPITokenNoContent struct {
+	XTraceID OptString
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *RevokeAPITokenNoContent) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *RevokeAPITokenNoContent) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+func (*RevokeAPITokenNoContent) revokeAPITokenRes() {}
 
 // RevokeConnectedAppNoContent is response for RevokeConnectedApp operation.
 type RevokeConnectedAppNoContent struct {
@@ -15286,6 +12921,23 @@ func (s *RevokeConnectedAppNoContent) SetXTraceID(val OptString) {
 }
 
 func (*RevokeConnectedAppNoContent) revokeConnectedAppRes() {}
+
+// RevokeInviteNoContent is response for RevokeInvite operation.
+type RevokeInviteNoContent struct {
+	XTraceID OptString
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *RevokeInviteNoContent) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *RevokeInviteNoContent) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+func (*RevokeInviteNoContent) revokeInviteRes() {}
 
 // Ref: #/RollbackListenerScriptRequest
 type RollbackListenerScriptRequest struct {
@@ -17237,142 +14889,127 @@ func (s *ServiceUnavailableHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*ServiceUnavailableHeaders) addRecipientSetMemberRes()                              {}
-func (*ServiceUnavailableHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*ServiceUnavailableHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*ServiceUnavailableHeaders) claimTenantIdentityAccessRes()                          {}
-func (*ServiceUnavailableHeaders) createAPIKeyRes()                                       {}
-func (*ServiceUnavailableHeaders) createAutoReplyTemplateRes()                            {}
-func (*ServiceUnavailableHeaders) createConnectedAppRes()                                 {}
-func (*ServiceUnavailableHeaders) createDomainRes()                                       {}
-func (*ServiceUnavailableHeaders) createInboundRouteRes()                                 {}
-func (*ServiceUnavailableHeaders) createListenerRes()                                     {}
-func (*ServiceUnavailableHeaders) createListenerScriptRevisionRes()                       {}
-func (*ServiceUnavailableHeaders) createRecipientSetRes()                                 {}
-func (*ServiceUnavailableHeaders) createSMTPForwardDestinationRes()                       {}
-func (*ServiceUnavailableHeaders) createSMTPRelayRes()                                    {}
-func (*ServiceUnavailableHeaders) createStorageIntegrationRes()                           {}
-func (*ServiceUnavailableHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*ServiceUnavailableHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*ServiceUnavailableHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*ServiceUnavailableHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*ServiceUnavailableHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*ServiceUnavailableHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*ServiceUnavailableHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*ServiceUnavailableHeaders) createTenantIdentityProviderRes()                       {}
-func (*ServiceUnavailableHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*ServiceUnavailableHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*ServiceUnavailableHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*ServiceUnavailableHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*ServiceUnavailableHeaders) createTenantSuppressionRes()                            {}
-func (*ServiceUnavailableHeaders) createWebhookEndpointRes()                              {}
-func (*ServiceUnavailableHeaders) deleteAPIKeyRes()                                       {}
-func (*ServiceUnavailableHeaders) deleteAutoReplyTemplateRes()                            {}
-func (*ServiceUnavailableHeaders) deleteDomainRes()                                       {}
-func (*ServiceUnavailableHeaders) deleteInboundRouteRes()                                 {}
-func (*ServiceUnavailableHeaders) deleteListenerMTARateLimitOverrideRes()                 {}
-func (*ServiceUnavailableHeaders) deleteListenerRes()                                     {}
-func (*ServiceUnavailableHeaders) deleteListenerScriptRes()                               {}
-func (*ServiceUnavailableHeaders) deleteRecipientSetMemberRes()                           {}
-func (*ServiceUnavailableHeaders) deleteRecipientSetRes()                                 {}
-func (*ServiceUnavailableHeaders) deleteSMTPForwardDestinationRes()                       {}
-func (*ServiceUnavailableHeaders) deleteSMTPRelayRes()                                    {}
-func (*ServiceUnavailableHeaders) deleteStorageIntegrationRes()                           {}
-func (*ServiceUnavailableHeaders) deleteTenantIdentityProviderRes()                       {}
-func (*ServiceUnavailableHeaders) deleteTenantMTARateLimitOverrideRes()                   {}
-func (*ServiceUnavailableHeaders) deleteTenantSuppressionRes()                            {}
-func (*ServiceUnavailableHeaders) deleteWebhookEndpointCredentialRes()                    {}
-func (*ServiceUnavailableHeaders) deleteWebhookEndpointRes()                              {}
-func (*ServiceUnavailableHeaders) exportListenerScriptRes()                               {}
-func (*ServiceUnavailableHeaders) getAutoReplyTemplateByRefRes()                          {}
-func (*ServiceUnavailableHeaders) getAutoReplyTemplateContentRes()                        {}
-func (*ServiceUnavailableHeaders) getAutoReplyTemplateRes()                               {}
-func (*ServiceUnavailableHeaders) getConnectedAppAuthorizationRequestRes()                {}
-func (*ServiceUnavailableHeaders) getConnectedAppDeviceAuthorizationRes()                 {}
-func (*ServiceUnavailableHeaders) getConnectedAppRes()                                    {}
-func (*ServiceUnavailableHeaders) getDomainRes()                                          {}
-func (*ServiceUnavailableHeaders) getInboundRouteRes()                                    {}
-func (*ServiceUnavailableHeaders) getListenerMTARateLimitOverrideRes()                    {}
-func (*ServiceUnavailableHeaders) getListenerNotificationsRes()                           {}
-func (*ServiceUnavailableHeaders) getListenerRes()                                        {}
-func (*ServiceUnavailableHeaders) getListenerScriptRes()                                  {}
-func (*ServiceUnavailableHeaders) getListenerScriptRevisionRes()                          {}
-func (*ServiceUnavailableHeaders) getMailAnalyticsActivityHeatmapRes()                    {}
-func (*ServiceUnavailableHeaders) getMailAnalyticsBreakdownRes()                          {}
-func (*ServiceUnavailableHeaders) getMailAnalyticsComparisonRes()                         {}
-func (*ServiceUnavailableHeaders) getMailAnalyticsDomainLifecycleRes()                    {}
-func (*ServiceUnavailableHeaders) getMailAnalyticsLifecycleRes()                          {}
-func (*ServiceUnavailableHeaders) getMailAnalyticsListenerOverviewRes()                   {}
-func (*ServiceUnavailableHeaders) getMailAnalyticsOverviewRes()                           {}
-func (*ServiceUnavailableHeaders) getMailAnalyticsSeriesRes()                             {}
-func (*ServiceUnavailableHeaders) getMailAnalyticsTaskSizeStatisticsRes()                 {}
-func (*ServiceUnavailableHeaders) getRecipientSetRes()                                    {}
-func (*ServiceUnavailableHeaders) getSMTPForwardDestinationByRefRes()                     {}
-func (*ServiceUnavailableHeaders) getSMTPForwardDestinationRes()                          {}
-func (*ServiceUnavailableHeaders) getSMTPRelayByRefRes()                                  {}
-func (*ServiceUnavailableHeaders) getSMTPRelayRes()                                       {}
-func (*ServiceUnavailableHeaders) getSendingDomainPolicyRes()                             {}
-func (*ServiceUnavailableHeaders) getStorageIntegrationByRefRes()                         {}
-func (*ServiceUnavailableHeaders) getStorageIntegrationRes()                              {}
-func (*ServiceUnavailableHeaders) getTenantIdentityProviderRes()                          {}
-func (*ServiceUnavailableHeaders) getTenantIdentityProvisioningRes()                      {}
-func (*ServiceUnavailableHeaders) getTenantMTARateLimitOverrideRes()                      {}
-func (*ServiceUnavailableHeaders) getTenantOutboundPauseRes()                             {}
-func (*ServiceUnavailableHeaders) getTenantQuotasRes()                                    {}
-func (*ServiceUnavailableHeaders) getTenantReputationRes()                                {}
-func (*ServiceUnavailableHeaders) getTenantRes()                                          {}
-func (*ServiceUnavailableHeaders) getTenantSuppressionRes()                               {}
-func (*ServiceUnavailableHeaders) getWebhookEndpointByRefRes()                            {}
-func (*ServiceUnavailableHeaders) getWebhookEndpointRes()                                 {}
-func (*ServiceUnavailableHeaders) listAPIKeysRes()                                        {}
-func (*ServiceUnavailableHeaders) listAuditLogRes()                                       {}
-func (*ServiceUnavailableHeaders) listAutoReplyTemplatesRes()                             {}
-func (*ServiceUnavailableHeaders) listConnectedAppsRes()                                  {}
-func (*ServiceUnavailableHeaders) listDomainListenerGrantsRes()                           {}
-func (*ServiceUnavailableHeaders) listDomainsRes()                                        {}
-func (*ServiceUnavailableHeaders) listInboundRoutesRes()                                  {}
-func (*ServiceUnavailableHeaders) listInboundRoutingOutcomesRes()                         {}
-func (*ServiceUnavailableHeaders) listListenerScriptRevisionsRes()                        {}
-func (*ServiceUnavailableHeaders) listListenersRes()                                      {}
-func (*ServiceUnavailableHeaders) listRecipientSetMembersRes()                            {}
-func (*ServiceUnavailableHeaders) listRecipientSetsRes()                                  {}
-func (*ServiceUnavailableHeaders) listSMTPForwardDestinationsRes()                        {}
-func (*ServiceUnavailableHeaders) listSMTPRelaysRes()                                     {}
-func (*ServiceUnavailableHeaders) listStorageIntegrationsRes()                            {}
-func (*ServiceUnavailableHeaders) listTenantDedicatedIPPoolsRes()                         {}
-func (*ServiceUnavailableHeaders) listTenantDeliverabilityFindingsRes()                   {}
-func (*ServiceUnavailableHeaders) listTenantIdentityProvidersRes()                        {}
-func (*ServiceUnavailableHeaders) listTenantSuppressionsRes()                             {}
-func (*ServiceUnavailableHeaders) listWebhookEndpointsRes()                               {}
-func (*ServiceUnavailableHeaders) publishListenerScriptRevisionRes()                      {}
-func (*ServiceUnavailableHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*ServiceUnavailableHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*ServiceUnavailableHeaders) replaceDomainRes()                                      {}
-func (*ServiceUnavailableHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*ServiceUnavailableHeaders) revokeConnectedAppRes()                                 {}
-func (*ServiceUnavailableHeaders) rollbackListenerScriptRes()                             {}
-func (*ServiceUnavailableHeaders) rotateWebhookEndpointSecretRes()                        {}
-func (*ServiceUnavailableHeaders) searchTenantResourcesRes()                              {}
-func (*ServiceUnavailableHeaders) sendSMTPForwardDestinationVerificationRes()             {}
-func (*ServiceUnavailableHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*ServiceUnavailableHeaders) setSMTPRelayActiveRes()                                 {}
-func (*ServiceUnavailableHeaders) setStorageIntegrationActiveRes()                        {}
-func (*ServiceUnavailableHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*ServiceUnavailableHeaders) setWebhookEndpointActiveRes()                           {}
-func (*ServiceUnavailableHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*ServiceUnavailableHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*ServiceUnavailableHeaders) updateAutoReplyTemplateRes()                            {}
-func (*ServiceUnavailableHeaders) updateInboundRouteRes()                                 {}
-func (*ServiceUnavailableHeaders) updateListenerNotificationsRes()                        {}
-func (*ServiceUnavailableHeaders) updateListenerRes()                                     {}
-func (*ServiceUnavailableHeaders) updateListenerRspamdScanningRes()                       {}
-func (*ServiceUnavailableHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*ServiceUnavailableHeaders) updateRecipientSetRes()                                 {}
-func (*ServiceUnavailableHeaders) updateSMTPRelayRes()                                    {}
-func (*ServiceUnavailableHeaders) updateStorageIntegrationRes()                           {}
-func (*ServiceUnavailableHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*ServiceUnavailableHeaders) updateTenantSuppressionRes()                            {}
-func (*ServiceUnavailableHeaders) updateWebhookEndpointRes()                              {}
+func (*ServiceUnavailableHeaders) addRecipientSetMemberRes()                  {}
+func (*ServiceUnavailableHeaders) batchAddRecipientSetMembersRes()            {}
+func (*ServiceUnavailableHeaders) batchDeleteRecipientSetMembersRes()         {}
+func (*ServiceUnavailableHeaders) confirmInviteRes()                          {}
+func (*ServiceUnavailableHeaders) createAPITokenRes()                         {}
+func (*ServiceUnavailableHeaders) createAutoReplyTemplateRes()                {}
+func (*ServiceUnavailableHeaders) createDomainRes()                           {}
+func (*ServiceUnavailableHeaders) createInboundRouteRes()                     {}
+func (*ServiceUnavailableHeaders) createInviteRes()                           {}
+func (*ServiceUnavailableHeaders) createListenerCredentialRes()               {}
+func (*ServiceUnavailableHeaders) createListenerRes()                         {}
+func (*ServiceUnavailableHeaders) createListenerScriptRevisionRes()           {}
+func (*ServiceUnavailableHeaders) createRecipientSetRes()                     {}
+func (*ServiceUnavailableHeaders) createSMTPForwardDestinationRes()           {}
+func (*ServiceUnavailableHeaders) createSMTPRelayRes()                        {}
+func (*ServiceUnavailableHeaders) createStorageIntegrationRes()               {}
+func (*ServiceUnavailableHeaders) createTenantSuppressionRes()                {}
+func (*ServiceUnavailableHeaders) createWebhookEndpointRes()                  {}
+func (*ServiceUnavailableHeaders) deleteAutoReplyTemplateRes()                {}
+func (*ServiceUnavailableHeaders) deleteDomainRes()                           {}
+func (*ServiceUnavailableHeaders) deleteInboundRouteRes()                     {}
+func (*ServiceUnavailableHeaders) deleteListenerCredentialRes()               {}
+func (*ServiceUnavailableHeaders) deleteListenerMTARateLimitOverrideRes()     {}
+func (*ServiceUnavailableHeaders) deleteListenerRes()                         {}
+func (*ServiceUnavailableHeaders) deleteListenerScriptRes()                   {}
+func (*ServiceUnavailableHeaders) deleteMemberRes()                           {}
+func (*ServiceUnavailableHeaders) deleteRecipientSetMemberRes()               {}
+func (*ServiceUnavailableHeaders) deleteRecipientSetRes()                     {}
+func (*ServiceUnavailableHeaders) deleteSMTPForwardDestinationRes()           {}
+func (*ServiceUnavailableHeaders) deleteSMTPRelayRes()                        {}
+func (*ServiceUnavailableHeaders) deleteStorageIntegrationRes()               {}
+func (*ServiceUnavailableHeaders) deleteTenantMTARateLimitOverrideRes()       {}
+func (*ServiceUnavailableHeaders) deleteTenantSuppressionRes()                {}
+func (*ServiceUnavailableHeaders) deleteWebhookEndpointCredentialRes()        {}
+func (*ServiceUnavailableHeaders) deleteWebhookEndpointRes()                  {}
+func (*ServiceUnavailableHeaders) exportListenerScriptRes()                   {}
+func (*ServiceUnavailableHeaders) getAutoReplyTemplateByRefRes()              {}
+func (*ServiceUnavailableHeaders) getAutoReplyTemplateContentRes()            {}
+func (*ServiceUnavailableHeaders) getAutoReplyTemplateRes()                   {}
+func (*ServiceUnavailableHeaders) getDomainRes()                              {}
+func (*ServiceUnavailableHeaders) getInboundRouteRes()                        {}
+func (*ServiceUnavailableHeaders) getListenerMTARateLimitOverrideRes()        {}
+func (*ServiceUnavailableHeaders) getListenerNotificationsRes()               {}
+func (*ServiceUnavailableHeaders) getListenerRes()                            {}
+func (*ServiceUnavailableHeaders) getListenerScriptRes()                      {}
+func (*ServiceUnavailableHeaders) getListenerScriptRevisionRes()              {}
+func (*ServiceUnavailableHeaders) getMailAnalyticsActivityHeatmapRes()        {}
+func (*ServiceUnavailableHeaders) getMailAnalyticsBreakdownRes()              {}
+func (*ServiceUnavailableHeaders) getMailAnalyticsComparisonRes()             {}
+func (*ServiceUnavailableHeaders) getMailAnalyticsDomainLifecycleRes()        {}
+func (*ServiceUnavailableHeaders) getMailAnalyticsLifecycleRes()              {}
+func (*ServiceUnavailableHeaders) getMailAnalyticsListenerOverviewRes()       {}
+func (*ServiceUnavailableHeaders) getMailAnalyticsOverviewRes()               {}
+func (*ServiceUnavailableHeaders) getMailAnalyticsSeriesRes()                 {}
+func (*ServiceUnavailableHeaders) getMailAnalyticsTaskSizeStatisticsRes()     {}
+func (*ServiceUnavailableHeaders) getRecipientSetRes()                        {}
+func (*ServiceUnavailableHeaders) getSMTPForwardDestinationByRefRes()         {}
+func (*ServiceUnavailableHeaders) getSMTPForwardDestinationRes()              {}
+func (*ServiceUnavailableHeaders) getSMTPRelayByRefRes()                      {}
+func (*ServiceUnavailableHeaders) getSMTPRelayRes()                           {}
+func (*ServiceUnavailableHeaders) getSendingDomainPolicyRes()                 {}
+func (*ServiceUnavailableHeaders) getStorageIntegrationByRefRes()             {}
+func (*ServiceUnavailableHeaders) getStorageIntegrationRes()                  {}
+func (*ServiceUnavailableHeaders) getTenantMTARateLimitOverrideRes()          {}
+func (*ServiceUnavailableHeaders) getTenantQuotasRes()                        {}
+func (*ServiceUnavailableHeaders) getTenantReputationRes()                    {}
+func (*ServiceUnavailableHeaders) getTenantRes()                              {}
+func (*ServiceUnavailableHeaders) getTenantSuppressionRes()                   {}
+func (*ServiceUnavailableHeaders) getWebhookEndpointByRefRes()                {}
+func (*ServiceUnavailableHeaders) getWebhookEndpointRes()                     {}
+func (*ServiceUnavailableHeaders) listAPITokensRes()                          {}
+func (*ServiceUnavailableHeaders) listAuditLogRes()                           {}
+func (*ServiceUnavailableHeaders) listAutoReplyTemplatesRes()                 {}
+func (*ServiceUnavailableHeaders) listConnectedAppsRes()                      {}
+func (*ServiceUnavailableHeaders) listDomainListenerGrantsRes()               {}
+func (*ServiceUnavailableHeaders) listDomainsRes()                            {}
+func (*ServiceUnavailableHeaders) listInboundRoutesRes()                      {}
+func (*ServiceUnavailableHeaders) listInboundRoutingOutcomesRes()             {}
+func (*ServiceUnavailableHeaders) listInvitesRes()                            {}
+func (*ServiceUnavailableHeaders) listListenerCredentialsRes()                {}
+func (*ServiceUnavailableHeaders) listListenerScriptRevisionsRes()            {}
+func (*ServiceUnavailableHeaders) listListenersRes()                          {}
+func (*ServiceUnavailableHeaders) listMembersRes()                            {}
+func (*ServiceUnavailableHeaders) listRecipientSetMembersRes()                {}
+func (*ServiceUnavailableHeaders) listRecipientSetsRes()                      {}
+func (*ServiceUnavailableHeaders) listSMTPForwardDestinationsRes()            {}
+func (*ServiceUnavailableHeaders) listSMTPRelaysRes()                         {}
+func (*ServiceUnavailableHeaders) listStorageIntegrationsRes()                {}
+func (*ServiceUnavailableHeaders) listTenantDedicatedIPPoolsRes()             {}
+func (*ServiceUnavailableHeaders) listTenantSuppressionsRes()                 {}
+func (*ServiceUnavailableHeaders) listWebhookEndpointsRes()                   {}
+func (*ServiceUnavailableHeaders) publishListenerScriptRevisionRes()          {}
+func (*ServiceUnavailableHeaders) putListenerMTARateLimitOverrideRes()        {}
+func (*ServiceUnavailableHeaders) putTenantMTARateLimitOverrideRes()          {}
+func (*ServiceUnavailableHeaders) replaceDomainRes()                          {}
+func (*ServiceUnavailableHeaders) replaceMemberRes()                          {}
+func (*ServiceUnavailableHeaders) replaceSendingDomainPolicyRes()             {}
+func (*ServiceUnavailableHeaders) revokeAPITokenRes()                         {}
+func (*ServiceUnavailableHeaders) revokeConnectedAppRes()                     {}
+func (*ServiceUnavailableHeaders) revokeInviteRes()                           {}
+func (*ServiceUnavailableHeaders) rollbackListenerScriptRes()                 {}
+func (*ServiceUnavailableHeaders) rotateWebhookEndpointSecretRes()            {}
+func (*ServiceUnavailableHeaders) searchTenantResourcesRes()                  {}
+func (*ServiceUnavailableHeaders) sendSMTPForwardDestinationVerificationRes() {}
+func (*ServiceUnavailableHeaders) setAutoReplyTemplateActiveRes()             {}
+func (*ServiceUnavailableHeaders) setSMTPRelayActiveRes()                     {}
+func (*ServiceUnavailableHeaders) setStorageIntegrationActiveRes()            {}
+func (*ServiceUnavailableHeaders) setWebhookEndpointActiveRes()               {}
+func (*ServiceUnavailableHeaders) setWebhookEndpointCredentialRes()           {}
+func (*ServiceUnavailableHeaders) simulateListenerScriptRevisionRes()         {}
+func (*ServiceUnavailableHeaders) updateAutoReplyTemplateRes()                {}
+func (*ServiceUnavailableHeaders) updateInboundRouteRes()                     {}
+func (*ServiceUnavailableHeaders) updateListenerNotificationsRes()            {}
+func (*ServiceUnavailableHeaders) updateListenerRes()                         {}
+func (*ServiceUnavailableHeaders) updateListenerRspamdScanningRes()           {}
+func (*ServiceUnavailableHeaders) updateListenerScriptBodyAccessRes()         {}
+func (*ServiceUnavailableHeaders) updateRecipientSetRes()                     {}
+func (*ServiceUnavailableHeaders) updateSMTPRelayRes()                        {}
+func (*ServiceUnavailableHeaders) updateStorageIntegrationRes()               {}
+func (*ServiceUnavailableHeaders) updateTenantSuppressionRes()                {}
+func (*ServiceUnavailableHeaders) updateWebhookEndpointRes()                  {}
 
 // Ref: #/SetAutoReplyTemplateActiveRequest
 type SetAutoReplyTemplateActiveRequest struct {
@@ -17409,8 +15046,7 @@ func (s *SetIntegrationActiveRequest) SetIsActive(val bool) {
 // returned.
 // Ref: #/SetWebhookEndpointCredentialRequest
 type SetWebhookEndpointCredentialRequest struct {
-	// Authorization, or an X- header such as X-API-Key. mxRaven's own X-MxR- and X-MxRaven- prefixes are
-	// refused.
+	// Authorization, or an X- header such as X-API-Key. Corbie's own X-Corbie- prefixes are refused.
 	Header OptString `json:"header"`
 	// The exact header value, for example "Bearer sk-123". No line breaks.
 	Value string `json:"value"`
@@ -17965,21 +15601,13 @@ func (s *SuppressionReason) UnmarshalText(data []byte) error {
 
 // Ref: #/Tenant
 type Tenant struct {
-	ID                     uuid.UUID               `json:"id"`
-	Slug                   TenantSlug              `json:"slug"`
-	Status                 TenantStatus            `json:"status"`
-	SuspendedAt            OptDateTime             `json:"suspended_at"`
-	SuspendedBy            OptString               `json:"suspended_by"`
-	SuspensionReason       OptString               `json:"suspension_reason"`
-	ProvisioningState      TenantProvisioningState `json:"provisioning_state"`
-	ZitadelOrganizationID  OptString               `json:"zitadel_organization_id"`
-	ZitadelDefaultUserID   OptString               `json:"zitadel_default_user_id"`
-	DesiredGeneration      int64                   `json:"desired_generation"`
-	AppliedGeneration      int64                   `json:"applied_generation"`
-	LastSyncedAt           OptDateTime             `json:"last_synced_at"`
-	NextReconcileAt        OptDateTime             `json:"next_reconcile_at"`
-	LastReconcileAttemptAt OptDateTime             `json:"last_reconcile_attempt_at"`
-	LastReconcileTrigger   OptString               `json:"last_reconcile_trigger"`
+	ID        uuid.UUID    `json:"id"`
+	Slug      TenantSlug   `json:"slug"`
+	Status    TenantStatus `json:"status"`
+	CreatedAt time.Time    `json:"created_at"`
+	// When the workspace was closed; present only for a closed workspace.
+	ClosedAt OptDateTime `json:"closed_at"`
+	Held     TenantHeld  `json:"held"`
 }
 
 // GetID returns the value of ID.
@@ -17997,64 +15625,19 @@ func (s *Tenant) GetStatus() TenantStatus {
 	return s.Status
 }
 
-// GetSuspendedAt returns the value of SuspendedAt.
-func (s *Tenant) GetSuspendedAt() OptDateTime {
-	return s.SuspendedAt
+// GetCreatedAt returns the value of CreatedAt.
+func (s *Tenant) GetCreatedAt() time.Time {
+	return s.CreatedAt
 }
 
-// GetSuspendedBy returns the value of SuspendedBy.
-func (s *Tenant) GetSuspendedBy() OptString {
-	return s.SuspendedBy
+// GetClosedAt returns the value of ClosedAt.
+func (s *Tenant) GetClosedAt() OptDateTime {
+	return s.ClosedAt
 }
 
-// GetSuspensionReason returns the value of SuspensionReason.
-func (s *Tenant) GetSuspensionReason() OptString {
-	return s.SuspensionReason
-}
-
-// GetProvisioningState returns the value of ProvisioningState.
-func (s *Tenant) GetProvisioningState() TenantProvisioningState {
-	return s.ProvisioningState
-}
-
-// GetZitadelOrganizationID returns the value of ZitadelOrganizationID.
-func (s *Tenant) GetZitadelOrganizationID() OptString {
-	return s.ZitadelOrganizationID
-}
-
-// GetZitadelDefaultUserID returns the value of ZitadelDefaultUserID.
-func (s *Tenant) GetZitadelDefaultUserID() OptString {
-	return s.ZitadelDefaultUserID
-}
-
-// GetDesiredGeneration returns the value of DesiredGeneration.
-func (s *Tenant) GetDesiredGeneration() int64 {
-	return s.DesiredGeneration
-}
-
-// GetAppliedGeneration returns the value of AppliedGeneration.
-func (s *Tenant) GetAppliedGeneration() int64 {
-	return s.AppliedGeneration
-}
-
-// GetLastSyncedAt returns the value of LastSyncedAt.
-func (s *Tenant) GetLastSyncedAt() OptDateTime {
-	return s.LastSyncedAt
-}
-
-// GetNextReconcileAt returns the value of NextReconcileAt.
-func (s *Tenant) GetNextReconcileAt() OptDateTime {
-	return s.NextReconcileAt
-}
-
-// GetLastReconcileAttemptAt returns the value of LastReconcileAttemptAt.
-func (s *Tenant) GetLastReconcileAttemptAt() OptDateTime {
-	return s.LastReconcileAttemptAt
-}
-
-// GetLastReconcileTrigger returns the value of LastReconcileTrigger.
-func (s *Tenant) GetLastReconcileTrigger() OptString {
-	return s.LastReconcileTrigger
+// GetHeld returns the value of Held.
+func (s *Tenant) GetHeld() TenantHeld {
+	return s.Held
 }
 
 // SetID sets the value of ID.
@@ -18072,167 +15655,19 @@ func (s *Tenant) SetStatus(val TenantStatus) {
 	s.Status = val
 }
 
-// SetSuspendedAt sets the value of SuspendedAt.
-func (s *Tenant) SetSuspendedAt(val OptDateTime) {
-	s.SuspendedAt = val
+// SetCreatedAt sets the value of CreatedAt.
+func (s *Tenant) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
 }
 
-// SetSuspendedBy sets the value of SuspendedBy.
-func (s *Tenant) SetSuspendedBy(val OptString) {
-	s.SuspendedBy = val
+// SetClosedAt sets the value of ClosedAt.
+func (s *Tenant) SetClosedAt(val OptDateTime) {
+	s.ClosedAt = val
 }
 
-// SetSuspensionReason sets the value of SuspensionReason.
-func (s *Tenant) SetSuspensionReason(val OptString) {
-	s.SuspensionReason = val
-}
-
-// SetProvisioningState sets the value of ProvisioningState.
-func (s *Tenant) SetProvisioningState(val TenantProvisioningState) {
-	s.ProvisioningState = val
-}
-
-// SetZitadelOrganizationID sets the value of ZitadelOrganizationID.
-func (s *Tenant) SetZitadelOrganizationID(val OptString) {
-	s.ZitadelOrganizationID = val
-}
-
-// SetZitadelDefaultUserID sets the value of ZitadelDefaultUserID.
-func (s *Tenant) SetZitadelDefaultUserID(val OptString) {
-	s.ZitadelDefaultUserID = val
-}
-
-// SetDesiredGeneration sets the value of DesiredGeneration.
-func (s *Tenant) SetDesiredGeneration(val int64) {
-	s.DesiredGeneration = val
-}
-
-// SetAppliedGeneration sets the value of AppliedGeneration.
-func (s *Tenant) SetAppliedGeneration(val int64) {
-	s.AppliedGeneration = val
-}
-
-// SetLastSyncedAt sets the value of LastSyncedAt.
-func (s *Tenant) SetLastSyncedAt(val OptDateTime) {
-	s.LastSyncedAt = val
-}
-
-// SetNextReconcileAt sets the value of NextReconcileAt.
-func (s *Tenant) SetNextReconcileAt(val OptDateTime) {
-	s.NextReconcileAt = val
-}
-
-// SetLastReconcileAttemptAt sets the value of LastReconcileAttemptAt.
-func (s *Tenant) SetLastReconcileAttemptAt(val OptDateTime) {
-	s.LastReconcileAttemptAt = val
-}
-
-// SetLastReconcileTrigger sets the value of LastReconcileTrigger.
-func (s *Tenant) SetLastReconcileTrigger(val OptString) {
-	s.LastReconcileTrigger = val
-}
-
-// Ref: #/TenantAbuseFindingSummary
-type TenantAbuseFindingSummary struct {
-	ID                uuid.UUID      `json:"id"`
-	Kind              string         `json:"kind"`
-	Severity          string         `json:"severity"`
-	Status            string         `json:"status"`
-	RecommendedAction OptNilString   `json:"recommended_action"`
-	FirstSeenAt       time.Time      `json:"first_seen_at"`
-	LastSeenAt        time.Time      `json:"last_seen_at"`
-	ResolvedAt        OptNilDateTime `json:"resolved_at"`
-	UpdatedAt         time.Time      `json:"updated_at"`
-}
-
-// GetID returns the value of ID.
-func (s *TenantAbuseFindingSummary) GetID() uuid.UUID {
-	return s.ID
-}
-
-// GetKind returns the value of Kind.
-func (s *TenantAbuseFindingSummary) GetKind() string {
-	return s.Kind
-}
-
-// GetSeverity returns the value of Severity.
-func (s *TenantAbuseFindingSummary) GetSeverity() string {
-	return s.Severity
-}
-
-// GetStatus returns the value of Status.
-func (s *TenantAbuseFindingSummary) GetStatus() string {
-	return s.Status
-}
-
-// GetRecommendedAction returns the value of RecommendedAction.
-func (s *TenantAbuseFindingSummary) GetRecommendedAction() OptNilString {
-	return s.RecommendedAction
-}
-
-// GetFirstSeenAt returns the value of FirstSeenAt.
-func (s *TenantAbuseFindingSummary) GetFirstSeenAt() time.Time {
-	return s.FirstSeenAt
-}
-
-// GetLastSeenAt returns the value of LastSeenAt.
-func (s *TenantAbuseFindingSummary) GetLastSeenAt() time.Time {
-	return s.LastSeenAt
-}
-
-// GetResolvedAt returns the value of ResolvedAt.
-func (s *TenantAbuseFindingSummary) GetResolvedAt() OptNilDateTime {
-	return s.ResolvedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *TenantAbuseFindingSummary) GetUpdatedAt() time.Time {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *TenantAbuseFindingSummary) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetKind sets the value of Kind.
-func (s *TenantAbuseFindingSummary) SetKind(val string) {
-	s.Kind = val
-}
-
-// SetSeverity sets the value of Severity.
-func (s *TenantAbuseFindingSummary) SetSeverity(val string) {
-	s.Severity = val
-}
-
-// SetStatus sets the value of Status.
-func (s *TenantAbuseFindingSummary) SetStatus(val string) {
-	s.Status = val
-}
-
-// SetRecommendedAction sets the value of RecommendedAction.
-func (s *TenantAbuseFindingSummary) SetRecommendedAction(val OptNilString) {
-	s.RecommendedAction = val
-}
-
-// SetFirstSeenAt sets the value of FirstSeenAt.
-func (s *TenantAbuseFindingSummary) SetFirstSeenAt(val time.Time) {
-	s.FirstSeenAt = val
-}
-
-// SetLastSeenAt sets the value of LastSeenAt.
-func (s *TenantAbuseFindingSummary) SetLastSeenAt(val time.Time) {
-	s.LastSeenAt = val
-}
-
-// SetResolvedAt sets the value of ResolvedAt.
-func (s *TenantAbuseFindingSummary) SetResolvedAt(val OptNilDateTime) {
-	s.ResolvedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *TenantAbuseFindingSummary) SetUpdatedAt(val time.Time) {
-	s.UpdatedAt = val
+// SetHeld sets the value of Held.
+func (s *Tenant) SetHeld(val TenantHeld) {
+	s.Held = val
 }
 
 // Ref: #/TenantDedicatedIPPool
@@ -18353,585 +15788,33 @@ func (s *TenantHeaders) SetResponse(val Tenant) {
 
 func (*TenantHeaders) getTenantRes() {}
 
-// Ref: #/TenantIdentityProvider
-type TenantIdentityProvider struct {
-	ID                uuid.UUID                               `json:"id"`
-	TenantID          uuid.UUID                               `json:"tenant_id"`
-	IdpRef            string                                  `json:"idp_ref"`
-	DisplayName       string                                  `json:"display_name"`
-	ProviderType      TenantIdentityProviderProviderType      `json:"provider_type"`
-	ZitadelProviderID OptString                               `json:"zitadel_provider_id"`
-	Issuer            OptString                               `json:"issuer"`
-	ClientID          OptString                               `json:"client_id"`
-	Scopes            []string                                `json:"scopes"`
-	ProviderConfig    OptTenantIdentityProviderProviderConfig `json:"provider_config"`
-	AutoGrantRoles    bool                                    `json:"auto_grant_roles"`
-	IsActive          bool                                    `json:"is_active"`
-	LifecycleStatus   TenantIdentityProviderLifecycleStatus   `json:"lifecycle_status"`
+// The scopes the workspace is held in, without who holds it or why.
+// Ref: #/TenantHeld
+type TenantHeld struct {
+	// Writes and inbound acceptance are refused.
+	Access bool `json:"access"`
+	// Sending is refused.
+	Outbound bool `json:"outbound"`
 }
 
-// GetID returns the value of ID.
-func (s *TenantIdentityProvider) GetID() uuid.UUID {
-	return s.ID
+// GetAccess returns the value of Access.
+func (s *TenantHeld) GetAccess() bool {
+	return s.Access
 }
 
-// GetTenantID returns the value of TenantID.
-func (s *TenantIdentityProvider) GetTenantID() uuid.UUID {
-	return s.TenantID
+// GetOutbound returns the value of Outbound.
+func (s *TenantHeld) GetOutbound() bool {
+	return s.Outbound
 }
 
-// GetIdpRef returns the value of IdpRef.
-func (s *TenantIdentityProvider) GetIdpRef() string {
-	return s.IdpRef
+// SetAccess sets the value of Access.
+func (s *TenantHeld) SetAccess(val bool) {
+	s.Access = val
 }
 
-// GetDisplayName returns the value of DisplayName.
-func (s *TenantIdentityProvider) GetDisplayName() string {
-	return s.DisplayName
-}
-
-// GetProviderType returns the value of ProviderType.
-func (s *TenantIdentityProvider) GetProviderType() TenantIdentityProviderProviderType {
-	return s.ProviderType
-}
-
-// GetZitadelProviderID returns the value of ZitadelProviderID.
-func (s *TenantIdentityProvider) GetZitadelProviderID() OptString {
-	return s.ZitadelProviderID
-}
-
-// GetIssuer returns the value of Issuer.
-func (s *TenantIdentityProvider) GetIssuer() OptString {
-	return s.Issuer
-}
-
-// GetClientID returns the value of ClientID.
-func (s *TenantIdentityProvider) GetClientID() OptString {
-	return s.ClientID
-}
-
-// GetScopes returns the value of Scopes.
-func (s *TenantIdentityProvider) GetScopes() []string {
-	return s.Scopes
-}
-
-// GetProviderConfig returns the value of ProviderConfig.
-func (s *TenantIdentityProvider) GetProviderConfig() OptTenantIdentityProviderProviderConfig {
-	return s.ProviderConfig
-}
-
-// GetAutoGrantRoles returns the value of AutoGrantRoles.
-func (s *TenantIdentityProvider) GetAutoGrantRoles() bool {
-	return s.AutoGrantRoles
-}
-
-// GetIsActive returns the value of IsActive.
-func (s *TenantIdentityProvider) GetIsActive() bool {
-	return s.IsActive
-}
-
-// GetLifecycleStatus returns the value of LifecycleStatus.
-func (s *TenantIdentityProvider) GetLifecycleStatus() TenantIdentityProviderLifecycleStatus {
-	return s.LifecycleStatus
-}
-
-// SetID sets the value of ID.
-func (s *TenantIdentityProvider) SetID(val uuid.UUID) {
-	s.ID = val
-}
-
-// SetTenantID sets the value of TenantID.
-func (s *TenantIdentityProvider) SetTenantID(val uuid.UUID) {
-	s.TenantID = val
-}
-
-// SetIdpRef sets the value of IdpRef.
-func (s *TenantIdentityProvider) SetIdpRef(val string) {
-	s.IdpRef = val
-}
-
-// SetDisplayName sets the value of DisplayName.
-func (s *TenantIdentityProvider) SetDisplayName(val string) {
-	s.DisplayName = val
-}
-
-// SetProviderType sets the value of ProviderType.
-func (s *TenantIdentityProvider) SetProviderType(val TenantIdentityProviderProviderType) {
-	s.ProviderType = val
-}
-
-// SetZitadelProviderID sets the value of ZitadelProviderID.
-func (s *TenantIdentityProvider) SetZitadelProviderID(val OptString) {
-	s.ZitadelProviderID = val
-}
-
-// SetIssuer sets the value of Issuer.
-func (s *TenantIdentityProvider) SetIssuer(val OptString) {
-	s.Issuer = val
-}
-
-// SetClientID sets the value of ClientID.
-func (s *TenantIdentityProvider) SetClientID(val OptString) {
-	s.ClientID = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *TenantIdentityProvider) SetScopes(val []string) {
-	s.Scopes = val
-}
-
-// SetProviderConfig sets the value of ProviderConfig.
-func (s *TenantIdentityProvider) SetProviderConfig(val OptTenantIdentityProviderProviderConfig) {
-	s.ProviderConfig = val
-}
-
-// SetAutoGrantRoles sets the value of AutoGrantRoles.
-func (s *TenantIdentityProvider) SetAutoGrantRoles(val bool) {
-	s.AutoGrantRoles = val
-}
-
-// SetIsActive sets the value of IsActive.
-func (s *TenantIdentityProvider) SetIsActive(val bool) {
-	s.IsActive = val
-}
-
-// SetLifecycleStatus sets the value of LifecycleStatus.
-func (s *TenantIdentityProvider) SetLifecycleStatus(val TenantIdentityProviderLifecycleStatus) {
-	s.LifecycleStatus = val
-}
-
-// TenantIdentityProviderHeaders wraps TenantIdentityProvider with response headers.
-type TenantIdentityProviderHeaders struct {
-	Location OptString
-	XTraceID OptString
-	Response TenantIdentityProvider
-}
-
-// GetLocation returns the value of Location.
-func (s *TenantIdentityProviderHeaders) GetLocation() OptString {
-	return s.Location
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *TenantIdentityProviderHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *TenantIdentityProviderHeaders) GetResponse() TenantIdentityProvider {
-	return s.Response
-}
-
-// SetLocation sets the value of Location.
-func (s *TenantIdentityProviderHeaders) SetLocation(val OptString) {
-	s.Location = val
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *TenantIdentityProviderHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TenantIdentityProviderHeaders) SetResponse(val TenantIdentityProvider) {
-	s.Response = val
-}
-
-func (*TenantIdentityProviderHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*TenantIdentityProviderHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*TenantIdentityProviderHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*TenantIdentityProviderHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*TenantIdentityProviderHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*TenantIdentityProviderHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*TenantIdentityProviderHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*TenantIdentityProviderHeaders) createTenantIdentityProviderRes()                       {}
-func (*TenantIdentityProviderHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*TenantIdentityProviderHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*TenantIdentityProviderHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*TenantIdentityProviderHeaders) createTenantSAMLIdentityProviderRes()                   {}
-
-type TenantIdentityProviderLifecycleStatus string
-
-const (
-	TenantIdentityProviderLifecycleStatusPendingCreate TenantIdentityProviderLifecycleStatus = "pending_create"
-	TenantIdentityProviderLifecycleStatusReady         TenantIdentityProviderLifecycleStatus = "ready"
-	TenantIdentityProviderLifecycleStatusPendingDelete TenantIdentityProviderLifecycleStatus = "pending_delete"
-	TenantIdentityProviderLifecycleStatusCreateFailed  TenantIdentityProviderLifecycleStatus = "create_failed"
-	TenantIdentityProviderLifecycleStatusDeleteFailed  TenantIdentityProviderLifecycleStatus = "delete_failed"
-)
-
-// AllValues returns all TenantIdentityProviderLifecycleStatus values.
-func (TenantIdentityProviderLifecycleStatus) AllValues() []TenantIdentityProviderLifecycleStatus {
-	return []TenantIdentityProviderLifecycleStatus{
-		TenantIdentityProviderLifecycleStatusPendingCreate,
-		TenantIdentityProviderLifecycleStatusReady,
-		TenantIdentityProviderLifecycleStatusPendingDelete,
-		TenantIdentityProviderLifecycleStatusCreateFailed,
-		TenantIdentityProviderLifecycleStatusDeleteFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TenantIdentityProviderLifecycleStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case TenantIdentityProviderLifecycleStatusPendingCreate:
-		return []byte(s), nil
-	case TenantIdentityProviderLifecycleStatusReady:
-		return []byte(s), nil
-	case TenantIdentityProviderLifecycleStatusPendingDelete:
-		return []byte(s), nil
-	case TenantIdentityProviderLifecycleStatusCreateFailed:
-		return []byte(s), nil
-	case TenantIdentityProviderLifecycleStatusDeleteFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TenantIdentityProviderLifecycleStatus) UnmarshalText(data []byte) error {
-	switch TenantIdentityProviderLifecycleStatus(data) {
-	case TenantIdentityProviderLifecycleStatusPendingCreate:
-		*s = TenantIdentityProviderLifecycleStatusPendingCreate
-		return nil
-	case TenantIdentityProviderLifecycleStatusReady:
-		*s = TenantIdentityProviderLifecycleStatusReady
-		return nil
-	case TenantIdentityProviderLifecycleStatusPendingDelete:
-		*s = TenantIdentityProviderLifecycleStatusPendingDelete
-		return nil
-	case TenantIdentityProviderLifecycleStatusCreateFailed:
-		*s = TenantIdentityProviderLifecycleStatusCreateFailed
-		return nil
-	case TenantIdentityProviderLifecycleStatusDeleteFailed:
-		*s = TenantIdentityProviderLifecycleStatusDeleteFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type TenantIdentityProviderProviderConfig map[string]jx.Raw
-
-func (s *TenantIdentityProviderProviderConfig) init() TenantIdentityProviderProviderConfig {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
-}
-
-type TenantIdentityProviderProviderType string
-
-const (
-	TenantIdentityProviderProviderTypeOidc                   TenantIdentityProviderProviderType = "oidc"
-	TenantIdentityProviderProviderTypeOAuth                  TenantIdentityProviderProviderType = "oauth"
-	TenantIdentityProviderProviderTypeJwt                    TenantIdentityProviderProviderType = "jwt"
-	TenantIdentityProviderProviderTypeSaml                   TenantIdentityProviderProviderType = "saml"
-	TenantIdentityProviderProviderTypeLdap                   TenantIdentityProviderProviderType = "ldap"
-	TenantIdentityProviderProviderTypeGoogle                 TenantIdentityProviderProviderType = "google"
-	TenantIdentityProviderProviderTypeAzureAd                TenantIdentityProviderProviderType = "azure_ad"
-	TenantIdentityProviderProviderTypeGithub                 TenantIdentityProviderProviderType = "github"
-	TenantIdentityProviderProviderTypeGithubEnterpriseServer TenantIdentityProviderProviderType = "github_enterprise_server"
-	TenantIdentityProviderProviderTypeGitlab                 TenantIdentityProviderProviderType = "gitlab"
-	TenantIdentityProviderProviderTypeGitlabSelfHosted       TenantIdentityProviderProviderType = "gitlab_self_hosted"
-	TenantIdentityProviderProviderTypeApple                  TenantIdentityProviderProviderType = "apple"
-)
-
-// AllValues returns all TenantIdentityProviderProviderType values.
-func (TenantIdentityProviderProviderType) AllValues() []TenantIdentityProviderProviderType {
-	return []TenantIdentityProviderProviderType{
-		TenantIdentityProviderProviderTypeOidc,
-		TenantIdentityProviderProviderTypeOAuth,
-		TenantIdentityProviderProviderTypeJwt,
-		TenantIdentityProviderProviderTypeSaml,
-		TenantIdentityProviderProviderTypeLdap,
-		TenantIdentityProviderProviderTypeGoogle,
-		TenantIdentityProviderProviderTypeAzureAd,
-		TenantIdentityProviderProviderTypeGithub,
-		TenantIdentityProviderProviderTypeGithubEnterpriseServer,
-		TenantIdentityProviderProviderTypeGitlab,
-		TenantIdentityProviderProviderTypeGitlabSelfHosted,
-		TenantIdentityProviderProviderTypeApple,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TenantIdentityProviderProviderType) MarshalText() ([]byte, error) {
-	switch s {
-	case TenantIdentityProviderProviderTypeOidc:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeOAuth:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeJwt:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeSaml:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeLdap:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeGoogle:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeAzureAd:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeGithub:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeGithubEnterpriseServer:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeGitlab:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeGitlabSelfHosted:
-		return []byte(s), nil
-	case TenantIdentityProviderProviderTypeApple:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TenantIdentityProviderProviderType) UnmarshalText(data []byte) error {
-	switch TenantIdentityProviderProviderType(data) {
-	case TenantIdentityProviderProviderTypeOidc:
-		*s = TenantIdentityProviderProviderTypeOidc
-		return nil
-	case TenantIdentityProviderProviderTypeOAuth:
-		*s = TenantIdentityProviderProviderTypeOAuth
-		return nil
-	case TenantIdentityProviderProviderTypeJwt:
-		*s = TenantIdentityProviderProviderTypeJwt
-		return nil
-	case TenantIdentityProviderProviderTypeSaml:
-		*s = TenantIdentityProviderProviderTypeSaml
-		return nil
-	case TenantIdentityProviderProviderTypeLdap:
-		*s = TenantIdentityProviderProviderTypeLdap
-		return nil
-	case TenantIdentityProviderProviderTypeGoogle:
-		*s = TenantIdentityProviderProviderTypeGoogle
-		return nil
-	case TenantIdentityProviderProviderTypeAzureAd:
-		*s = TenantIdentityProviderProviderTypeAzureAd
-		return nil
-	case TenantIdentityProviderProviderTypeGithub:
-		*s = TenantIdentityProviderProviderTypeGithub
-		return nil
-	case TenantIdentityProviderProviderTypeGithubEnterpriseServer:
-		*s = TenantIdentityProviderProviderTypeGithubEnterpriseServer
-		return nil
-	case TenantIdentityProviderProviderTypeGitlab:
-		*s = TenantIdentityProviderProviderTypeGitlab
-		return nil
-	case TenantIdentityProviderProviderTypeGitlabSelfHosted:
-		*s = TenantIdentityProviderProviderTypeGitlabSelfHosted
-		return nil
-	case TenantIdentityProviderProviderTypeApple:
-		*s = TenantIdentityProviderProviderTypeApple
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/TenantOutboundPause
-type TenantOutboundPause struct {
-	TenantID       uuid.UUID                    `json:"tenant_id"`
-	OutboundPaused bool                         `json:"outbound_paused"`
-	Source         OptTenantOutboundPauseSource `json:"source"`
-	PausedAt       OptNilDateTime               `json:"paused_at"`
-	UpdatedAt      OptNilDateTime               `json:"updated_at"`
-}
-
-// GetTenantID returns the value of TenantID.
-func (s *TenantOutboundPause) GetTenantID() uuid.UUID {
-	return s.TenantID
-}
-
-// GetOutboundPaused returns the value of OutboundPaused.
-func (s *TenantOutboundPause) GetOutboundPaused() bool {
-	return s.OutboundPaused
-}
-
-// GetSource returns the value of Source.
-func (s *TenantOutboundPause) GetSource() OptTenantOutboundPauseSource {
-	return s.Source
-}
-
-// GetPausedAt returns the value of PausedAt.
-func (s *TenantOutboundPause) GetPausedAt() OptNilDateTime {
-	return s.PausedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *TenantOutboundPause) GetUpdatedAt() OptNilDateTime {
-	return s.UpdatedAt
-}
-
-// SetTenantID sets the value of TenantID.
-func (s *TenantOutboundPause) SetTenantID(val uuid.UUID) {
-	s.TenantID = val
-}
-
-// SetOutboundPaused sets the value of OutboundPaused.
-func (s *TenantOutboundPause) SetOutboundPaused(val bool) {
-	s.OutboundPaused = val
-}
-
-// SetSource sets the value of Source.
-func (s *TenantOutboundPause) SetSource(val OptTenantOutboundPauseSource) {
-	s.Source = val
-}
-
-// SetPausedAt sets the value of PausedAt.
-func (s *TenantOutboundPause) SetPausedAt(val OptNilDateTime) {
-	s.PausedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *TenantOutboundPause) SetUpdatedAt(val OptNilDateTime) {
-	s.UpdatedAt = val
-}
-
-// TenantOutboundPauseHeaders wraps TenantOutboundPause with response headers.
-type TenantOutboundPauseHeaders struct {
-	XTraceID OptString
-	Response TenantOutboundPause
-}
-
-// GetXTraceID returns the value of XTraceID.
-func (s *TenantOutboundPauseHeaders) GetXTraceID() OptString {
-	return s.XTraceID
-}
-
-// GetResponse returns the value of Response.
-func (s *TenantOutboundPauseHeaders) GetResponse() TenantOutboundPause {
-	return s.Response
-}
-
-// SetXTraceID sets the value of XTraceID.
-func (s *TenantOutboundPauseHeaders) SetXTraceID(val OptString) {
-	s.XTraceID = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TenantOutboundPauseHeaders) SetResponse(val TenantOutboundPause) {
-	s.Response = val
-}
-
-func (*TenantOutboundPauseHeaders) getTenantOutboundPauseRes() {}
-
-// Redacted origin of an active outbound pause. Omitted when sending is not paused.
-// Ref: #/TenantOutboundPauseSource
-type TenantOutboundPauseSource string
-
-const (
-	TenantOutboundPauseSourceAutomatic TenantOutboundPauseSource = "automatic"
-	TenantOutboundPauseSourcePlatform  TenantOutboundPauseSource = "platform"
-)
-
-// AllValues returns all TenantOutboundPauseSource values.
-func (TenantOutboundPauseSource) AllValues() []TenantOutboundPauseSource {
-	return []TenantOutboundPauseSource{
-		TenantOutboundPauseSourceAutomatic,
-		TenantOutboundPauseSourcePlatform,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TenantOutboundPauseSource) MarshalText() ([]byte, error) {
-	switch s {
-	case TenantOutboundPauseSourceAutomatic:
-		return []byte(s), nil
-	case TenantOutboundPauseSourcePlatform:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TenantOutboundPauseSource) UnmarshalText(data []byte) error {
-	switch TenantOutboundPauseSource(data) {
-	case TenantOutboundPauseSourceAutomatic:
-		*s = TenantOutboundPauseSourceAutomatic
-		return nil
-	case TenantOutboundPauseSourcePlatform:
-		*s = TenantOutboundPauseSourcePlatform
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/TenantProvisioningState
-type TenantProvisioningState string
-
-const (
-	TenantProvisioningStatePending      TenantProvisioningState = "pending"
-	TenantProvisioningStateProvisioning TenantProvisioningState = "provisioning"
-	TenantProvisioningStateReady        TenantProvisioningState = "ready"
-	TenantProvisioningStateFailed       TenantProvisioningState = "failed"
-	TenantProvisioningStateDeleting     TenantProvisioningState = "deleting"
-	TenantProvisioningStateDeleted      TenantProvisioningState = "deleted"
-)
-
-// AllValues returns all TenantProvisioningState values.
-func (TenantProvisioningState) AllValues() []TenantProvisioningState {
-	return []TenantProvisioningState{
-		TenantProvisioningStatePending,
-		TenantProvisioningStateProvisioning,
-		TenantProvisioningStateReady,
-		TenantProvisioningStateFailed,
-		TenantProvisioningStateDeleting,
-		TenantProvisioningStateDeleted,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TenantProvisioningState) MarshalText() ([]byte, error) {
-	switch s {
-	case TenantProvisioningStatePending:
-		return []byte(s), nil
-	case TenantProvisioningStateProvisioning:
-		return []byte(s), nil
-	case TenantProvisioningStateReady:
-		return []byte(s), nil
-	case TenantProvisioningStateFailed:
-		return []byte(s), nil
-	case TenantProvisioningStateDeleting:
-		return []byte(s), nil
-	case TenantProvisioningStateDeleted:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TenantProvisioningState) UnmarshalText(data []byte) error {
-	switch TenantProvisioningState(data) {
-	case TenantProvisioningStatePending:
-		*s = TenantProvisioningStatePending
-		return nil
-	case TenantProvisioningStateProvisioning:
-		*s = TenantProvisioningStateProvisioning
-		return nil
-	case TenantProvisioningStateReady:
-		*s = TenantProvisioningStateReady
-		return nil
-	case TenantProvisioningStateFailed:
-		*s = TenantProvisioningStateFailed
-		return nil
-	case TenantProvisioningStateDeleting:
-		*s = TenantProvisioningStateDeleting
-		return nil
-	case TenantProvisioningStateDeleted:
-		*s = TenantProvisioningStateDeleted
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
+// SetOutbound sets the value of Outbound.
+func (s *TenantHeld) SetOutbound(val bool) {
+	s.Outbound = val
 }
 
 // Ref: #/TenantQuota
@@ -19091,25 +15974,24 @@ func (s *TenantQuotaOverLimit) init() TenantQuotaOverLimit {
 }
 
 type TenantQuotaUsage struct {
-	SubmissionListeners        NonNegativeInt64                `json:"submission_listeners"`
-	MtaListeners               NonNegativeInt64                `json:"mta_listeners"`
-	Domains                    NonNegativeInt64                `json:"domains"`
-	InboundRoutes              NonNegativeInt64                `json:"inbound_routes"`
-	APIKeys                    NonNegativeInt64                `json:"api_keys"`
-	ScriptSourceBytes          NonNegativeInt64                `json:"script_source_bytes"`
-	SMTPRelays                 NonNegativeInt64                `json:"smtp_relays"`
-	StorageIntegrations        NonNegativeInt64                `json:"storage_integrations"`
-	HTTPEndpoints              NonNegativeInt64                `json:"http_endpoints"`
-	AutoReplyTemplates         NonNegativeInt64                `json:"auto_reply_templates"`
-	IdentityProviders          NonNegativeInt64                `json:"identity_providers"`
-	ManualTenantSuppressions   NonNegativeInt64                `json:"manual_tenant_suppressions"`
-	RecipientSets              NonNegativeInt64                `json:"recipient_sets"`
-	RecipientSetMembers        NonNegativeInt64                `json:"recipient_set_members"`
-	DedicatedIPLeases          NonNegativeInt64                `json:"dedicated_ip_leases"`
-	DedicatedIPAddresses       NonNegativeInt64                `json:"dedicated_ip_addresses"`
-	APIKeysPerListener         OptListenerScopedQuotaUsage     `json:"api_keys_per_listener"`
-	ScriptRevisionsPerListener OptListenerScopedQuotaUsage     `json:"script_revisions_per_listener"`
-	RecipientSetMembersPerSet  OptRecipientSetScopedQuotaUsage `json:"recipient_set_members_per_set"`
+	SubmissionListeners            NonNegativeInt64                `json:"submission_listeners"`
+	MtaListeners                   NonNegativeInt64                `json:"mta_listeners"`
+	Domains                        NonNegativeInt64                `json:"domains"`
+	InboundRoutes                  NonNegativeInt64                `json:"inbound_routes"`
+	ListenerCredentials            NonNegativeInt64                `json:"listener_credentials"`
+	ScriptSourceBytes              NonNegativeInt64                `json:"script_source_bytes"`
+	SMTPRelays                     NonNegativeInt64                `json:"smtp_relays"`
+	StorageIntegrations            NonNegativeInt64                `json:"storage_integrations"`
+	HTTPEndpoints                  NonNegativeInt64                `json:"http_endpoints"`
+	AutoReplyTemplates             NonNegativeInt64                `json:"auto_reply_templates"`
+	ManualTenantSuppressions       NonNegativeInt64                `json:"manual_tenant_suppressions"`
+	RecipientSets                  NonNegativeInt64                `json:"recipient_sets"`
+	RecipientSetMembers            NonNegativeInt64                `json:"recipient_set_members"`
+	DedicatedIPLeases              NonNegativeInt64                `json:"dedicated_ip_leases"`
+	DedicatedIPAddresses           NonNegativeInt64                `json:"dedicated_ip_addresses"`
+	ListenerCredentialsPerListener OptListenerScopedQuotaUsage     `json:"listener_credentials_per_listener"`
+	ScriptRevisionsPerListener     OptListenerScopedQuotaUsage     `json:"script_revisions_per_listener"`
+	RecipientSetMembersPerSet      OptRecipientSetScopedQuotaUsage `json:"recipient_set_members_per_set"`
 }
 
 // GetSubmissionListeners returns the value of SubmissionListeners.
@@ -19132,9 +16014,9 @@ func (s *TenantQuotaUsage) GetInboundRoutes() NonNegativeInt64 {
 	return s.InboundRoutes
 }
 
-// GetAPIKeys returns the value of APIKeys.
-func (s *TenantQuotaUsage) GetAPIKeys() NonNegativeInt64 {
-	return s.APIKeys
+// GetListenerCredentials returns the value of ListenerCredentials.
+func (s *TenantQuotaUsage) GetListenerCredentials() NonNegativeInt64 {
+	return s.ListenerCredentials
 }
 
 // GetScriptSourceBytes returns the value of ScriptSourceBytes.
@@ -19162,11 +16044,6 @@ func (s *TenantQuotaUsage) GetAutoReplyTemplates() NonNegativeInt64 {
 	return s.AutoReplyTemplates
 }
 
-// GetIdentityProviders returns the value of IdentityProviders.
-func (s *TenantQuotaUsage) GetIdentityProviders() NonNegativeInt64 {
-	return s.IdentityProviders
-}
-
 // GetManualTenantSuppressions returns the value of ManualTenantSuppressions.
 func (s *TenantQuotaUsage) GetManualTenantSuppressions() NonNegativeInt64 {
 	return s.ManualTenantSuppressions
@@ -19192,9 +16069,9 @@ func (s *TenantQuotaUsage) GetDedicatedIPAddresses() NonNegativeInt64 {
 	return s.DedicatedIPAddresses
 }
 
-// GetAPIKeysPerListener returns the value of APIKeysPerListener.
-func (s *TenantQuotaUsage) GetAPIKeysPerListener() OptListenerScopedQuotaUsage {
-	return s.APIKeysPerListener
+// GetListenerCredentialsPerListener returns the value of ListenerCredentialsPerListener.
+func (s *TenantQuotaUsage) GetListenerCredentialsPerListener() OptListenerScopedQuotaUsage {
+	return s.ListenerCredentialsPerListener
 }
 
 // GetScriptRevisionsPerListener returns the value of ScriptRevisionsPerListener.
@@ -19227,9 +16104,9 @@ func (s *TenantQuotaUsage) SetInboundRoutes(val NonNegativeInt64) {
 	s.InboundRoutes = val
 }
 
-// SetAPIKeys sets the value of APIKeys.
-func (s *TenantQuotaUsage) SetAPIKeys(val NonNegativeInt64) {
-	s.APIKeys = val
+// SetListenerCredentials sets the value of ListenerCredentials.
+func (s *TenantQuotaUsage) SetListenerCredentials(val NonNegativeInt64) {
+	s.ListenerCredentials = val
 }
 
 // SetScriptSourceBytes sets the value of ScriptSourceBytes.
@@ -19257,11 +16134,6 @@ func (s *TenantQuotaUsage) SetAutoReplyTemplates(val NonNegativeInt64) {
 	s.AutoReplyTemplates = val
 }
 
-// SetIdentityProviders sets the value of IdentityProviders.
-func (s *TenantQuotaUsage) SetIdentityProviders(val NonNegativeInt64) {
-	s.IdentityProviders = val
-}
-
 // SetManualTenantSuppressions sets the value of ManualTenantSuppressions.
 func (s *TenantQuotaUsage) SetManualTenantSuppressions(val NonNegativeInt64) {
 	s.ManualTenantSuppressions = val
@@ -19287,9 +16159,9 @@ func (s *TenantQuotaUsage) SetDedicatedIPAddresses(val NonNegativeInt64) {
 	s.DedicatedIPAddresses = val
 }
 
-// SetAPIKeysPerListener sets the value of APIKeysPerListener.
-func (s *TenantQuotaUsage) SetAPIKeysPerListener(val OptListenerScopedQuotaUsage) {
-	s.APIKeysPerListener = val
+// SetListenerCredentialsPerListener sets the value of ListenerCredentialsPerListener.
+func (s *TenantQuotaUsage) SetListenerCredentialsPerListener(val OptListenerScopedQuotaUsage) {
+	s.ListenerCredentialsPerListener = val
 }
 
 // SetScriptRevisionsPerListener sets the value of ScriptRevisionsPerListener.
@@ -19511,11 +16383,10 @@ const (
 	TenantSearchResourceTypeDomain             TenantSearchResourceType = "domain"
 	TenantSearchResourceTypeInboundRoute       TenantSearchResourceType = "inbound_route"
 	TenantSearchResourceTypeListener           TenantSearchResourceType = "listener"
-	TenantSearchResourceTypeAPIKey             TenantSearchResourceType = "api_key"
+	TenantSearchResourceTypeListenerCredential TenantSearchResourceType = "listener_credential"
 	TenantSearchResourceTypeSMTPRelay          TenantSearchResourceType = "smtp_relay"
 	TenantSearchResourceTypeStorageIntegration TenantSearchResourceType = "storage_integration"
 	TenantSearchResourceTypeWebhookEndpoint    TenantSearchResourceType = "webhook_endpoint"
-	TenantSearchResourceTypeIdentityProvider   TenantSearchResourceType = "identity_provider"
 	TenantSearchResourceTypeAutoReplyTemplate  TenantSearchResourceType = "auto_reply_template"
 	TenantSearchResourceTypeRecipientSet       TenantSearchResourceType = "recipient_set"
 	TenantSearchResourceTypeSuppression        TenantSearchResourceType = "suppression"
@@ -19527,11 +16398,10 @@ func (TenantSearchResourceType) AllValues() []TenantSearchResourceType {
 		TenantSearchResourceTypeDomain,
 		TenantSearchResourceTypeInboundRoute,
 		TenantSearchResourceTypeListener,
-		TenantSearchResourceTypeAPIKey,
+		TenantSearchResourceTypeListenerCredential,
 		TenantSearchResourceTypeSMTPRelay,
 		TenantSearchResourceTypeStorageIntegration,
 		TenantSearchResourceTypeWebhookEndpoint,
-		TenantSearchResourceTypeIdentityProvider,
 		TenantSearchResourceTypeAutoReplyTemplate,
 		TenantSearchResourceTypeRecipientSet,
 		TenantSearchResourceTypeSuppression,
@@ -19547,15 +16417,13 @@ func (s TenantSearchResourceType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case TenantSearchResourceTypeListener:
 		return []byte(s), nil
-	case TenantSearchResourceTypeAPIKey:
+	case TenantSearchResourceTypeListenerCredential:
 		return []byte(s), nil
 	case TenantSearchResourceTypeSMTPRelay:
 		return []byte(s), nil
 	case TenantSearchResourceTypeStorageIntegration:
 		return []byte(s), nil
 	case TenantSearchResourceTypeWebhookEndpoint:
-		return []byte(s), nil
-	case TenantSearchResourceTypeIdentityProvider:
 		return []byte(s), nil
 	case TenantSearchResourceTypeAutoReplyTemplate:
 		return []byte(s), nil
@@ -19580,8 +16448,8 @@ func (s *TenantSearchResourceType) UnmarshalText(data []byte) error {
 	case TenantSearchResourceTypeListener:
 		*s = TenantSearchResourceTypeListener
 		return nil
-	case TenantSearchResourceTypeAPIKey:
-		*s = TenantSearchResourceTypeAPIKey
+	case TenantSearchResourceTypeListenerCredential:
+		*s = TenantSearchResourceTypeListenerCredential
 		return nil
 	case TenantSearchResourceTypeSMTPRelay:
 		*s = TenantSearchResourceTypeSMTPRelay
@@ -19591,9 +16459,6 @@ func (s *TenantSearchResourceType) UnmarshalText(data []byte) error {
 		return nil
 	case TenantSearchResourceTypeWebhookEndpoint:
 		*s = TenantSearchResourceTypeWebhookEndpoint
-		return nil
-	case TenantSearchResourceTypeIdentityProvider:
-		*s = TenantSearchResourceTypeIdentityProvider
 		return nil
 	case TenantSearchResourceTypeAutoReplyTemplate:
 		*s = TenantSearchResourceTypeAutoReplyTemplate
@@ -19611,19 +16476,20 @@ func (s *TenantSearchResourceType) UnmarshalText(data []byte) error {
 
 type TenantSlug string
 
+// An active workspace accepts reads and writes; a closed one is read-only until it is deleted.
 // Ref: #/TenantStatus
 type TenantStatus string
 
 const (
-	TenantStatusActive    TenantStatus = "active"
-	TenantStatusSuspended TenantStatus = "suspended"
+	TenantStatusActive TenantStatus = "active"
+	TenantStatusClosed TenantStatus = "closed"
 )
 
 // AllValues returns all TenantStatus values.
 func (TenantStatus) AllValues() []TenantStatus {
 	return []TenantStatus{
 		TenantStatusActive,
-		TenantStatusSuspended,
+		TenantStatusClosed,
 	}
 }
 
@@ -19632,7 +16498,7 @@ func (s TenantStatus) MarshalText() ([]byte, error) {
 	switch s {
 	case TenantStatusActive:
 		return []byte(s), nil
-	case TenantStatusSuspended:
+	case TenantStatusClosed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -19645,8 +16511,8 @@ func (s *TenantStatus) UnmarshalText(data []byte) error {
 	case TenantStatusActive:
 		*s = TenantStatusActive
 		return nil
-	case TenantStatusSuspended:
-		*s = TenantStatusSuspended
+	case TenantStatusClosed:
+		*s = TenantStatusClosed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -19662,7 +16528,7 @@ type TenantSuppression struct {
 	// value.
 	CanonicalEmailAddress string               `json:"canonical_email_address"`
 	Reason                OptSuppressionReason `json:"reason"`
-	// True when the suppression was written by mxRaven feedback rather than a customer. System-managed
+	// True when the suppression was written by Corbie feedback rather than a customer. System-managed
 	// suppressions cannot be modified or deleted through the tenant API.
 	SystemManaged OptBool `json:"system_managed"`
 	// Opaque provenance label such as `one_click_unsubscribe`. Null for manual suppressions.
@@ -19850,142 +16716,127 @@ func (s *TooManyRequestsHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*TooManyRequestsHeaders) addRecipientSetMemberRes()                              {}
-func (*TooManyRequestsHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*TooManyRequestsHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*TooManyRequestsHeaders) claimTenantIdentityAccessRes()                          {}
-func (*TooManyRequestsHeaders) createAPIKeyRes()                                       {}
-func (*TooManyRequestsHeaders) createAutoReplyTemplateRes()                            {}
-func (*TooManyRequestsHeaders) createConnectedAppRes()                                 {}
-func (*TooManyRequestsHeaders) createDomainRes()                                       {}
-func (*TooManyRequestsHeaders) createInboundRouteRes()                                 {}
-func (*TooManyRequestsHeaders) createListenerRes()                                     {}
-func (*TooManyRequestsHeaders) createListenerScriptRevisionRes()                       {}
-func (*TooManyRequestsHeaders) createRecipientSetRes()                                 {}
-func (*TooManyRequestsHeaders) createSMTPForwardDestinationRes()                       {}
-func (*TooManyRequestsHeaders) createSMTPRelayRes()                                    {}
-func (*TooManyRequestsHeaders) createStorageIntegrationRes()                           {}
-func (*TooManyRequestsHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*TooManyRequestsHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*TooManyRequestsHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*TooManyRequestsHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*TooManyRequestsHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*TooManyRequestsHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*TooManyRequestsHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*TooManyRequestsHeaders) createTenantIdentityProviderRes()                       {}
-func (*TooManyRequestsHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*TooManyRequestsHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*TooManyRequestsHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*TooManyRequestsHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*TooManyRequestsHeaders) createTenantSuppressionRes()                            {}
-func (*TooManyRequestsHeaders) createWebhookEndpointRes()                              {}
-func (*TooManyRequestsHeaders) deleteAPIKeyRes()                                       {}
-func (*TooManyRequestsHeaders) deleteAutoReplyTemplateRes()                            {}
-func (*TooManyRequestsHeaders) deleteDomainRes()                                       {}
-func (*TooManyRequestsHeaders) deleteInboundRouteRes()                                 {}
-func (*TooManyRequestsHeaders) deleteListenerMTARateLimitOverrideRes()                 {}
-func (*TooManyRequestsHeaders) deleteListenerRes()                                     {}
-func (*TooManyRequestsHeaders) deleteListenerScriptRes()                               {}
-func (*TooManyRequestsHeaders) deleteRecipientSetMemberRes()                           {}
-func (*TooManyRequestsHeaders) deleteRecipientSetRes()                                 {}
-func (*TooManyRequestsHeaders) deleteSMTPForwardDestinationRes()                       {}
-func (*TooManyRequestsHeaders) deleteSMTPRelayRes()                                    {}
-func (*TooManyRequestsHeaders) deleteStorageIntegrationRes()                           {}
-func (*TooManyRequestsHeaders) deleteTenantIdentityProviderRes()                       {}
-func (*TooManyRequestsHeaders) deleteTenantMTARateLimitOverrideRes()                   {}
-func (*TooManyRequestsHeaders) deleteTenantSuppressionRes()                            {}
-func (*TooManyRequestsHeaders) deleteWebhookEndpointCredentialRes()                    {}
-func (*TooManyRequestsHeaders) deleteWebhookEndpointRes()                              {}
-func (*TooManyRequestsHeaders) exportListenerScriptRes()                               {}
-func (*TooManyRequestsHeaders) getAutoReplyTemplateByRefRes()                          {}
-func (*TooManyRequestsHeaders) getAutoReplyTemplateContentRes()                        {}
-func (*TooManyRequestsHeaders) getAutoReplyTemplateRes()                               {}
-func (*TooManyRequestsHeaders) getConnectedAppAuthorizationRequestRes()                {}
-func (*TooManyRequestsHeaders) getConnectedAppDeviceAuthorizationRes()                 {}
-func (*TooManyRequestsHeaders) getConnectedAppRes()                                    {}
-func (*TooManyRequestsHeaders) getDomainRes()                                          {}
-func (*TooManyRequestsHeaders) getInboundRouteRes()                                    {}
-func (*TooManyRequestsHeaders) getListenerMTARateLimitOverrideRes()                    {}
-func (*TooManyRequestsHeaders) getListenerNotificationsRes()                           {}
-func (*TooManyRequestsHeaders) getListenerRes()                                        {}
-func (*TooManyRequestsHeaders) getListenerScriptRes()                                  {}
-func (*TooManyRequestsHeaders) getListenerScriptRevisionRes()                          {}
-func (*TooManyRequestsHeaders) getMailAnalyticsActivityHeatmapRes()                    {}
-func (*TooManyRequestsHeaders) getMailAnalyticsBreakdownRes()                          {}
-func (*TooManyRequestsHeaders) getMailAnalyticsComparisonRes()                         {}
-func (*TooManyRequestsHeaders) getMailAnalyticsDomainLifecycleRes()                    {}
-func (*TooManyRequestsHeaders) getMailAnalyticsLifecycleRes()                          {}
-func (*TooManyRequestsHeaders) getMailAnalyticsListenerOverviewRes()                   {}
-func (*TooManyRequestsHeaders) getMailAnalyticsOverviewRes()                           {}
-func (*TooManyRequestsHeaders) getMailAnalyticsSeriesRes()                             {}
-func (*TooManyRequestsHeaders) getMailAnalyticsTaskSizeStatisticsRes()                 {}
-func (*TooManyRequestsHeaders) getRecipientSetRes()                                    {}
-func (*TooManyRequestsHeaders) getSMTPForwardDestinationByRefRes()                     {}
-func (*TooManyRequestsHeaders) getSMTPForwardDestinationRes()                          {}
-func (*TooManyRequestsHeaders) getSMTPRelayByRefRes()                                  {}
-func (*TooManyRequestsHeaders) getSMTPRelayRes()                                       {}
-func (*TooManyRequestsHeaders) getSendingDomainPolicyRes()                             {}
-func (*TooManyRequestsHeaders) getStorageIntegrationByRefRes()                         {}
-func (*TooManyRequestsHeaders) getStorageIntegrationRes()                              {}
-func (*TooManyRequestsHeaders) getTenantIdentityProviderRes()                          {}
-func (*TooManyRequestsHeaders) getTenantIdentityProvisioningRes()                      {}
-func (*TooManyRequestsHeaders) getTenantMTARateLimitOverrideRes()                      {}
-func (*TooManyRequestsHeaders) getTenantOutboundPauseRes()                             {}
-func (*TooManyRequestsHeaders) getTenantQuotasRes()                                    {}
-func (*TooManyRequestsHeaders) getTenantReputationRes()                                {}
-func (*TooManyRequestsHeaders) getTenantRes()                                          {}
-func (*TooManyRequestsHeaders) getTenantSuppressionRes()                               {}
-func (*TooManyRequestsHeaders) getWebhookEndpointByRefRes()                            {}
-func (*TooManyRequestsHeaders) getWebhookEndpointRes()                                 {}
-func (*TooManyRequestsHeaders) listAPIKeysRes()                                        {}
-func (*TooManyRequestsHeaders) listAuditLogRes()                                       {}
-func (*TooManyRequestsHeaders) listAutoReplyTemplatesRes()                             {}
-func (*TooManyRequestsHeaders) listConnectedAppsRes()                                  {}
-func (*TooManyRequestsHeaders) listDomainListenerGrantsRes()                           {}
-func (*TooManyRequestsHeaders) listDomainsRes()                                        {}
-func (*TooManyRequestsHeaders) listInboundRoutesRes()                                  {}
-func (*TooManyRequestsHeaders) listInboundRoutingOutcomesRes()                         {}
-func (*TooManyRequestsHeaders) listListenerScriptRevisionsRes()                        {}
-func (*TooManyRequestsHeaders) listListenersRes()                                      {}
-func (*TooManyRequestsHeaders) listRecipientSetMembersRes()                            {}
-func (*TooManyRequestsHeaders) listRecipientSetsRes()                                  {}
-func (*TooManyRequestsHeaders) listSMTPForwardDestinationsRes()                        {}
-func (*TooManyRequestsHeaders) listSMTPRelaysRes()                                     {}
-func (*TooManyRequestsHeaders) listStorageIntegrationsRes()                            {}
-func (*TooManyRequestsHeaders) listTenantDedicatedIPPoolsRes()                         {}
-func (*TooManyRequestsHeaders) listTenantDeliverabilityFindingsRes()                   {}
-func (*TooManyRequestsHeaders) listTenantIdentityProvidersRes()                        {}
-func (*TooManyRequestsHeaders) listTenantSuppressionsRes()                             {}
-func (*TooManyRequestsHeaders) listWebhookEndpointsRes()                               {}
-func (*TooManyRequestsHeaders) publishListenerScriptRevisionRes()                      {}
-func (*TooManyRequestsHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*TooManyRequestsHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*TooManyRequestsHeaders) replaceDomainRes()                                      {}
-func (*TooManyRequestsHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*TooManyRequestsHeaders) revokeConnectedAppRes()                                 {}
-func (*TooManyRequestsHeaders) rollbackListenerScriptRes()                             {}
-func (*TooManyRequestsHeaders) rotateWebhookEndpointSecretRes()                        {}
-func (*TooManyRequestsHeaders) searchTenantResourcesRes()                              {}
-func (*TooManyRequestsHeaders) sendSMTPForwardDestinationVerificationRes()             {}
-func (*TooManyRequestsHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*TooManyRequestsHeaders) setSMTPRelayActiveRes()                                 {}
-func (*TooManyRequestsHeaders) setStorageIntegrationActiveRes()                        {}
-func (*TooManyRequestsHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*TooManyRequestsHeaders) setWebhookEndpointActiveRes()                           {}
-func (*TooManyRequestsHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*TooManyRequestsHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*TooManyRequestsHeaders) updateAutoReplyTemplateRes()                            {}
-func (*TooManyRequestsHeaders) updateInboundRouteRes()                                 {}
-func (*TooManyRequestsHeaders) updateListenerNotificationsRes()                        {}
-func (*TooManyRequestsHeaders) updateListenerRes()                                     {}
-func (*TooManyRequestsHeaders) updateListenerRspamdScanningRes()                       {}
-func (*TooManyRequestsHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*TooManyRequestsHeaders) updateRecipientSetRes()                                 {}
-func (*TooManyRequestsHeaders) updateSMTPRelayRes()                                    {}
-func (*TooManyRequestsHeaders) updateStorageIntegrationRes()                           {}
-func (*TooManyRequestsHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*TooManyRequestsHeaders) updateTenantSuppressionRes()                            {}
-func (*TooManyRequestsHeaders) updateWebhookEndpointRes()                              {}
+func (*TooManyRequestsHeaders) addRecipientSetMemberRes()                  {}
+func (*TooManyRequestsHeaders) batchAddRecipientSetMembersRes()            {}
+func (*TooManyRequestsHeaders) batchDeleteRecipientSetMembersRes()         {}
+func (*TooManyRequestsHeaders) confirmInviteRes()                          {}
+func (*TooManyRequestsHeaders) createAPITokenRes()                         {}
+func (*TooManyRequestsHeaders) createAutoReplyTemplateRes()                {}
+func (*TooManyRequestsHeaders) createDomainRes()                           {}
+func (*TooManyRequestsHeaders) createInboundRouteRes()                     {}
+func (*TooManyRequestsHeaders) createInviteRes()                           {}
+func (*TooManyRequestsHeaders) createListenerCredentialRes()               {}
+func (*TooManyRequestsHeaders) createListenerRes()                         {}
+func (*TooManyRequestsHeaders) createListenerScriptRevisionRes()           {}
+func (*TooManyRequestsHeaders) createRecipientSetRes()                     {}
+func (*TooManyRequestsHeaders) createSMTPForwardDestinationRes()           {}
+func (*TooManyRequestsHeaders) createSMTPRelayRes()                        {}
+func (*TooManyRequestsHeaders) createStorageIntegrationRes()               {}
+func (*TooManyRequestsHeaders) createTenantSuppressionRes()                {}
+func (*TooManyRequestsHeaders) createWebhookEndpointRes()                  {}
+func (*TooManyRequestsHeaders) deleteAutoReplyTemplateRes()                {}
+func (*TooManyRequestsHeaders) deleteDomainRes()                           {}
+func (*TooManyRequestsHeaders) deleteInboundRouteRes()                     {}
+func (*TooManyRequestsHeaders) deleteListenerCredentialRes()               {}
+func (*TooManyRequestsHeaders) deleteListenerMTARateLimitOverrideRes()     {}
+func (*TooManyRequestsHeaders) deleteListenerRes()                         {}
+func (*TooManyRequestsHeaders) deleteListenerScriptRes()                   {}
+func (*TooManyRequestsHeaders) deleteMemberRes()                           {}
+func (*TooManyRequestsHeaders) deleteRecipientSetMemberRes()               {}
+func (*TooManyRequestsHeaders) deleteRecipientSetRes()                     {}
+func (*TooManyRequestsHeaders) deleteSMTPForwardDestinationRes()           {}
+func (*TooManyRequestsHeaders) deleteSMTPRelayRes()                        {}
+func (*TooManyRequestsHeaders) deleteStorageIntegrationRes()               {}
+func (*TooManyRequestsHeaders) deleteTenantMTARateLimitOverrideRes()       {}
+func (*TooManyRequestsHeaders) deleteTenantSuppressionRes()                {}
+func (*TooManyRequestsHeaders) deleteWebhookEndpointCredentialRes()        {}
+func (*TooManyRequestsHeaders) deleteWebhookEndpointRes()                  {}
+func (*TooManyRequestsHeaders) exportListenerScriptRes()                   {}
+func (*TooManyRequestsHeaders) getAutoReplyTemplateByRefRes()              {}
+func (*TooManyRequestsHeaders) getAutoReplyTemplateContentRes()            {}
+func (*TooManyRequestsHeaders) getAutoReplyTemplateRes()                   {}
+func (*TooManyRequestsHeaders) getDomainRes()                              {}
+func (*TooManyRequestsHeaders) getInboundRouteRes()                        {}
+func (*TooManyRequestsHeaders) getListenerMTARateLimitOverrideRes()        {}
+func (*TooManyRequestsHeaders) getListenerNotificationsRes()               {}
+func (*TooManyRequestsHeaders) getListenerRes()                            {}
+func (*TooManyRequestsHeaders) getListenerScriptRes()                      {}
+func (*TooManyRequestsHeaders) getListenerScriptRevisionRes()              {}
+func (*TooManyRequestsHeaders) getMailAnalyticsActivityHeatmapRes()        {}
+func (*TooManyRequestsHeaders) getMailAnalyticsBreakdownRes()              {}
+func (*TooManyRequestsHeaders) getMailAnalyticsComparisonRes()             {}
+func (*TooManyRequestsHeaders) getMailAnalyticsDomainLifecycleRes()        {}
+func (*TooManyRequestsHeaders) getMailAnalyticsLifecycleRes()              {}
+func (*TooManyRequestsHeaders) getMailAnalyticsListenerOverviewRes()       {}
+func (*TooManyRequestsHeaders) getMailAnalyticsOverviewRes()               {}
+func (*TooManyRequestsHeaders) getMailAnalyticsSeriesRes()                 {}
+func (*TooManyRequestsHeaders) getMailAnalyticsTaskSizeStatisticsRes()     {}
+func (*TooManyRequestsHeaders) getRecipientSetRes()                        {}
+func (*TooManyRequestsHeaders) getSMTPForwardDestinationByRefRes()         {}
+func (*TooManyRequestsHeaders) getSMTPForwardDestinationRes()              {}
+func (*TooManyRequestsHeaders) getSMTPRelayByRefRes()                      {}
+func (*TooManyRequestsHeaders) getSMTPRelayRes()                           {}
+func (*TooManyRequestsHeaders) getSendingDomainPolicyRes()                 {}
+func (*TooManyRequestsHeaders) getStorageIntegrationByRefRes()             {}
+func (*TooManyRequestsHeaders) getStorageIntegrationRes()                  {}
+func (*TooManyRequestsHeaders) getTenantMTARateLimitOverrideRes()          {}
+func (*TooManyRequestsHeaders) getTenantQuotasRes()                        {}
+func (*TooManyRequestsHeaders) getTenantReputationRes()                    {}
+func (*TooManyRequestsHeaders) getTenantRes()                              {}
+func (*TooManyRequestsHeaders) getTenantSuppressionRes()                   {}
+func (*TooManyRequestsHeaders) getWebhookEndpointByRefRes()                {}
+func (*TooManyRequestsHeaders) getWebhookEndpointRes()                     {}
+func (*TooManyRequestsHeaders) listAPITokensRes()                          {}
+func (*TooManyRequestsHeaders) listAuditLogRes()                           {}
+func (*TooManyRequestsHeaders) listAutoReplyTemplatesRes()                 {}
+func (*TooManyRequestsHeaders) listConnectedAppsRes()                      {}
+func (*TooManyRequestsHeaders) listDomainListenerGrantsRes()               {}
+func (*TooManyRequestsHeaders) listDomainsRes()                            {}
+func (*TooManyRequestsHeaders) listInboundRoutesRes()                      {}
+func (*TooManyRequestsHeaders) listInboundRoutingOutcomesRes()             {}
+func (*TooManyRequestsHeaders) listInvitesRes()                            {}
+func (*TooManyRequestsHeaders) listListenerCredentialsRes()                {}
+func (*TooManyRequestsHeaders) listListenerScriptRevisionsRes()            {}
+func (*TooManyRequestsHeaders) listListenersRes()                          {}
+func (*TooManyRequestsHeaders) listMembersRes()                            {}
+func (*TooManyRequestsHeaders) listRecipientSetMembersRes()                {}
+func (*TooManyRequestsHeaders) listRecipientSetsRes()                      {}
+func (*TooManyRequestsHeaders) listSMTPForwardDestinationsRes()            {}
+func (*TooManyRequestsHeaders) listSMTPRelaysRes()                         {}
+func (*TooManyRequestsHeaders) listStorageIntegrationsRes()                {}
+func (*TooManyRequestsHeaders) listTenantDedicatedIPPoolsRes()             {}
+func (*TooManyRequestsHeaders) listTenantSuppressionsRes()                 {}
+func (*TooManyRequestsHeaders) listWebhookEndpointsRes()                   {}
+func (*TooManyRequestsHeaders) publishListenerScriptRevisionRes()          {}
+func (*TooManyRequestsHeaders) putListenerMTARateLimitOverrideRes()        {}
+func (*TooManyRequestsHeaders) putTenantMTARateLimitOverrideRes()          {}
+func (*TooManyRequestsHeaders) replaceDomainRes()                          {}
+func (*TooManyRequestsHeaders) replaceMemberRes()                          {}
+func (*TooManyRequestsHeaders) replaceSendingDomainPolicyRes()             {}
+func (*TooManyRequestsHeaders) revokeAPITokenRes()                         {}
+func (*TooManyRequestsHeaders) revokeConnectedAppRes()                     {}
+func (*TooManyRequestsHeaders) revokeInviteRes()                           {}
+func (*TooManyRequestsHeaders) rollbackListenerScriptRes()                 {}
+func (*TooManyRequestsHeaders) rotateWebhookEndpointSecretRes()            {}
+func (*TooManyRequestsHeaders) searchTenantResourcesRes()                  {}
+func (*TooManyRequestsHeaders) sendSMTPForwardDestinationVerificationRes() {}
+func (*TooManyRequestsHeaders) setAutoReplyTemplateActiveRes()             {}
+func (*TooManyRequestsHeaders) setSMTPRelayActiveRes()                     {}
+func (*TooManyRequestsHeaders) setStorageIntegrationActiveRes()            {}
+func (*TooManyRequestsHeaders) setWebhookEndpointActiveRes()               {}
+func (*TooManyRequestsHeaders) setWebhookEndpointCredentialRes()           {}
+func (*TooManyRequestsHeaders) simulateListenerScriptRevisionRes()         {}
+func (*TooManyRequestsHeaders) updateAutoReplyTemplateRes()                {}
+func (*TooManyRequestsHeaders) updateInboundRouteRes()                     {}
+func (*TooManyRequestsHeaders) updateListenerNotificationsRes()            {}
+func (*TooManyRequestsHeaders) updateListenerRes()                         {}
+func (*TooManyRequestsHeaders) updateListenerRspamdScanningRes()           {}
+func (*TooManyRequestsHeaders) updateListenerScriptBodyAccessRes()         {}
+func (*TooManyRequestsHeaders) updateRecipientSetRes()                     {}
+func (*TooManyRequestsHeaders) updateSMTPRelayRes()                        {}
+func (*TooManyRequestsHeaders) updateStorageIntegrationRes()               {}
+func (*TooManyRequestsHeaders) updateTenantSuppressionRes()                {}
+func (*TooManyRequestsHeaders) updateWebhookEndpointRes()                  {}
 
 // UnauthorizedHeaders wraps Problem with response headers.
 type UnauthorizedHeaders struct {
@@ -20024,142 +16875,127 @@ func (s *UnauthorizedHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*UnauthorizedHeaders) addRecipientSetMemberRes()                              {}
-func (*UnauthorizedHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*UnauthorizedHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*UnauthorizedHeaders) claimTenantIdentityAccessRes()                          {}
-func (*UnauthorizedHeaders) createAPIKeyRes()                                       {}
-func (*UnauthorizedHeaders) createAutoReplyTemplateRes()                            {}
-func (*UnauthorizedHeaders) createConnectedAppRes()                                 {}
-func (*UnauthorizedHeaders) createDomainRes()                                       {}
-func (*UnauthorizedHeaders) createInboundRouteRes()                                 {}
-func (*UnauthorizedHeaders) createListenerRes()                                     {}
-func (*UnauthorizedHeaders) createListenerScriptRevisionRes()                       {}
-func (*UnauthorizedHeaders) createRecipientSetRes()                                 {}
-func (*UnauthorizedHeaders) createSMTPForwardDestinationRes()                       {}
-func (*UnauthorizedHeaders) createSMTPRelayRes()                                    {}
-func (*UnauthorizedHeaders) createStorageIntegrationRes()                           {}
-func (*UnauthorizedHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*UnauthorizedHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*UnauthorizedHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*UnauthorizedHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*UnauthorizedHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*UnauthorizedHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*UnauthorizedHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*UnauthorizedHeaders) createTenantIdentityProviderRes()                       {}
-func (*UnauthorizedHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*UnauthorizedHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*UnauthorizedHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*UnauthorizedHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*UnauthorizedHeaders) createTenantSuppressionRes()                            {}
-func (*UnauthorizedHeaders) createWebhookEndpointRes()                              {}
-func (*UnauthorizedHeaders) deleteAPIKeyRes()                                       {}
-func (*UnauthorizedHeaders) deleteAutoReplyTemplateRes()                            {}
-func (*UnauthorizedHeaders) deleteDomainRes()                                       {}
-func (*UnauthorizedHeaders) deleteInboundRouteRes()                                 {}
-func (*UnauthorizedHeaders) deleteListenerMTARateLimitOverrideRes()                 {}
-func (*UnauthorizedHeaders) deleteListenerRes()                                     {}
-func (*UnauthorizedHeaders) deleteListenerScriptRes()                               {}
-func (*UnauthorizedHeaders) deleteRecipientSetMemberRes()                           {}
-func (*UnauthorizedHeaders) deleteRecipientSetRes()                                 {}
-func (*UnauthorizedHeaders) deleteSMTPForwardDestinationRes()                       {}
-func (*UnauthorizedHeaders) deleteSMTPRelayRes()                                    {}
-func (*UnauthorizedHeaders) deleteStorageIntegrationRes()                           {}
-func (*UnauthorizedHeaders) deleteTenantIdentityProviderRes()                       {}
-func (*UnauthorizedHeaders) deleteTenantMTARateLimitOverrideRes()                   {}
-func (*UnauthorizedHeaders) deleteTenantSuppressionRes()                            {}
-func (*UnauthorizedHeaders) deleteWebhookEndpointCredentialRes()                    {}
-func (*UnauthorizedHeaders) deleteWebhookEndpointRes()                              {}
-func (*UnauthorizedHeaders) exportListenerScriptRes()                               {}
-func (*UnauthorizedHeaders) getAutoReplyTemplateByRefRes()                          {}
-func (*UnauthorizedHeaders) getAutoReplyTemplateContentRes()                        {}
-func (*UnauthorizedHeaders) getAutoReplyTemplateRes()                               {}
-func (*UnauthorizedHeaders) getConnectedAppAuthorizationRequestRes()                {}
-func (*UnauthorizedHeaders) getConnectedAppDeviceAuthorizationRes()                 {}
-func (*UnauthorizedHeaders) getConnectedAppRes()                                    {}
-func (*UnauthorizedHeaders) getDomainRes()                                          {}
-func (*UnauthorizedHeaders) getInboundRouteRes()                                    {}
-func (*UnauthorizedHeaders) getListenerMTARateLimitOverrideRes()                    {}
-func (*UnauthorizedHeaders) getListenerNotificationsRes()                           {}
-func (*UnauthorizedHeaders) getListenerRes()                                        {}
-func (*UnauthorizedHeaders) getListenerScriptRes()                                  {}
-func (*UnauthorizedHeaders) getListenerScriptRevisionRes()                          {}
-func (*UnauthorizedHeaders) getMailAnalyticsActivityHeatmapRes()                    {}
-func (*UnauthorizedHeaders) getMailAnalyticsBreakdownRes()                          {}
-func (*UnauthorizedHeaders) getMailAnalyticsComparisonRes()                         {}
-func (*UnauthorizedHeaders) getMailAnalyticsDomainLifecycleRes()                    {}
-func (*UnauthorizedHeaders) getMailAnalyticsLifecycleRes()                          {}
-func (*UnauthorizedHeaders) getMailAnalyticsListenerOverviewRes()                   {}
-func (*UnauthorizedHeaders) getMailAnalyticsOverviewRes()                           {}
-func (*UnauthorizedHeaders) getMailAnalyticsSeriesRes()                             {}
-func (*UnauthorizedHeaders) getMailAnalyticsTaskSizeStatisticsRes()                 {}
-func (*UnauthorizedHeaders) getRecipientSetRes()                                    {}
-func (*UnauthorizedHeaders) getSMTPForwardDestinationByRefRes()                     {}
-func (*UnauthorizedHeaders) getSMTPForwardDestinationRes()                          {}
-func (*UnauthorizedHeaders) getSMTPRelayByRefRes()                                  {}
-func (*UnauthorizedHeaders) getSMTPRelayRes()                                       {}
-func (*UnauthorizedHeaders) getSendingDomainPolicyRes()                             {}
-func (*UnauthorizedHeaders) getStorageIntegrationByRefRes()                         {}
-func (*UnauthorizedHeaders) getStorageIntegrationRes()                              {}
-func (*UnauthorizedHeaders) getTenantIdentityProviderRes()                          {}
-func (*UnauthorizedHeaders) getTenantIdentityProvisioningRes()                      {}
-func (*UnauthorizedHeaders) getTenantMTARateLimitOverrideRes()                      {}
-func (*UnauthorizedHeaders) getTenantOutboundPauseRes()                             {}
-func (*UnauthorizedHeaders) getTenantQuotasRes()                                    {}
-func (*UnauthorizedHeaders) getTenantReputationRes()                                {}
-func (*UnauthorizedHeaders) getTenantRes()                                          {}
-func (*UnauthorizedHeaders) getTenantSuppressionRes()                               {}
-func (*UnauthorizedHeaders) getWebhookEndpointByRefRes()                            {}
-func (*UnauthorizedHeaders) getWebhookEndpointRes()                                 {}
-func (*UnauthorizedHeaders) listAPIKeysRes()                                        {}
-func (*UnauthorizedHeaders) listAuditLogRes()                                       {}
-func (*UnauthorizedHeaders) listAutoReplyTemplatesRes()                             {}
-func (*UnauthorizedHeaders) listConnectedAppsRes()                                  {}
-func (*UnauthorizedHeaders) listDomainListenerGrantsRes()                           {}
-func (*UnauthorizedHeaders) listDomainsRes()                                        {}
-func (*UnauthorizedHeaders) listInboundRoutesRes()                                  {}
-func (*UnauthorizedHeaders) listInboundRoutingOutcomesRes()                         {}
-func (*UnauthorizedHeaders) listListenerScriptRevisionsRes()                        {}
-func (*UnauthorizedHeaders) listListenersRes()                                      {}
-func (*UnauthorizedHeaders) listRecipientSetMembersRes()                            {}
-func (*UnauthorizedHeaders) listRecipientSetsRes()                                  {}
-func (*UnauthorizedHeaders) listSMTPForwardDestinationsRes()                        {}
-func (*UnauthorizedHeaders) listSMTPRelaysRes()                                     {}
-func (*UnauthorizedHeaders) listStorageIntegrationsRes()                            {}
-func (*UnauthorizedHeaders) listTenantDedicatedIPPoolsRes()                         {}
-func (*UnauthorizedHeaders) listTenantDeliverabilityFindingsRes()                   {}
-func (*UnauthorizedHeaders) listTenantIdentityProvidersRes()                        {}
-func (*UnauthorizedHeaders) listTenantSuppressionsRes()                             {}
-func (*UnauthorizedHeaders) listWebhookEndpointsRes()                               {}
-func (*UnauthorizedHeaders) publishListenerScriptRevisionRes()                      {}
-func (*UnauthorizedHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*UnauthorizedHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*UnauthorizedHeaders) replaceDomainRes()                                      {}
-func (*UnauthorizedHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*UnauthorizedHeaders) revokeConnectedAppRes()                                 {}
-func (*UnauthorizedHeaders) rollbackListenerScriptRes()                             {}
-func (*UnauthorizedHeaders) rotateWebhookEndpointSecretRes()                        {}
-func (*UnauthorizedHeaders) searchTenantResourcesRes()                              {}
-func (*UnauthorizedHeaders) sendSMTPForwardDestinationVerificationRes()             {}
-func (*UnauthorizedHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*UnauthorizedHeaders) setSMTPRelayActiveRes()                                 {}
-func (*UnauthorizedHeaders) setStorageIntegrationActiveRes()                        {}
-func (*UnauthorizedHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*UnauthorizedHeaders) setWebhookEndpointActiveRes()                           {}
-func (*UnauthorizedHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*UnauthorizedHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*UnauthorizedHeaders) updateAutoReplyTemplateRes()                            {}
-func (*UnauthorizedHeaders) updateInboundRouteRes()                                 {}
-func (*UnauthorizedHeaders) updateListenerNotificationsRes()                        {}
-func (*UnauthorizedHeaders) updateListenerRes()                                     {}
-func (*UnauthorizedHeaders) updateListenerRspamdScanningRes()                       {}
-func (*UnauthorizedHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*UnauthorizedHeaders) updateRecipientSetRes()                                 {}
-func (*UnauthorizedHeaders) updateSMTPRelayRes()                                    {}
-func (*UnauthorizedHeaders) updateStorageIntegrationRes()                           {}
-func (*UnauthorizedHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*UnauthorizedHeaders) updateTenantSuppressionRes()                            {}
-func (*UnauthorizedHeaders) updateWebhookEndpointRes()                              {}
+func (*UnauthorizedHeaders) addRecipientSetMemberRes()                  {}
+func (*UnauthorizedHeaders) batchAddRecipientSetMembersRes()            {}
+func (*UnauthorizedHeaders) batchDeleteRecipientSetMembersRes()         {}
+func (*UnauthorizedHeaders) confirmInviteRes()                          {}
+func (*UnauthorizedHeaders) createAPITokenRes()                         {}
+func (*UnauthorizedHeaders) createAutoReplyTemplateRes()                {}
+func (*UnauthorizedHeaders) createDomainRes()                           {}
+func (*UnauthorizedHeaders) createInboundRouteRes()                     {}
+func (*UnauthorizedHeaders) createInviteRes()                           {}
+func (*UnauthorizedHeaders) createListenerCredentialRes()               {}
+func (*UnauthorizedHeaders) createListenerRes()                         {}
+func (*UnauthorizedHeaders) createListenerScriptRevisionRes()           {}
+func (*UnauthorizedHeaders) createRecipientSetRes()                     {}
+func (*UnauthorizedHeaders) createSMTPForwardDestinationRes()           {}
+func (*UnauthorizedHeaders) createSMTPRelayRes()                        {}
+func (*UnauthorizedHeaders) createStorageIntegrationRes()               {}
+func (*UnauthorizedHeaders) createTenantSuppressionRes()                {}
+func (*UnauthorizedHeaders) createWebhookEndpointRes()                  {}
+func (*UnauthorizedHeaders) deleteAutoReplyTemplateRes()                {}
+func (*UnauthorizedHeaders) deleteDomainRes()                           {}
+func (*UnauthorizedHeaders) deleteInboundRouteRes()                     {}
+func (*UnauthorizedHeaders) deleteListenerCredentialRes()               {}
+func (*UnauthorizedHeaders) deleteListenerMTARateLimitOverrideRes()     {}
+func (*UnauthorizedHeaders) deleteListenerRes()                         {}
+func (*UnauthorizedHeaders) deleteListenerScriptRes()                   {}
+func (*UnauthorizedHeaders) deleteMemberRes()                           {}
+func (*UnauthorizedHeaders) deleteRecipientSetMemberRes()               {}
+func (*UnauthorizedHeaders) deleteRecipientSetRes()                     {}
+func (*UnauthorizedHeaders) deleteSMTPForwardDestinationRes()           {}
+func (*UnauthorizedHeaders) deleteSMTPRelayRes()                        {}
+func (*UnauthorizedHeaders) deleteStorageIntegrationRes()               {}
+func (*UnauthorizedHeaders) deleteTenantMTARateLimitOverrideRes()       {}
+func (*UnauthorizedHeaders) deleteTenantSuppressionRes()                {}
+func (*UnauthorizedHeaders) deleteWebhookEndpointCredentialRes()        {}
+func (*UnauthorizedHeaders) deleteWebhookEndpointRes()                  {}
+func (*UnauthorizedHeaders) exportListenerScriptRes()                   {}
+func (*UnauthorizedHeaders) getAutoReplyTemplateByRefRes()              {}
+func (*UnauthorizedHeaders) getAutoReplyTemplateContentRes()            {}
+func (*UnauthorizedHeaders) getAutoReplyTemplateRes()                   {}
+func (*UnauthorizedHeaders) getDomainRes()                              {}
+func (*UnauthorizedHeaders) getInboundRouteRes()                        {}
+func (*UnauthorizedHeaders) getListenerMTARateLimitOverrideRes()        {}
+func (*UnauthorizedHeaders) getListenerNotificationsRes()               {}
+func (*UnauthorizedHeaders) getListenerRes()                            {}
+func (*UnauthorizedHeaders) getListenerScriptRes()                      {}
+func (*UnauthorizedHeaders) getListenerScriptRevisionRes()              {}
+func (*UnauthorizedHeaders) getMailAnalyticsActivityHeatmapRes()        {}
+func (*UnauthorizedHeaders) getMailAnalyticsBreakdownRes()              {}
+func (*UnauthorizedHeaders) getMailAnalyticsComparisonRes()             {}
+func (*UnauthorizedHeaders) getMailAnalyticsDomainLifecycleRes()        {}
+func (*UnauthorizedHeaders) getMailAnalyticsLifecycleRes()              {}
+func (*UnauthorizedHeaders) getMailAnalyticsListenerOverviewRes()       {}
+func (*UnauthorizedHeaders) getMailAnalyticsOverviewRes()               {}
+func (*UnauthorizedHeaders) getMailAnalyticsSeriesRes()                 {}
+func (*UnauthorizedHeaders) getMailAnalyticsTaskSizeStatisticsRes()     {}
+func (*UnauthorizedHeaders) getRecipientSetRes()                        {}
+func (*UnauthorizedHeaders) getSMTPForwardDestinationByRefRes()         {}
+func (*UnauthorizedHeaders) getSMTPForwardDestinationRes()              {}
+func (*UnauthorizedHeaders) getSMTPRelayByRefRes()                      {}
+func (*UnauthorizedHeaders) getSMTPRelayRes()                           {}
+func (*UnauthorizedHeaders) getSendingDomainPolicyRes()                 {}
+func (*UnauthorizedHeaders) getStorageIntegrationByRefRes()             {}
+func (*UnauthorizedHeaders) getStorageIntegrationRes()                  {}
+func (*UnauthorizedHeaders) getTenantMTARateLimitOverrideRes()          {}
+func (*UnauthorizedHeaders) getTenantQuotasRes()                        {}
+func (*UnauthorizedHeaders) getTenantReputationRes()                    {}
+func (*UnauthorizedHeaders) getTenantRes()                              {}
+func (*UnauthorizedHeaders) getTenantSuppressionRes()                   {}
+func (*UnauthorizedHeaders) getWebhookEndpointByRefRes()                {}
+func (*UnauthorizedHeaders) getWebhookEndpointRes()                     {}
+func (*UnauthorizedHeaders) listAPITokensRes()                          {}
+func (*UnauthorizedHeaders) listAuditLogRes()                           {}
+func (*UnauthorizedHeaders) listAutoReplyTemplatesRes()                 {}
+func (*UnauthorizedHeaders) listConnectedAppsRes()                      {}
+func (*UnauthorizedHeaders) listDomainListenerGrantsRes()               {}
+func (*UnauthorizedHeaders) listDomainsRes()                            {}
+func (*UnauthorizedHeaders) listInboundRoutesRes()                      {}
+func (*UnauthorizedHeaders) listInboundRoutingOutcomesRes()             {}
+func (*UnauthorizedHeaders) listInvitesRes()                            {}
+func (*UnauthorizedHeaders) listListenerCredentialsRes()                {}
+func (*UnauthorizedHeaders) listListenerScriptRevisionsRes()            {}
+func (*UnauthorizedHeaders) listListenersRes()                          {}
+func (*UnauthorizedHeaders) listMembersRes()                            {}
+func (*UnauthorizedHeaders) listRecipientSetMembersRes()                {}
+func (*UnauthorizedHeaders) listRecipientSetsRes()                      {}
+func (*UnauthorizedHeaders) listSMTPForwardDestinationsRes()            {}
+func (*UnauthorizedHeaders) listSMTPRelaysRes()                         {}
+func (*UnauthorizedHeaders) listStorageIntegrationsRes()                {}
+func (*UnauthorizedHeaders) listTenantDedicatedIPPoolsRes()             {}
+func (*UnauthorizedHeaders) listTenantSuppressionsRes()                 {}
+func (*UnauthorizedHeaders) listWebhookEndpointsRes()                   {}
+func (*UnauthorizedHeaders) publishListenerScriptRevisionRes()          {}
+func (*UnauthorizedHeaders) putListenerMTARateLimitOverrideRes()        {}
+func (*UnauthorizedHeaders) putTenantMTARateLimitOverrideRes()          {}
+func (*UnauthorizedHeaders) replaceDomainRes()                          {}
+func (*UnauthorizedHeaders) replaceMemberRes()                          {}
+func (*UnauthorizedHeaders) replaceSendingDomainPolicyRes()             {}
+func (*UnauthorizedHeaders) revokeAPITokenRes()                         {}
+func (*UnauthorizedHeaders) revokeConnectedAppRes()                     {}
+func (*UnauthorizedHeaders) revokeInviteRes()                           {}
+func (*UnauthorizedHeaders) rollbackListenerScriptRes()                 {}
+func (*UnauthorizedHeaders) rotateWebhookEndpointSecretRes()            {}
+func (*UnauthorizedHeaders) searchTenantResourcesRes()                  {}
+func (*UnauthorizedHeaders) sendSMTPForwardDestinationVerificationRes() {}
+func (*UnauthorizedHeaders) setAutoReplyTemplateActiveRes()             {}
+func (*UnauthorizedHeaders) setSMTPRelayActiveRes()                     {}
+func (*UnauthorizedHeaders) setStorageIntegrationActiveRes()            {}
+func (*UnauthorizedHeaders) setWebhookEndpointActiveRes()               {}
+func (*UnauthorizedHeaders) setWebhookEndpointCredentialRes()           {}
+func (*UnauthorizedHeaders) simulateListenerScriptRevisionRes()         {}
+func (*UnauthorizedHeaders) updateAutoReplyTemplateRes()                {}
+func (*UnauthorizedHeaders) updateInboundRouteRes()                     {}
+func (*UnauthorizedHeaders) updateListenerNotificationsRes()            {}
+func (*UnauthorizedHeaders) updateListenerRes()                         {}
+func (*UnauthorizedHeaders) updateListenerRspamdScanningRes()           {}
+func (*UnauthorizedHeaders) updateListenerScriptBodyAccessRes()         {}
+func (*UnauthorizedHeaders) updateRecipientSetRes()                     {}
+func (*UnauthorizedHeaders) updateSMTPRelayRes()                        {}
+func (*UnauthorizedHeaders) updateStorageIntegrationRes()               {}
+func (*UnauthorizedHeaders) updateTenantSuppressionRes()                {}
+func (*UnauthorizedHeaders) updateWebhookEndpointRes()                  {}
 
 type UnitInterval float64
 
@@ -20189,65 +17025,53 @@ func (s *UnprocessableContentHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*UnprocessableContentHeaders) addRecipientSetMemberRes()                              {}
-func (*UnprocessableContentHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*UnprocessableContentHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*UnprocessableContentHeaders) createAPIKeyRes()                                       {}
-func (*UnprocessableContentHeaders) createAutoReplyTemplateRes()                            {}
-func (*UnprocessableContentHeaders) createConnectedAppRes()                                 {}
-func (*UnprocessableContentHeaders) createDomainRes()                                       {}
-func (*UnprocessableContentHeaders) createInboundRouteRes()                                 {}
-func (*UnprocessableContentHeaders) createListenerRes()                                     {}
-func (*UnprocessableContentHeaders) createListenerScriptRevisionRes()                       {}
-func (*UnprocessableContentHeaders) createRecipientSetRes()                                 {}
-func (*UnprocessableContentHeaders) createSMTPForwardDestinationRes()                       {}
-func (*UnprocessableContentHeaders) createSMTPRelayRes()                                    {}
-func (*UnprocessableContentHeaders) createStorageIntegrationRes()                           {}
-func (*UnprocessableContentHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*UnprocessableContentHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*UnprocessableContentHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*UnprocessableContentHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*UnprocessableContentHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*UnprocessableContentHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*UnprocessableContentHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*UnprocessableContentHeaders) createTenantIdentityProviderRes()                       {}
-func (*UnprocessableContentHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*UnprocessableContentHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*UnprocessableContentHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*UnprocessableContentHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*UnprocessableContentHeaders) createTenantSuppressionRes()                            {}
-func (*UnprocessableContentHeaders) createWebhookEndpointRes()                              {}
-func (*UnprocessableContentHeaders) deleteAPIKeyRes()                                       {}
-func (*UnprocessableContentHeaders) deleteListenerMTARateLimitOverrideRes()                 {}
-func (*UnprocessableContentHeaders) getConnectedAppAuthorizationRequestRes()                {}
-func (*UnprocessableContentHeaders) getListenerMTARateLimitOverrideRes()                    {}
-func (*UnprocessableContentHeaders) getSendingDomainPolicyRes()                             {}
-func (*UnprocessableContentHeaders) listAPIKeysRes()                                        {}
-func (*UnprocessableContentHeaders) publishListenerScriptRevisionRes()                      {}
-func (*UnprocessableContentHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*UnprocessableContentHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*UnprocessableContentHeaders) replaceDomainRes()                                      {}
-func (*UnprocessableContentHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*UnprocessableContentHeaders) rollbackListenerScriptRes()                             {}
-func (*UnprocessableContentHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*UnprocessableContentHeaders) setSMTPRelayActiveRes()                                 {}
-func (*UnprocessableContentHeaders) setStorageIntegrationActiveRes()                        {}
-func (*UnprocessableContentHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*UnprocessableContentHeaders) setWebhookEndpointActiveRes()                           {}
-func (*UnprocessableContentHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*UnprocessableContentHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*UnprocessableContentHeaders) updateAutoReplyTemplateRes()                            {}
-func (*UnprocessableContentHeaders) updateInboundRouteRes()                                 {}
-func (*UnprocessableContentHeaders) updateListenerNotificationsRes()                        {}
-func (*UnprocessableContentHeaders) updateListenerRes()                                     {}
-func (*UnprocessableContentHeaders) updateListenerRspamdScanningRes()                       {}
-func (*UnprocessableContentHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*UnprocessableContentHeaders) updateRecipientSetRes()                                 {}
-func (*UnprocessableContentHeaders) updateSMTPRelayRes()                                    {}
-func (*UnprocessableContentHeaders) updateStorageIntegrationRes()                           {}
-func (*UnprocessableContentHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*UnprocessableContentHeaders) updateTenantSuppressionRes()                            {}
-func (*UnprocessableContentHeaders) updateWebhookEndpointRes()                              {}
+func (*UnprocessableContentHeaders) addRecipientSetMemberRes()              {}
+func (*UnprocessableContentHeaders) batchAddRecipientSetMembersRes()        {}
+func (*UnprocessableContentHeaders) batchDeleteRecipientSetMembersRes()     {}
+func (*UnprocessableContentHeaders) confirmInviteRes()                      {}
+func (*UnprocessableContentHeaders) createAPITokenRes()                     {}
+func (*UnprocessableContentHeaders) createAutoReplyTemplateRes()            {}
+func (*UnprocessableContentHeaders) createDomainRes()                       {}
+func (*UnprocessableContentHeaders) createInboundRouteRes()                 {}
+func (*UnprocessableContentHeaders) createInviteRes()                       {}
+func (*UnprocessableContentHeaders) createListenerCredentialRes()           {}
+func (*UnprocessableContentHeaders) createListenerRes()                     {}
+func (*UnprocessableContentHeaders) createListenerScriptRevisionRes()       {}
+func (*UnprocessableContentHeaders) createRecipientSetRes()                 {}
+func (*UnprocessableContentHeaders) createSMTPForwardDestinationRes()       {}
+func (*UnprocessableContentHeaders) createSMTPRelayRes()                    {}
+func (*UnprocessableContentHeaders) createStorageIntegrationRes()           {}
+func (*UnprocessableContentHeaders) createTenantSuppressionRes()            {}
+func (*UnprocessableContentHeaders) createWebhookEndpointRes()              {}
+func (*UnprocessableContentHeaders) deleteListenerCredentialRes()           {}
+func (*UnprocessableContentHeaders) deleteListenerMTARateLimitOverrideRes() {}
+func (*UnprocessableContentHeaders) getListenerMTARateLimitOverrideRes()    {}
+func (*UnprocessableContentHeaders) getSendingDomainPolicyRes()             {}
+func (*UnprocessableContentHeaders) listListenerCredentialsRes()            {}
+func (*UnprocessableContentHeaders) publishListenerScriptRevisionRes()      {}
+func (*UnprocessableContentHeaders) putListenerMTARateLimitOverrideRes()    {}
+func (*UnprocessableContentHeaders) putTenantMTARateLimitOverrideRes()      {}
+func (*UnprocessableContentHeaders) replaceDomainRes()                      {}
+func (*UnprocessableContentHeaders) replaceMemberRes()                      {}
+func (*UnprocessableContentHeaders) replaceSendingDomainPolicyRes()         {}
+func (*UnprocessableContentHeaders) rollbackListenerScriptRes()             {}
+func (*UnprocessableContentHeaders) setAutoReplyTemplateActiveRes()         {}
+func (*UnprocessableContentHeaders) setSMTPRelayActiveRes()                 {}
+func (*UnprocessableContentHeaders) setStorageIntegrationActiveRes()        {}
+func (*UnprocessableContentHeaders) setWebhookEndpointActiveRes()           {}
+func (*UnprocessableContentHeaders) setWebhookEndpointCredentialRes()       {}
+func (*UnprocessableContentHeaders) simulateListenerScriptRevisionRes()     {}
+func (*UnprocessableContentHeaders) updateAutoReplyTemplateRes()            {}
+func (*UnprocessableContentHeaders) updateInboundRouteRes()                 {}
+func (*UnprocessableContentHeaders) updateListenerNotificationsRes()        {}
+func (*UnprocessableContentHeaders) updateListenerRes()                     {}
+func (*UnprocessableContentHeaders) updateListenerRspamdScanningRes()       {}
+func (*UnprocessableContentHeaders) updateListenerScriptBodyAccessRes()     {}
+func (*UnprocessableContentHeaders) updateRecipientSetRes()                 {}
+func (*UnprocessableContentHeaders) updateSMTPRelayRes()                    {}
+func (*UnprocessableContentHeaders) updateStorageIntegrationRes()           {}
+func (*UnprocessableContentHeaders) updateTenantSuppressionRes()            {}
+func (*UnprocessableContentHeaders) updateWebhookEndpointRes()              {}
 
 // UnsupportedMediaTypeHeaders wraps Problem with response headers.
 type UnsupportedMediaTypeHeaders struct {
@@ -20275,58 +17099,47 @@ func (s *UnsupportedMediaTypeHeaders) SetResponse(val Problem) {
 	s.Response = val
 }
 
-func (*UnsupportedMediaTypeHeaders) addRecipientSetMemberRes()                              {}
-func (*UnsupportedMediaTypeHeaders) batchAddRecipientSetMembersRes()                        {}
-func (*UnsupportedMediaTypeHeaders) batchDeleteRecipientSetMembersRes()                     {}
-func (*UnsupportedMediaTypeHeaders) createAutoReplyTemplateRes()                            {}
-func (*UnsupportedMediaTypeHeaders) createConnectedAppRes()                                 {}
-func (*UnsupportedMediaTypeHeaders) createDomainRes()                                       {}
-func (*UnsupportedMediaTypeHeaders) createInboundRouteRes()                                 {}
-func (*UnsupportedMediaTypeHeaders) createListenerRes()                                     {}
-func (*UnsupportedMediaTypeHeaders) createListenerScriptRevisionRes()                       {}
-func (*UnsupportedMediaTypeHeaders) createRecipientSetRes()                                 {}
-func (*UnsupportedMediaTypeHeaders) createSMTPForwardDestinationRes()                       {}
-func (*UnsupportedMediaTypeHeaders) createSMTPRelayRes()                                    {}
-func (*UnsupportedMediaTypeHeaders) createStorageIntegrationRes()                           {}
-func (*UnsupportedMediaTypeHeaders) createTenantAppleIdentityProviderRes()                  {}
-func (*UnsupportedMediaTypeHeaders) createTenantAzureADIdentityProviderRes()                {}
-func (*UnsupportedMediaTypeHeaders) createTenantGitHubEnterpriseServerIdentityProviderRes() {}
-func (*UnsupportedMediaTypeHeaders) createTenantGitHubIdentityProviderRes()                 {}
-func (*UnsupportedMediaTypeHeaders) createTenantGitLabIdentityProviderRes()                 {}
-func (*UnsupportedMediaTypeHeaders) createTenantGitLabSelfHostedIdentityProviderRes()       {}
-func (*UnsupportedMediaTypeHeaders) createTenantGoogleIdentityProviderRes()                 {}
-func (*UnsupportedMediaTypeHeaders) createTenantIdentityProviderRes()                       {}
-func (*UnsupportedMediaTypeHeaders) createTenantJWTIdentityProviderRes()                    {}
-func (*UnsupportedMediaTypeHeaders) createTenantLDAPIdentityProviderRes()                   {}
-func (*UnsupportedMediaTypeHeaders) createTenantOAuthIdentityProviderRes()                  {}
-func (*UnsupportedMediaTypeHeaders) createTenantSAMLIdentityProviderRes()                   {}
-func (*UnsupportedMediaTypeHeaders) createTenantSuppressionRes()                            {}
-func (*UnsupportedMediaTypeHeaders) createWebhookEndpointRes()                              {}
-func (*UnsupportedMediaTypeHeaders) publishListenerScriptRevisionRes()                      {}
-func (*UnsupportedMediaTypeHeaders) putListenerMTARateLimitOverrideRes()                    {}
-func (*UnsupportedMediaTypeHeaders) putTenantMTARateLimitOverrideRes()                      {}
-func (*UnsupportedMediaTypeHeaders) replaceDomainRes()                                      {}
-func (*UnsupportedMediaTypeHeaders) replaceSendingDomainPolicyRes()                         {}
-func (*UnsupportedMediaTypeHeaders) rollbackListenerScriptRes()                             {}
-func (*UnsupportedMediaTypeHeaders) setAutoReplyTemplateActiveRes()                         {}
-func (*UnsupportedMediaTypeHeaders) setSMTPRelayActiveRes()                                 {}
-func (*UnsupportedMediaTypeHeaders) setStorageIntegrationActiveRes()                        {}
-func (*UnsupportedMediaTypeHeaders) setTenantIdentityProviderAutoGrantRes()                 {}
-func (*UnsupportedMediaTypeHeaders) setWebhookEndpointActiveRes()                           {}
-func (*UnsupportedMediaTypeHeaders) setWebhookEndpointCredentialRes()                       {}
-func (*UnsupportedMediaTypeHeaders) simulateListenerScriptRevisionRes()                     {}
-func (*UnsupportedMediaTypeHeaders) updateAutoReplyTemplateRes()                            {}
-func (*UnsupportedMediaTypeHeaders) updateInboundRouteRes()                                 {}
-func (*UnsupportedMediaTypeHeaders) updateListenerNotificationsRes()                        {}
-func (*UnsupportedMediaTypeHeaders) updateListenerRes()                                     {}
-func (*UnsupportedMediaTypeHeaders) updateListenerRspamdScanningRes()                       {}
-func (*UnsupportedMediaTypeHeaders) updateListenerScriptBodyAccessRes()                     {}
-func (*UnsupportedMediaTypeHeaders) updateRecipientSetRes()                                 {}
-func (*UnsupportedMediaTypeHeaders) updateSMTPRelayRes()                                    {}
-func (*UnsupportedMediaTypeHeaders) updateStorageIntegrationRes()                           {}
-func (*UnsupportedMediaTypeHeaders) updateTenantIdentityProvisioningRes()                   {}
-func (*UnsupportedMediaTypeHeaders) updateTenantSuppressionRes()                            {}
-func (*UnsupportedMediaTypeHeaders) updateWebhookEndpointRes()                              {}
+func (*UnsupportedMediaTypeHeaders) addRecipientSetMemberRes()           {}
+func (*UnsupportedMediaTypeHeaders) batchAddRecipientSetMembersRes()     {}
+func (*UnsupportedMediaTypeHeaders) batchDeleteRecipientSetMembersRes()  {}
+func (*UnsupportedMediaTypeHeaders) confirmInviteRes()                   {}
+func (*UnsupportedMediaTypeHeaders) createAPITokenRes()                  {}
+func (*UnsupportedMediaTypeHeaders) createAutoReplyTemplateRes()         {}
+func (*UnsupportedMediaTypeHeaders) createDomainRes()                    {}
+func (*UnsupportedMediaTypeHeaders) createInboundRouteRes()              {}
+func (*UnsupportedMediaTypeHeaders) createInviteRes()                    {}
+func (*UnsupportedMediaTypeHeaders) createListenerRes()                  {}
+func (*UnsupportedMediaTypeHeaders) createListenerScriptRevisionRes()    {}
+func (*UnsupportedMediaTypeHeaders) createRecipientSetRes()              {}
+func (*UnsupportedMediaTypeHeaders) createSMTPForwardDestinationRes()    {}
+func (*UnsupportedMediaTypeHeaders) createSMTPRelayRes()                 {}
+func (*UnsupportedMediaTypeHeaders) createStorageIntegrationRes()        {}
+func (*UnsupportedMediaTypeHeaders) createTenantSuppressionRes()         {}
+func (*UnsupportedMediaTypeHeaders) createWebhookEndpointRes()           {}
+func (*UnsupportedMediaTypeHeaders) publishListenerScriptRevisionRes()   {}
+func (*UnsupportedMediaTypeHeaders) putListenerMTARateLimitOverrideRes() {}
+func (*UnsupportedMediaTypeHeaders) putTenantMTARateLimitOverrideRes()   {}
+func (*UnsupportedMediaTypeHeaders) replaceDomainRes()                   {}
+func (*UnsupportedMediaTypeHeaders) replaceMemberRes()                   {}
+func (*UnsupportedMediaTypeHeaders) replaceSendingDomainPolicyRes()      {}
+func (*UnsupportedMediaTypeHeaders) rollbackListenerScriptRes()          {}
+func (*UnsupportedMediaTypeHeaders) setAutoReplyTemplateActiveRes()      {}
+func (*UnsupportedMediaTypeHeaders) setSMTPRelayActiveRes()              {}
+func (*UnsupportedMediaTypeHeaders) setStorageIntegrationActiveRes()     {}
+func (*UnsupportedMediaTypeHeaders) setWebhookEndpointActiveRes()        {}
+func (*UnsupportedMediaTypeHeaders) setWebhookEndpointCredentialRes()    {}
+func (*UnsupportedMediaTypeHeaders) simulateListenerScriptRevisionRes()  {}
+func (*UnsupportedMediaTypeHeaders) updateAutoReplyTemplateRes()         {}
+func (*UnsupportedMediaTypeHeaders) updateInboundRouteRes()              {}
+func (*UnsupportedMediaTypeHeaders) updateListenerNotificationsRes()     {}
+func (*UnsupportedMediaTypeHeaders) updateListenerRes()                  {}
+func (*UnsupportedMediaTypeHeaders) updateListenerRspamdScanningRes()    {}
+func (*UnsupportedMediaTypeHeaders) updateListenerScriptBodyAccessRes()  {}
+func (*UnsupportedMediaTypeHeaders) updateRecipientSetRes()              {}
+func (*UnsupportedMediaTypeHeaders) updateSMTPRelayRes()                 {}
+func (*UnsupportedMediaTypeHeaders) updateStorageIntegrationRes()        {}
+func (*UnsupportedMediaTypeHeaders) updateTenantSuppressionRes()         {}
+func (*UnsupportedMediaTypeHeaders) updateWebhookEndpointRes()           {}
 
 // Ref: #/UpdateAutoReplyTemplateRequest
 type UpdateAutoReplyTemplateRequest struct {
@@ -20402,36 +17215,6 @@ func (s *UpdateAutoReplyTemplateRequest) SetHTMLBody(val NilString) {
 // SetHeaders sets the value of Headers.
 func (s *UpdateAutoReplyTemplateRequest) SetHeaders(val []AutoReplyTemplateHeader) {
 	s.Headers = val
-}
-
-// Ref: #/UpdateIdentityProviderAutoGrantRequest
-type UpdateIdentityProviderAutoGrantRequest struct {
-	Enabled bool `json:"enabled"`
-}
-
-// GetEnabled returns the value of Enabled.
-func (s *UpdateIdentityProviderAutoGrantRequest) GetEnabled() bool {
-	return s.Enabled
-}
-
-// SetEnabled sets the value of Enabled.
-func (s *UpdateIdentityProviderAutoGrantRequest) SetEnabled(val bool) {
-	s.Enabled = val
-}
-
-// Ref: #/UpdateIdentityProvisioningRequest
-type UpdateIdentityProvisioningRequest struct {
-	Roles []string `json:"roles"`
-}
-
-// GetRoles returns the value of Roles.
-func (s *UpdateIdentityProvisioningRequest) GetRoles() []string {
-	return s.Roles
-}
-
-// SetRoles sets the value of Roles.
-func (s *UpdateIdentityProvisioningRequest) SetRoles(val []string) {
-	s.Roles = val
 }
 
 // Ref: #/UpdateInboundRouteRequest

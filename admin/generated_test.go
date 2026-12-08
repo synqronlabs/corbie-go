@@ -13,17 +13,17 @@ import (
 	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
-const testAPIKeyJSON = `{
+const testListenerCredentialJSON = `{
 	"id": "55555555-5555-5555-5555-555555555555",
 	"tenant_id": "` + testTenantID + `",
 	"listener_id": "` + testListenerID + `",
-	"username": "mxr_tx_55555555"
+	"username": "crb_tx_55555555"
 }`
 
-func TestAPIKeysServiceListAndDelete(t *testing.T) {
+func TestListenerCredentialsServiceListAndDelete(t *testing.T) {
 	var calls atomic.Int32
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		base := "/v2/tenants/acme/listeners/" + testListenerID + "/api-keys"
+		base := "/v1/tenants/acme/listeners/" + testListenerID + "/credentials"
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == base:
 			calls.Add(1)
@@ -32,10 +32,10 @@ func TestAPIKeysServiceListAndDelete(t *testing.T) {
 			}
 			switch r.URL.Query().Get("page_token") {
 			case "":
-				w.Header().Set("X-Next-Page-Token", "keys-2")
-				writeJSON(w, http.StatusOK, "["+testAPIKeyJSON+"]")
-			case "keys-2":
-				writeJSON(w, http.StatusOK, "["+testAPIKeyJSON+"]")
+				w.Header().Set("X-Next-Page-Token", "credentials-2")
+				writeJSON(w, http.StatusOK, "["+testListenerCredentialJSON+"]")
+			case "credentials-2":
+				writeJSON(w, http.StatusOK, "["+testListenerCredentialJSON+"]")
 			default:
 				t.Errorf("unexpected page_token %q", r.URL.Query().Get("page_token"))
 			}
@@ -51,27 +51,27 @@ func TestAPIKeysServiceListAndDelete(t *testing.T) {
 	ws := client.Workspace("acme")
 	listenerID := uuid.MustParse(testListenerID)
 
-	keys, err := admin.Collect(ws.APIKeys.List(ctx, listenerID, admin.ListAPIKeysOptions{
+	credentials, err := admin.Collect(ws.ListenerCredentials.List(ctx, listenerID, admin.ListListenerCredentialsOptions{
 		ListOptions: admin.ListOptions{PageSize: 2},
 	}))
 	if err != nil {
 		t.Fatalf("List() error: %v", err)
 	}
-	if got, want := len(keys), 2; got != want {
-		t.Errorf("keys = %d, want %d", got, want)
+	if got, want := len(credentials), 2; got != want {
+		t.Errorf("credentials = %d, want %d", got, want)
 	}
 	if got, want := calls.Load(), int32(2); got != want {
 		t.Errorf("list requests = %d, want %d", got, want)
 	}
-	if err := ws.APIKeys.Delete(ctx, listenerID, uuid.MustParse("55555555-5555-5555-5555-555555555555")); err != nil {
-		t.Fatalf("Delete() error: %v", err)
+	if err := ws.ListenerCredentials.DeleteCredential(ctx, listenerID, uuid.MustParse("55555555-5555-5555-5555-555555555555")); err != nil {
+		t.Fatalf("DeleteCredential() error: %v", err)
 	}
 }
 
 func TestAuditLogListFilters(t *testing.T) {
 	createdFrom := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got, want := r.URL.Path, "/v2/tenants/acme/audit-log"; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme/audit-log"; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		query := r.URL.Query()
@@ -112,7 +112,7 @@ func TestMailAnalyticsQuery(t *testing.T) {
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	end := start.Add(24 * time.Hour)
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got, want := r.URL.Path, "/v2/tenants/acme/mail-analytics/overview"; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme/mail-analytics/overview"; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		query := r.URL.Query()
@@ -133,7 +133,7 @@ func TestMailAnalyticsQuery(t *testing.T) {
 
 func TestRecipientSetMembersList(t *testing.T) {
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got, want := r.URL.Path, "/v2/tenants/acme/recipient-sets/set-1/members"; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme/recipient-sets/set-1/members"; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		if got, want := r.URL.Query().Get("q"), "member"; got != want {
@@ -215,22 +215,22 @@ func TestAuditLogPagesValidation(t *testing.T) {
 	}
 }
 
-func TestIdentityProvidersList(t *testing.T) {
+func TestMembersList(t *testing.T) {
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got, want := r.URL.Path, "/v2/tenants/acme/identity-providers"; got != want {
+		if got, want := r.URL.Path, "/v1/tenants/acme/members"; got != want {
 			t.Errorf("path = %q, want %q", got, want)
 		}
 		writeJSON(w, http.StatusOK, "[]")
 	}))
 
-	providers, err := admin.Collect(client.Workspace("acme").IdentityProviders.List(
+	members, err := admin.Collect(client.Workspace("acme").Members.List(
 		context.Background(),
-		admin.ListTenantIdentityProvidersOptions{},
+		admin.ListMembersOptions{},
 	))
 	if err != nil {
 		t.Fatalf("List() error: %v", err)
 	}
-	if len(providers) != 0 {
-		t.Errorf("providers = %d, want 0", len(providers))
+	if len(members) != 0 {
+		t.Errorf("members = %d, want 0", len(members))
 	}
 }

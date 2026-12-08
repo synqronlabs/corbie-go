@@ -6,7 +6,7 @@ import (
 	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
-// TenantService reads the identity and provisioning state of a tenant.
+// TenantService reads the identity and hold state of a tenant.
 //
 // Obtain one from [Workspace]. It is safe for concurrent use.
 type TenantService struct {

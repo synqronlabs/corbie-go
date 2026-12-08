@@ -4,8 +4,8 @@ package admin
 
 import "github.com/synqronlabs/corbie-go/admin/api"
 
-// APIKey is an alias for [api.APIKey].
-type APIKey = api.APIKey
+// APIToken is an alias for [api.APIToken].
+type APIToken = api.APIToken
 
 // AuditLog is an alias for [api.AuditLog].
 type AuditLog = api.AuditLog
@@ -25,32 +25,26 @@ type AutoReplyTemplate = api.AutoReplyTemplate
 // AutoReplyTemplateContent is an alias for [api.AutoReplyTemplateContent].
 type AutoReplyTemplateContent = api.AutoReplyTemplateContent
 
-// ConnectedAppAuthorizationRequest is an alias for [api.ConnectedAppAuthorizationRequest].
-type ConnectedAppAuthorizationRequest = api.ConnectedAppAuthorizationRequest
-
-// ConnectedAppDeviceAuthorization is an alias for [api.ConnectedAppDeviceAuthorization].
-type ConnectedAppDeviceAuthorization = api.ConnectedAppDeviceAuthorization
-
 // ConnectedAppInstallation is an alias for [api.ConnectedAppInstallation].
 type ConnectedAppInstallation = api.ConnectedAppInstallation
-
-// ConnectedAppInstallationStatus is an alias for [api.ConnectedAppInstallationStatus].
-type ConnectedAppInstallationStatus = api.ConnectedAppInstallationStatus
 
 // CreatableListenerStreamType is an alias for [api.CreatableListenerStreamType].
 type CreatableListenerStreamType = api.CreatableListenerStreamType
 
+// CreateAPITokenRequest is an alias for [api.CreateAPITokenRequest].
+type CreateAPITokenRequest = api.CreateAPITokenRequest
+
 // CreateAutoReplyTemplateRequest is an alias for [api.CreateAutoReplyTemplateRequest].
 type CreateAutoReplyTemplateRequest = api.CreateAutoReplyTemplateRequest
-
-// CreateConnectedAppInstallationRequest is an alias for [api.CreateConnectedAppInstallationRequest].
-type CreateConnectedAppInstallationRequest = api.CreateConnectedAppInstallationRequest
 
 // CreateDomainRequest is an alias for [api.CreateDomainRequest].
 type CreateDomainRequest = api.CreateDomainRequest
 
 // CreateInboundRouteRequest is an alias for [api.CreateInboundRouteRequest].
 type CreateInboundRouteRequest = api.CreateInboundRouteRequest
+
+// CreateInviteRequest is an alias for [api.CreateInviteRequest].
+type CreateInviteRequest = api.CreateInviteRequest
 
 // CreateListenerRequest is an alias for [api.CreateListenerRequest].
 type CreateListenerRequest = api.CreateListenerRequest
@@ -69,57 +63,6 @@ type CreateScriptRevisionRequest = api.CreateScriptRevisionRequest
 
 // CreateStorageIntegrationRequest is an alias for [api.CreateStorageIntegrationRequest].
 type CreateStorageIntegrationRequest = api.CreateStorageIntegrationRequest
-
-// CreateTenantAppleIdentityProviderRequest is an alias for [api.CreateTenantAppleIdentityProviderRequest].
-type CreateTenantAppleIdentityProviderRequest = api.CreateTenantAppleIdentityProviderRequest
-
-// CreateTenantAzureADIdentityProviderRequest is an alias for [api.CreateTenantAzureADIdentityProviderRequest].
-type CreateTenantAzureADIdentityProviderRequest = api.CreateTenantAzureADIdentityProviderRequest
-
-// CreateTenantAzureADIdentityProviderRequestTenantType is an alias for [api.CreateTenantAzureADIdentityProviderRequestTenantType].
-type CreateTenantAzureADIdentityProviderRequestTenantType = api.CreateTenantAzureADIdentityProviderRequestTenantType
-
-// CreateTenantGitHubEnterpriseServerIdentityProviderRequest is an alias for [api.CreateTenantGitHubEnterpriseServerIdentityProviderRequest].
-type CreateTenantGitHubEnterpriseServerIdentityProviderRequest = api.CreateTenantGitHubEnterpriseServerIdentityProviderRequest
-
-// CreateTenantGitHubIdentityProviderRequest is an alias for [api.CreateTenantGitHubIdentityProviderRequest].
-type CreateTenantGitHubIdentityProviderRequest = api.CreateTenantGitHubIdentityProviderRequest
-
-// CreateTenantGitLabIdentityProviderRequest is an alias for [api.CreateTenantGitLabIdentityProviderRequest].
-type CreateTenantGitLabIdentityProviderRequest = api.CreateTenantGitLabIdentityProviderRequest
-
-// CreateTenantGitLabSelfHostedIdentityProviderRequest is an alias for [api.CreateTenantGitLabSelfHostedIdentityProviderRequest].
-type CreateTenantGitLabSelfHostedIdentityProviderRequest = api.CreateTenantGitLabSelfHostedIdentityProviderRequest
-
-// CreateTenantGoogleIdentityProviderRequest is an alias for [api.CreateTenantGoogleIdentityProviderRequest].
-type CreateTenantGoogleIdentityProviderRequest = api.CreateTenantGoogleIdentityProviderRequest
-
-// CreateTenantIdentityProviderRequest is an alias for [api.CreateTenantIdentityProviderRequest].
-type CreateTenantIdentityProviderRequest = api.CreateTenantIdentityProviderRequest
-
-// CreateTenantIdentityProviderRequestProviderType is an alias for [api.CreateTenantIdentityProviderRequestProviderType].
-type CreateTenantIdentityProviderRequestProviderType = api.CreateTenantIdentityProviderRequestProviderType
-
-// CreateTenantJWTIdentityProviderRequest is an alias for [api.CreateTenantJWTIdentityProviderRequest].
-type CreateTenantJWTIdentityProviderRequest = api.CreateTenantJWTIdentityProviderRequest
-
-// CreateTenantLDAPIdentityProviderRequest is an alias for [api.CreateTenantLDAPIdentityProviderRequest].
-type CreateTenantLDAPIdentityProviderRequest = api.CreateTenantLDAPIdentityProviderRequest
-
-// CreateTenantOAuthIdentityProviderRequest is an alias for [api.CreateTenantOAuthIdentityProviderRequest].
-type CreateTenantOAuthIdentityProviderRequest = api.CreateTenantOAuthIdentityProviderRequest
-
-// CreateTenantSAMLIdentityProviderRequest is an alias for [api.CreateTenantSAMLIdentityProviderRequest].
-type CreateTenantSAMLIdentityProviderRequest = api.CreateTenantSAMLIdentityProviderRequest
-
-// CreateTenantSAMLIdentityProviderRequestBinding is an alias for [api.CreateTenantSAMLIdentityProviderRequestBinding].
-type CreateTenantSAMLIdentityProviderRequestBinding = api.CreateTenantSAMLIdentityProviderRequestBinding
-
-// CreateTenantSAMLIdentityProviderRequestNameIDFormat is an alias for [api.CreateTenantSAMLIdentityProviderRequestNameIDFormat].
-type CreateTenantSAMLIdentityProviderRequestNameIDFormat = api.CreateTenantSAMLIdentityProviderRequestNameIDFormat
-
-// CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm is an alias for [api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm].
-type CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm = api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithm
 
 // CreateTenantSuppressionRequest is an alias for [api.CreateTenantSuppressionRequest].
 type CreateTenantSuppressionRequest = api.CreateTenantSuppressionRequest
@@ -148,12 +91,6 @@ type DomainStatus = api.DomainStatus
 // ExportedListenerScript is an alias for [api.ExportedListenerScript].
 type ExportedListenerScript = api.ExportedListenerScript
 
-// IdentityAccessClaim is an alias for [api.IdentityAccessClaim].
-type IdentityAccessClaim = api.IdentityAccessClaim
-
-// IdentityProvisioning is an alias for [api.IdentityProvisioning].
-type IdentityProvisioning = api.IdentityProvisioning
-
 // InboundRoute is an alias for [api.InboundRoute].
 type InboundRoute = api.InboundRoute
 
@@ -169,8 +106,17 @@ type InboundRoutingOutcomeDisposition = api.InboundRoutingOutcomeDisposition
 // InboundRoutingOutcomeTerminalAction is an alias for [api.InboundRoutingOutcomeTerminalAction].
 type InboundRoutingOutcomeTerminalAction = api.InboundRoutingOutcomeTerminalAction
 
-// IssuedAPIKey is an alias for [api.IssuedAPIKey].
-type IssuedAPIKey = api.IssuedAPIKey
+// Invite is an alias for [api.Invite].
+type Invite = api.Invite
+
+// InviteStatus is an alias for [api.InviteStatus].
+type InviteStatus = api.InviteStatus
+
+// IssuedAPIToken is an alias for [api.IssuedAPIToken].
+type IssuedAPIToken = api.IssuedAPIToken
+
+// IssuedListenerCredential is an alias for [api.IssuedListenerCredential].
+type IssuedListenerCredential = api.IssuedListenerCredential
 
 // IssuedWebhookEndpoint is an alias for [api.IssuedWebhookEndpoint].
 type IssuedWebhookEndpoint = api.IssuedWebhookEndpoint
@@ -183,6 +129,9 @@ type ListAuditLogStatus = api.ListAuditLogStatus
 
 // Listener is an alias for [api.Listener].
 type Listener = api.Listener
+
+// ListenerCredential is an alias for [api.ListenerCredential].
+type ListenerCredential = api.ListenerCredential
 
 // ListenerNotificationSetting is an alias for [api.ListenerNotificationSetting].
 type ListenerNotificationSetting = api.ListenerNotificationSetting
@@ -280,11 +229,14 @@ type MailAnalyticsTaskSizeStatistics = api.MailAnalyticsTaskSizeStatistics
 // MailAnalyticsTaskSizeStatisticsBucketGranularity is an alias for [api.MailAnalyticsTaskSizeStatisticsBucketGranularity].
 type MailAnalyticsTaskSizeStatisticsBucketGranularity = api.MailAnalyticsTaskSizeStatisticsBucketGranularity
 
+// Member is an alias for [api.Member].
+type Member = api.Member
+
+// MemberRole is an alias for [api.MemberRole].
+type MemberRole = api.MemberRole
+
 // NonNegativeInt64 is an alias for [api.NonNegativeInt64].
 type NonNegativeInt64 = api.NonNegativeInt64
-
-// NonNegativeNumber is an alias for [api.NonNegativeNumber].
-type NonNegativeNumber = api.NonNegativeNumber
 
 // PositiveInt32 is an alias for [api.PositiveInt32].
 type PositiveInt32 = api.PositiveInt32
@@ -294,9 +246,6 @@ type PositiveInt64 = api.PositiveInt64
 
 // PositiveNumber is an alias for [api.PositiveNumber].
 type PositiveNumber = api.PositiveNumber
-
-// ProviderOptionsAutoLinking is an alias for [api.ProviderOptionsAutoLinking].
-type ProviderOptionsAutoLinking = api.ProviderOptionsAutoLinking
 
 // QuotaLimitInt32 is an alias for [api.QuotaLimitInt32].
 type QuotaLimitInt32 = api.QuotaLimitInt32
@@ -318,6 +267,9 @@ type RecipientSetMembersBatchRequest = api.RecipientSetMembersBatchRequest
 
 // ReplaceDomainRequest is an alias for [api.ReplaceDomainRequest].
 type ReplaceDomainRequest = api.ReplaceDomainRequest
+
+// ReplaceMemberRequest is an alias for [api.ReplaceMemberRequest].
+type ReplaceMemberRequest = api.ReplaceMemberRequest
 
 // ReplaceSendingDomainPolicyRequest is an alias for [api.ReplaceSendingDomainPolicyRequest].
 type ReplaceSendingDomainPolicyRequest = api.ReplaceSendingDomainPolicyRequest
@@ -391,32 +343,11 @@ type SuppressionReason = api.SuppressionReason
 // Tenant is an alias for [api.Tenant].
 type Tenant = api.Tenant
 
-// TenantAbuseFindingSummary is an alias for [api.TenantAbuseFindingSummary].
-type TenantAbuseFindingSummary = api.TenantAbuseFindingSummary
-
 // TenantDedicatedIPPool is an alias for [api.TenantDedicatedIPPool].
 type TenantDedicatedIPPool = api.TenantDedicatedIPPool
 
 // TenantDedicatedIPPoolStreamType is an alias for [api.TenantDedicatedIPPoolStreamType].
 type TenantDedicatedIPPoolStreamType = api.TenantDedicatedIPPoolStreamType
-
-// TenantIdentityProvider is an alias for [api.TenantIdentityProvider].
-type TenantIdentityProvider = api.TenantIdentityProvider
-
-// TenantIdentityProviderLifecycleStatus is an alias for [api.TenantIdentityProviderLifecycleStatus].
-type TenantIdentityProviderLifecycleStatus = api.TenantIdentityProviderLifecycleStatus
-
-// TenantIdentityProviderProviderType is an alias for [api.TenantIdentityProviderProviderType].
-type TenantIdentityProviderProviderType = api.TenantIdentityProviderProviderType
-
-// TenantOutboundPause is an alias for [api.TenantOutboundPause].
-type TenantOutboundPause = api.TenantOutboundPause
-
-// TenantOutboundPauseSource is an alias for [api.TenantOutboundPauseSource].
-type TenantOutboundPauseSource = api.TenantOutboundPauseSource
-
-// TenantProvisioningState is an alias for [api.TenantProvisioningState].
-type TenantProvisioningState = api.TenantProvisioningState
 
 // TenantQuota is an alias for [api.TenantQuota].
 type TenantQuota = api.TenantQuota
@@ -444,12 +375,6 @@ type UnitInterval = api.UnitInterval
 
 // UpdateAutoReplyTemplateRequest is an alias for [api.UpdateAutoReplyTemplateRequest].
 type UpdateAutoReplyTemplateRequest = api.UpdateAutoReplyTemplateRequest
-
-// UpdateIdentityProviderAutoGrantRequest is an alias for [api.UpdateIdentityProviderAutoGrantRequest].
-type UpdateIdentityProviderAutoGrantRequest = api.UpdateIdentityProviderAutoGrantRequest
-
-// UpdateIdentityProvisioningRequest is an alias for [api.UpdateIdentityProvisioningRequest].
-type UpdateIdentityProvisioningRequest = api.UpdateIdentityProvisioningRequest
 
 // UpdateInboundRouteRequest is an alias for [api.UpdateInboundRouteRequest].
 type UpdateInboundRouteRequest = api.UpdateInboundRouteRequest
@@ -507,48 +432,10 @@ const (
 	AutoReplySenderReadinessStatusReady = api.AutoReplySenderReadinessStatusReady
 	// AutoReplySenderReadinessStatusSendingNotEnabled is an alias for [api.AutoReplySenderReadinessStatusSendingNotEnabled].
 	AutoReplySenderReadinessStatusSendingNotEnabled = api.AutoReplySenderReadinessStatusSendingNotEnabled
-	// ConnectedAppInstallationStatusActive is an alias for [api.ConnectedAppInstallationStatusActive].
-	ConnectedAppInstallationStatusActive = api.ConnectedAppInstallationStatusActive
-	// ConnectedAppInstallationStatusPending is an alias for [api.ConnectedAppInstallationStatusPending].
-	ConnectedAppInstallationStatusPending = api.ConnectedAppInstallationStatusPending
-	// ConnectedAppInstallationStatusRevoked is an alias for [api.ConnectedAppInstallationStatusRevoked].
-	ConnectedAppInstallationStatusRevoked = api.ConnectedAppInstallationStatusRevoked
 	// CreatableListenerStreamTypeMarketing is an alias for [api.CreatableListenerStreamTypeMarketing].
 	CreatableListenerStreamTypeMarketing = api.CreatableListenerStreamTypeMarketing
 	// CreatableListenerStreamTypeTransactional is an alias for [api.CreatableListenerStreamTypeTransactional].
 	CreatableListenerStreamTypeTransactional = api.CreatableListenerStreamTypeTransactional
-	// CreateTenantAzureADIdentityProviderRequestTenantTypeCommon is an alias for [api.CreateTenantAzureADIdentityProviderRequestTenantTypeCommon].
-	CreateTenantAzureADIdentityProviderRequestTenantTypeCommon = api.CreateTenantAzureADIdentityProviderRequestTenantTypeCommon
-	// CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers is an alias for [api.CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers].
-	CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers = api.CreateTenantAzureADIdentityProviderRequestTenantTypeConsumers
-	// CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations is an alias for [api.CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations].
-	CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations = api.CreateTenantAzureADIdentityProviderRequestTenantTypeOrganisations
-	// CreateTenantIdentityProviderRequestProviderTypeOidc is an alias for [api.CreateTenantIdentityProviderRequestProviderTypeOidc].
-	CreateTenantIdentityProviderRequestProviderTypeOidc = api.CreateTenantIdentityProviderRequestProviderTypeOidc
-	// CreateTenantSAMLIdentityProviderRequestBindingArtifact is an alias for [api.CreateTenantSAMLIdentityProviderRequestBindingArtifact].
-	CreateTenantSAMLIdentityProviderRequestBindingArtifact = api.CreateTenantSAMLIdentityProviderRequestBindingArtifact
-	// CreateTenantSAMLIdentityProviderRequestBindingPost is an alias for [api.CreateTenantSAMLIdentityProviderRequestBindingPost].
-	CreateTenantSAMLIdentityProviderRequestBindingPost = api.CreateTenantSAMLIdentityProviderRequestBindingPost
-	// CreateTenantSAMLIdentityProviderRequestBindingRedirect is an alias for [api.CreateTenantSAMLIdentityProviderRequestBindingRedirect].
-	CreateTenantSAMLIdentityProviderRequestBindingRedirect = api.CreateTenantSAMLIdentityProviderRequestBindingRedirect
-	// CreateTenantSAMLIdentityProviderRequestBindingUnspecified is an alias for [api.CreateTenantSAMLIdentityProviderRequestBindingUnspecified].
-	CreateTenantSAMLIdentityProviderRequestBindingUnspecified = api.CreateTenantSAMLIdentityProviderRequestBindingUnspecified
-	// CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail is an alias for [api.CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail].
-	CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail = api.CreateTenantSAMLIdentityProviderRequestNameIDFormatEmail
-	// CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent is an alias for [api.CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent].
-	CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent = api.CreateTenantSAMLIdentityProviderRequestNameIDFormatPersistent
-	// CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient is an alias for [api.CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient].
-	CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient = api.CreateTenantSAMLIdentityProviderRequestNameIDFormatTransient
-	// CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified is an alias for [api.CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified].
-	CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified = api.CreateTenantSAMLIdentityProviderRequestNameIDFormatUnspecified
-	// CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1 is an alias for [api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1].
-	CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1 = api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA1
-	// CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256 is an alias for [api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256].
-	CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256 = api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSHA256
-	// CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512 is an alias for [api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512].
-	CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512 = api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmRsaSha512
-	// CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified is an alias for [api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified].
-	CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified = api.CreateTenantSAMLIdentityProviderRequestSignatureAlgorithmUnspecified
 	// DNSInstructionRecordTypeCNAME is an alias for [api.DNSInstructionRecordTypeCNAME].
 	DNSInstructionRecordTypeCNAME = api.DNSInstructionRecordTypeCNAME
 	// DNSInstructionRecordTypeMX is an alias for [api.DNSInstructionRecordTypeMX].
@@ -579,6 +466,16 @@ const (
 	InboundRoutingOutcomeDispositionSMTPRejected = api.InboundRoutingOutcomeDispositionSMTPRejected
 	// InboundRoutingOutcomeTerminalActionREJECT is an alias for [api.InboundRoutingOutcomeTerminalActionREJECT].
 	InboundRoutingOutcomeTerminalActionREJECT = api.InboundRoutingOutcomeTerminalActionREJECT
+	// InviteStatusAccepted is an alias for [api.InviteStatusAccepted].
+	InviteStatusAccepted = api.InviteStatusAccepted
+	// InviteStatusAwaitingConfirmation is an alias for [api.InviteStatusAwaitingConfirmation].
+	InviteStatusAwaitingConfirmation = api.InviteStatusAwaitingConfirmation
+	// InviteStatusExpired is an alias for [api.InviteStatusExpired].
+	InviteStatusExpired = api.InviteStatusExpired
+	// InviteStatusPending is an alias for [api.InviteStatusPending].
+	InviteStatusPending = api.InviteStatusPending
+	// InviteStatusRevoked is an alias for [api.InviteStatusRevoked].
+	InviteStatusRevoked = api.InviteStatusRevoked
 	// ListAuditLogActorKindHuman is an alias for [api.ListAuditLogActorKindHuman].
 	ListAuditLogActorKindHuman = api.ListAuditLogActorKindHuman
 	// ListAuditLogActorKindMachine is an alias for [api.ListAuditLogActorKindMachine].
@@ -621,8 +518,6 @@ const (
 	MailAnalyticsActivityHeatmapTimezoneUTC = api.MailAnalyticsActivityHeatmapTimezoneUTC
 	// MailAnalyticsBreakdownDimensionApplicationStatusCode is an alias for [api.MailAnalyticsBreakdownDimensionApplicationStatusCode].
 	MailAnalyticsBreakdownDimensionApplicationStatusCode = api.MailAnalyticsBreakdownDimensionApplicationStatusCode
-	// MailAnalyticsBreakdownDimensionBillableMetric is an alias for [api.MailAnalyticsBreakdownDimensionBillableMetric].
-	MailAnalyticsBreakdownDimensionBillableMetric = api.MailAnalyticsBreakdownDimensionBillableMetric
 	// MailAnalyticsBreakdownDimensionChannel is an alias for [api.MailAnalyticsBreakdownDimensionChannel].
 	MailAnalyticsBreakdownDimensionChannel = api.MailAnalyticsBreakdownDimensionChannel
 	// MailAnalyticsBreakdownDimensionDirection is an alias for [api.MailAnalyticsBreakdownDimensionDirection].
@@ -659,6 +554,8 @@ const (
 	MailAnalyticsBreakdownDimensionSuppressionScope = api.MailAnalyticsBreakdownDimensionSuppressionScope
 	// MailAnalyticsBreakdownDimensionTaskSize is an alias for [api.MailAnalyticsBreakdownDimensionTaskSize].
 	MailAnalyticsBreakdownDimensionTaskSize = api.MailAnalyticsBreakdownDimensionTaskSize
+	// MailAnalyticsBreakdownDimensionUsageMetric is an alias for [api.MailAnalyticsBreakdownDimensionUsageMetric].
+	MailAnalyticsBreakdownDimensionUsageMetric = api.MailAnalyticsBreakdownDimensionUsageMetric
 	// MailAnalyticsBreakdownItemResourceStateCurrent is an alias for [api.MailAnalyticsBreakdownItemResourceStateCurrent].
 	MailAnalyticsBreakdownItemResourceStateCurrent = api.MailAnalyticsBreakdownItemResourceStateCurrent
 	// MailAnalyticsBreakdownItemResourceStateDeletedOrUnknown is an alias for [api.MailAnalyticsBreakdownItemResourceStateDeletedOrUnknown].
@@ -669,8 +566,6 @@ const (
 	MailAnalyticsBreakdownMetricApplicationFailureTasks = api.MailAnalyticsBreakdownMetricApplicationFailureTasks
 	// MailAnalyticsBreakdownMetricApplicationStatuses is an alias for [api.MailAnalyticsBreakdownMetricApplicationStatuses].
 	MailAnalyticsBreakdownMetricApplicationStatuses = api.MailAnalyticsBreakdownMetricApplicationStatuses
-	// MailAnalyticsBreakdownMetricBillableUnits is an alias for [api.MailAnalyticsBreakdownMetricBillableUnits].
-	MailAnalyticsBreakdownMetricBillableUnits = api.MailAnalyticsBreakdownMetricBillableUnits
 	// MailAnalyticsBreakdownMetricDataBytes is an alias for [api.MailAnalyticsBreakdownMetricDataBytes].
 	MailAnalyticsBreakdownMetricDataBytes = api.MailAnalyticsBreakdownMetricDataBytes
 	// MailAnalyticsBreakdownMetricDeferredEvents is an alias for [api.MailAnalyticsBreakdownMetricDeferredEvents].
@@ -699,6 +594,8 @@ const (
 	MailAnalyticsBreakdownMetricSuppressionsApplied = api.MailAnalyticsBreakdownMetricSuppressionsApplied
 	// MailAnalyticsBreakdownMetricTerminalTasks is an alias for [api.MailAnalyticsBreakdownMetricTerminalTasks].
 	MailAnalyticsBreakdownMetricTerminalTasks = api.MailAnalyticsBreakdownMetricTerminalTasks
+	// MailAnalyticsBreakdownMetricUsageUnits is an alias for [api.MailAnalyticsBreakdownMetricUsageUnits].
+	MailAnalyticsBreakdownMetricUsageUnits = api.MailAnalyticsBreakdownMetricUsageUnits
 	// MailAnalyticsLatencyBySizeSizeBinFrom100KibTo1Mib is an alias for [api.MailAnalyticsLatencyBySizeSizeBinFrom100KibTo1Mib].
 	MailAnalyticsLatencyBySizeSizeBinFrom100KibTo1Mib = api.MailAnalyticsLatencyBySizeSizeBinFrom100KibTo1Mib
 	// MailAnalyticsLatencyBySizeSizeBinFrom10To100Kib is an alias for [api.MailAnalyticsLatencyBySizeSizeBinFrom10To100Kib].
@@ -757,12 +654,12 @@ const (
 	MailAnalyticsTaskSizeStatisticsBucketGranularityDay = api.MailAnalyticsTaskSizeStatisticsBucketGranularityDay
 	// MailAnalyticsTaskSizeStatisticsBucketGranularityHour is an alias for [api.MailAnalyticsTaskSizeStatisticsBucketGranularityHour].
 	MailAnalyticsTaskSizeStatisticsBucketGranularityHour = api.MailAnalyticsTaskSizeStatisticsBucketGranularityHour
-	// ProviderOptionsAutoLinkingEmail is an alias for [api.ProviderOptionsAutoLinkingEmail].
-	ProviderOptionsAutoLinkingEmail = api.ProviderOptionsAutoLinkingEmail
-	// ProviderOptionsAutoLinkingUnspecified is an alias for [api.ProviderOptionsAutoLinkingUnspecified].
-	ProviderOptionsAutoLinkingUnspecified = api.ProviderOptionsAutoLinkingUnspecified
-	// ProviderOptionsAutoLinkingUsername is an alias for [api.ProviderOptionsAutoLinkingUsername].
-	ProviderOptionsAutoLinkingUsername = api.ProviderOptionsAutoLinkingUsername
+	// MemberRoleAdmin is an alias for [api.MemberRoleAdmin].
+	MemberRoleAdmin = api.MemberRoleAdmin
+	// MemberRoleOperator is an alias for [api.MemberRoleOperator].
+	MemberRoleOperator = api.MemberRoleOperator
+	// MemberRoleOwner is an alias for [api.MemberRoleOwner].
+	MemberRoleOwner = api.MemberRoleOwner
 	// SMTPForwardDestinationVerificationMethodEmail is an alias for [api.SMTPForwardDestinationVerificationMethodEmail].
 	SMTPForwardDestinationVerificationMethodEmail = api.SMTPForwardDestinationVerificationMethodEmail
 	// SMTPForwardDestinationVerificationMethodPlatformOverride is an alias for [api.SMTPForwardDestinationVerificationMethodPlatformOverride].
@@ -849,68 +746,16 @@ const (
 	TenantDedicatedIPPoolStreamTypeMarketing = api.TenantDedicatedIPPoolStreamTypeMarketing
 	// TenantDedicatedIPPoolStreamTypeTransactional is an alias for [api.TenantDedicatedIPPoolStreamTypeTransactional].
 	TenantDedicatedIPPoolStreamTypeTransactional = api.TenantDedicatedIPPoolStreamTypeTransactional
-	// TenantIdentityProviderLifecycleStatusCreateFailed is an alias for [api.TenantIdentityProviderLifecycleStatusCreateFailed].
-	TenantIdentityProviderLifecycleStatusCreateFailed = api.TenantIdentityProviderLifecycleStatusCreateFailed
-	// TenantIdentityProviderLifecycleStatusDeleteFailed is an alias for [api.TenantIdentityProviderLifecycleStatusDeleteFailed].
-	TenantIdentityProviderLifecycleStatusDeleteFailed = api.TenantIdentityProviderLifecycleStatusDeleteFailed
-	// TenantIdentityProviderLifecycleStatusPendingCreate is an alias for [api.TenantIdentityProviderLifecycleStatusPendingCreate].
-	TenantIdentityProviderLifecycleStatusPendingCreate = api.TenantIdentityProviderLifecycleStatusPendingCreate
-	// TenantIdentityProviderLifecycleStatusPendingDelete is an alias for [api.TenantIdentityProviderLifecycleStatusPendingDelete].
-	TenantIdentityProviderLifecycleStatusPendingDelete = api.TenantIdentityProviderLifecycleStatusPendingDelete
-	// TenantIdentityProviderLifecycleStatusReady is an alias for [api.TenantIdentityProviderLifecycleStatusReady].
-	TenantIdentityProviderLifecycleStatusReady = api.TenantIdentityProviderLifecycleStatusReady
-	// TenantIdentityProviderProviderTypeApple is an alias for [api.TenantIdentityProviderProviderTypeApple].
-	TenantIdentityProviderProviderTypeApple = api.TenantIdentityProviderProviderTypeApple
-	// TenantIdentityProviderProviderTypeAzureAd is an alias for [api.TenantIdentityProviderProviderTypeAzureAd].
-	TenantIdentityProviderProviderTypeAzureAd = api.TenantIdentityProviderProviderTypeAzureAd
-	// TenantIdentityProviderProviderTypeGithub is an alias for [api.TenantIdentityProviderProviderTypeGithub].
-	TenantIdentityProviderProviderTypeGithub = api.TenantIdentityProviderProviderTypeGithub
-	// TenantIdentityProviderProviderTypeGithubEnterpriseServer is an alias for [api.TenantIdentityProviderProviderTypeGithubEnterpriseServer].
-	TenantIdentityProviderProviderTypeGithubEnterpriseServer = api.TenantIdentityProviderProviderTypeGithubEnterpriseServer
-	// TenantIdentityProviderProviderTypeGitlab is an alias for [api.TenantIdentityProviderProviderTypeGitlab].
-	TenantIdentityProviderProviderTypeGitlab = api.TenantIdentityProviderProviderTypeGitlab
-	// TenantIdentityProviderProviderTypeGitlabSelfHosted is an alias for [api.TenantIdentityProviderProviderTypeGitlabSelfHosted].
-	TenantIdentityProviderProviderTypeGitlabSelfHosted = api.TenantIdentityProviderProviderTypeGitlabSelfHosted
-	// TenantIdentityProviderProviderTypeGoogle is an alias for [api.TenantIdentityProviderProviderTypeGoogle].
-	TenantIdentityProviderProviderTypeGoogle = api.TenantIdentityProviderProviderTypeGoogle
-	// TenantIdentityProviderProviderTypeJwt is an alias for [api.TenantIdentityProviderProviderTypeJwt].
-	TenantIdentityProviderProviderTypeJwt = api.TenantIdentityProviderProviderTypeJwt
-	// TenantIdentityProviderProviderTypeLdap is an alias for [api.TenantIdentityProviderProviderTypeLdap].
-	TenantIdentityProviderProviderTypeLdap = api.TenantIdentityProviderProviderTypeLdap
-	// TenantIdentityProviderProviderTypeOAuth is an alias for [api.TenantIdentityProviderProviderTypeOAuth].
-	TenantIdentityProviderProviderTypeOAuth = api.TenantIdentityProviderProviderTypeOAuth
-	// TenantIdentityProviderProviderTypeOidc is an alias for [api.TenantIdentityProviderProviderTypeOidc].
-	TenantIdentityProviderProviderTypeOidc = api.TenantIdentityProviderProviderTypeOidc
-	// TenantIdentityProviderProviderTypeSaml is an alias for [api.TenantIdentityProviderProviderTypeSaml].
-	TenantIdentityProviderProviderTypeSaml = api.TenantIdentityProviderProviderTypeSaml
-	// TenantOutboundPauseSourceAutomatic is an alias for [api.TenantOutboundPauseSourceAutomatic].
-	TenantOutboundPauseSourceAutomatic = api.TenantOutboundPauseSourceAutomatic
-	// TenantOutboundPauseSourcePlatform is an alias for [api.TenantOutboundPauseSourcePlatform].
-	TenantOutboundPauseSourcePlatform = api.TenantOutboundPauseSourcePlatform
-	// TenantProvisioningStateDeleted is an alias for [api.TenantProvisioningStateDeleted].
-	TenantProvisioningStateDeleted = api.TenantProvisioningStateDeleted
-	// TenantProvisioningStateDeleting is an alias for [api.TenantProvisioningStateDeleting].
-	TenantProvisioningStateDeleting = api.TenantProvisioningStateDeleting
-	// TenantProvisioningStateFailed is an alias for [api.TenantProvisioningStateFailed].
-	TenantProvisioningStateFailed = api.TenantProvisioningStateFailed
-	// TenantProvisioningStatePending is an alias for [api.TenantProvisioningStatePending].
-	TenantProvisioningStatePending = api.TenantProvisioningStatePending
-	// TenantProvisioningStateProvisioning is an alias for [api.TenantProvisioningStateProvisioning].
-	TenantProvisioningStateProvisioning = api.TenantProvisioningStateProvisioning
-	// TenantProvisioningStateReady is an alias for [api.TenantProvisioningStateReady].
-	TenantProvisioningStateReady = api.TenantProvisioningStateReady
-	// TenantSearchResourceTypeAPIKey is an alias for [api.TenantSearchResourceTypeAPIKey].
-	TenantSearchResourceTypeAPIKey = api.TenantSearchResourceTypeAPIKey
 	// TenantSearchResourceTypeAutoReplyTemplate is an alias for [api.TenantSearchResourceTypeAutoReplyTemplate].
 	TenantSearchResourceTypeAutoReplyTemplate = api.TenantSearchResourceTypeAutoReplyTemplate
 	// TenantSearchResourceTypeDomain is an alias for [api.TenantSearchResourceTypeDomain].
 	TenantSearchResourceTypeDomain = api.TenantSearchResourceTypeDomain
-	// TenantSearchResourceTypeIdentityProvider is an alias for [api.TenantSearchResourceTypeIdentityProvider].
-	TenantSearchResourceTypeIdentityProvider = api.TenantSearchResourceTypeIdentityProvider
 	// TenantSearchResourceTypeInboundRoute is an alias for [api.TenantSearchResourceTypeInboundRoute].
 	TenantSearchResourceTypeInboundRoute = api.TenantSearchResourceTypeInboundRoute
 	// TenantSearchResourceTypeListener is an alias for [api.TenantSearchResourceTypeListener].
 	TenantSearchResourceTypeListener = api.TenantSearchResourceTypeListener
+	// TenantSearchResourceTypeListenerCredential is an alias for [api.TenantSearchResourceTypeListenerCredential].
+	TenantSearchResourceTypeListenerCredential = api.TenantSearchResourceTypeListenerCredential
 	// TenantSearchResourceTypeRecipientSet is an alias for [api.TenantSearchResourceTypeRecipientSet].
 	TenantSearchResourceTypeRecipientSet = api.TenantSearchResourceTypeRecipientSet
 	// TenantSearchResourceTypeSMTPRelay is an alias for [api.TenantSearchResourceTypeSMTPRelay].
@@ -923,6 +768,6 @@ const (
 	TenantSearchResourceTypeWebhookEndpoint = api.TenantSearchResourceTypeWebhookEndpoint
 	// TenantStatusActive is an alias for [api.TenantStatusActive].
 	TenantStatusActive = api.TenantStatusActive
-	// TenantStatusSuspended is an alias for [api.TenantStatusSuspended].
-	TenantStatusSuspended = api.TenantStatusSuspended
+	// TenantStatusClosed is an alias for [api.TenantStatusClosed].
+	TenantStatusClosed = api.TenantStatusClosed
 )

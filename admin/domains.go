@@ -165,7 +165,7 @@ func (s *DomainsService) Create(ctx context.Context, input CreateDomainInput) (*
 
 // Replace replaces the writable configuration of a domain.
 //
-// The v2 contract currently exposes only the DMARC report address as writable
+// The v1 contract currently exposes only the DMARC report address as writable
 // domain configuration. A nil dmarcReportAddress clears the stored address. Use
 // a pointer to an empty string only when the control plane should store an
 // empty value. Use the embedded generated client for fields added to the
