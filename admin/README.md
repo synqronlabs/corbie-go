@@ -11,7 +11,7 @@ pagination, and client core is hand-written.
 ## Install
 
 ```sh
-go get github.com/synqronlabs/mxraven-go/admin
+go get github.com/synqronlabs/corbie-go/admin
 ```
 
 Requires Go 1.26.4 or later (see `go.mod`).
@@ -26,7 +26,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/synqronlabs/mxraven-go/admin"
+	"github.com/synqronlabs/corbie-go/admin"
 )
 
 func main() {
@@ -59,7 +59,7 @@ or self-hosted environments.
 `Client` embeds the generated `*api.Client`, so every generated operation is
 also available directly. The tenant-bound services add typed errors, lazy
 pagination, and options without `Opt*` wrappers. The generated types and
-operations live in `github.com/synqronlabs/mxraven-go/admin/api`.
+operations live in `github.com/synqronlabs/corbie-go/admin/api`.
 
 The ergonomic layer covers every tenant-bound resource family, including
 domains, listeners, per-listener routing scripts, API keys, suppressions,

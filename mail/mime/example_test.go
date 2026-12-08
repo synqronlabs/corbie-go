@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/synqronlabs/mxraven-go/mail/mime"
-	"github.com/synqronlabs/mxraven-go/mail/notify"
+	"github.com/synqronlabs/corbie-go/mail/mime"
+	"github.com/synqronlabs/corbie-go/mail/notify"
 )
 
 func ExampleParseEmail() {

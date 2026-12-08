@@ -5,7 +5,7 @@ package admin
 import (
 	"context"
 
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 // QuotasService provides access to the Quotas resource family.

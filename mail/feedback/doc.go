@@ -24,5 +24,5 @@
 // The client also exposes the RFC 8058 one-click unsubscribe endpoint that
 // recipient mail clients call. Applications that receive feedback programmatically
 // normally use [Client.LearnSpam] and [Client.LearnHam]; suppression-list
-// management lives in github.com/synqronlabs/mxraven-go/admin.
+// management lives in github.com/synqronlabs/corbie-go/admin.
 package feedback

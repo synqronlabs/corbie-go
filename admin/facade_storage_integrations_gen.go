@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 // StorageIntegrationsService provides access to the Storage Integrations resource family.

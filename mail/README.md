@@ -13,7 +13,7 @@ analytics lives in the separate [`admin`](../admin) SDK.
 ## Install
 
 ```sh
-go get github.com/synqronlabs/mxraven-go/mail
+go get github.com/synqronlabs/corbie-go/mail
 ```
 
 Requires Go 1.26.4 or later (see `go.mod`).
@@ -28,7 +28,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/synqronlabs/mxraven-go/mail"
+	"github.com/synqronlabs/corbie-go/mail"
 )
 
 func main() {

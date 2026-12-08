@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/synqronlabs/mxraven-go/mail/webhook"
+	"github.com/synqronlabs/corbie-go/mail/webhook"
 )
 
 const (

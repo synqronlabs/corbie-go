@@ -3,8 +3,8 @@ package admin_test
 import (
 	"testing"
 
-	"github.com/synqronlabs/mxraven-go/admin"
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 func TestPageTokenHelpers(t *testing.T) {

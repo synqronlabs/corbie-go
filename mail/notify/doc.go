@@ -58,7 +58,7 @@
 //
 // The consumer and its subject are managed by the control plane. Read them,
 // including the durable consumer name, with
-// [github.com/synqronlabs/mxraven-go/admin.Client.GetListenerNotifications]
+// [github.com/synqronlabs/corbie-go/admin.Client.GetListenerNotifications]
 // and enable them with
-// [github.com/synqronlabs/mxraven-go/admin.Client.UpdateListenerNotifications].
+// [github.com/synqronlabs/corbie-go/admin.Client.UpdateListenerNotifications].
 package notify

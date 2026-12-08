@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/synqronlabs/mxraven-go/admin"
+	"github.com/synqronlabs/corbie-go/admin"
 )
 
 func TestPagerIteratesLazily(t *testing.T) {

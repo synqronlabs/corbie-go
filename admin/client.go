@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 // DefaultBaseURL is the mxRaven control-plane API base URL.

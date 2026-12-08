@@ -6,7 +6,7 @@ import (
 	"context"
 	"iter"
 
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 // DedicatedIPPoolsService provides access to the Dedicated IP Pools resource family.

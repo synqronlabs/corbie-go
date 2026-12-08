@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"github.com/synqronlabs/mxraven-go/mail/feedback"
+	"github.com/synqronlabs/corbie-go/mail/feedback"
 )
 
 func ExampleClient_LearnSpam() {

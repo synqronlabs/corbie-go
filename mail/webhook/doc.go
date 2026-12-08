@@ -45,5 +45,5 @@
 //
 // Webhook deliveries no longer exist: accepted messages, delivery attempts, and
 // sampled routing-script faults arrive on the client notification stream in
-// package [github.com/synqronlabs/mxraven-go/mail/notify].
+// package [github.com/synqronlabs/corbie-go/mail/notify].
 package webhook

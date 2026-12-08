@@ -1,7 +1,12 @@
-# mxRaven Go SDK
+# Corbie Go SDK
 
-The official Go SDK for [mxRaven](https://mxraven.com). It
+The official Go SDK for [Corbie](https://corbie.sh). It
 covers both sides of an integration:
+
+> **Migration note:** this repository and module were renamed from
+> `github.com/synqronlabs/mxraven-go`. The service defaults and the `admin`
+> transport still target the mxRaven contract until they are ported to Corbie's
+> v1 contract.
 
 - **Control plane:** manage tenants, listeners, domains, per-listener Lua
   routing scripts, webhook endpoints, suppressions, and analytics.
@@ -13,13 +18,13 @@ covers both sides of an integration:
 
 | Package | Import path | Purpose |
 | --- | --- | --- |
-| `admin` | `github.com/synqronlabs/mxraven-go/admin` | Client for the control-plane v2 HTTP API. |
-| `admin/api` | `github.com/synqronlabs/mxraven-go/admin/api` | Generated transport for the tenant-bound contract. |
-| `mail` | `github.com/synqronlabs/mxraven-go/mail` | SMTP submission. |
-| `mail/webhook` | `github.com/synqronlabs/mxraven-go/mail/webhook` | Signed endpoint-call verification for routing scripts. |
-| `mail/feedback` | `github.com/synqronlabs/mxraven-go/mail/feedback` | Spam/ham learning and one-click unsubscribe. |
-| `mail/notify` | `github.com/synqronlabs/mxraven-go/mail/notify` | Client notification stream over NATS. |
-| `mail/mime` | `github.com/synqronlabs/mxraven-go/mail/mime` | Inbound RFC 5322 / MIME parsing. |
+| `admin` | `github.com/synqronlabs/corbie-go/admin` | Client for the control-plane v2 HTTP API. |
+| `admin/api` | `github.com/synqronlabs/corbie-go/admin/api` | Generated transport for the tenant-bound contract. |
+| `mail` | `github.com/synqronlabs/corbie-go/mail` | SMTP submission. |
+| `mail/webhook` | `github.com/synqronlabs/corbie-go/mail/webhook` | Signed endpoint-call verification for routing scripts. |
+| `mail/feedback` | `github.com/synqronlabs/corbie-go/mail/feedback` | Spam/ham learning and one-click unsubscribe. |
+| `mail/notify` | `github.com/synqronlabs/corbie-go/mail/notify` | Client notification stream over NATS. |
+| `mail/mime` | `github.com/synqronlabs/corbie-go/mail/mime` | Inbound RFC 5322 / MIME parsing. |
 
 ## Requirements
 
@@ -28,7 +33,7 @@ Go 1.26.4 or later (see [`go.mod`](./go.mod)).
 ## Install
 
 ```sh
-go get github.com/synqronlabs/mxraven-go
+go get github.com/synqronlabs/corbie-go
 ```
 
 ## Control plane (`admin`)
@@ -50,7 +55,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/synqronlabs/mxraven-go/admin"
+	"github.com/synqronlabs/corbie-go/admin"
 )
 
 client, err := admin.New(admin.WithToken("your-access-token"))
@@ -200,7 +205,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/synqronlabs/mxraven-go/mail"
+	"github.com/synqronlabs/corbie-go/mail"
 )
 
 client, err := mail.New(
@@ -241,7 +246,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/synqronlabs/mxraven-go/mail/webhook"
+	"github.com/synqronlabs/corbie-go/mail/webhook"
 )
 
 verifier, err := webhook.NewVerifier(webhook.WithSecret(signingSecret))
@@ -295,7 +300,7 @@ HTML bodies, and decoded attachments:
 import (
 	"context"
 
-	"github.com/synqronlabs/mxraven-go/mail/mime"
+	"github.com/synqronlabs/corbie-go/mail/mime"
 )
 
 if event.Accepted != nil && event.Accepted.RawEmail.AccessToken != "" {
@@ -334,7 +339,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/synqronlabs/mxraven-go/mail/feedback"
+	"github.com/synqronlabs/corbie-go/mail/feedback"
 )
 
 client, err := feedback.New(
@@ -376,7 +381,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/synqronlabs/mxraven-go/mail/notify"
+	"github.com/synqronlabs/corbie-go/mail/notify"
 )
 
 client, err := notify.New(

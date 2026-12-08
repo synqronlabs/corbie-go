@@ -11,7 +11,7 @@ the signature: parse the body your endpoint defines.
 ## Install
 
 ```sh
-go get github.com/synqronlabs/mxraven-go/mail/webhook
+go get github.com/synqronlabs/corbie-go/mail/webhook
 ```
 
 Requires Go 1.26.4 or later (see `go.mod`).
@@ -27,7 +27,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/synqronlabs/mxraven-go/mail/webhook"
+	"github.com/synqronlabs/corbie-go/mail/webhook"
 )
 
 func main() {

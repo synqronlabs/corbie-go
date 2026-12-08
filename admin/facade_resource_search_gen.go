@@ -6,7 +6,7 @@ import (
 	"context"
 	"iter"
 
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 // ResourceSearchService provides access to the Resource Search resource family.

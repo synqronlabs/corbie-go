@@ -1,6 +1,6 @@
 package admin
 
-import "github.com/synqronlabs/mxraven-go/admin/api"
+import "github.com/synqronlabs/corbie-go/admin/api"
 
 // NextPageToken returns the X-Next-Page-Token reported by a paginated list
 // response. It reports false when the response has no next page.
