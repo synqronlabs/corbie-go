@@ -1,6 +1,6 @@
 package admin
 
-import "github.com/synqronlabs/mxraven-go/admin/api"
+import "github.com/synqronlabs/corbie-go/admin/api"
 
 // Problem is an RFC 9457 problem details document returned by the API.
 //

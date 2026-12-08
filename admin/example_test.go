@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/synqronlabs/mxraven-go/admin"
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 func ExampleNew() {

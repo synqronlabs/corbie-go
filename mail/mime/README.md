@@ -7,7 +7,7 @@ HTML bodies, and decoded attachments.
 ## Install
 
 ```sh
-go get github.com/synqronlabs/mxraven-go/mail/mime
+go get github.com/synqronlabs/corbie-go/mail/mime
 ```
 
 Requires Go 1.26.4 or later (see `go.mod`).
@@ -20,7 +20,7 @@ Requires Go 1.26.4 or later (see `go.mod`).
 import (
 	"fmt"
 
-	"github.com/synqronlabs/mxraven-go/mail/mime"
+	"github.com/synqronlabs/corbie-go/mail/mime"
 )
 
 email, err := mime.ParseEmail(rawBytes)
@@ -38,8 +38,8 @@ using the notify package's raw-email client:
 import (
 	"context"
 
-	"github.com/synqronlabs/mxraven-go/mail/mime"
-	"github.com/synqronlabs/mxraven-go/mail/notify"
+	"github.com/synqronlabs/corbie-go/mail/mime"
+	"github.com/synqronlabs/corbie-go/mail/notify"
 )
 
 client.Consume(ctx, func(ctx context.Context, event notify.Event) error {

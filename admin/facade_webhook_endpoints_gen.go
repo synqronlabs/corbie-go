@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 // WebhookEndpointsService provides access to the Webhook Endpoints resource family.

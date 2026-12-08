@@ -7,7 +7,7 @@ import (
 	"iter"
 	"time"
 
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 // RecipientSetsService provides access to the Recipient Sets resource family.

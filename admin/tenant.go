@@ -3,7 +3,7 @@ package admin
 import (
 	"context"
 
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 // TenantService reads the identity and provisioning state of a tenant.

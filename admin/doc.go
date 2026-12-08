@@ -46,7 +46,7 @@
 //	}
 //
 // Every generated operation remains available through the embedded
-// [github.com/synqronlabs/mxraven-go/admin/api.Client]. Use [Do] and [Check] to
+// [github.com/synqronlabs/corbie-go/admin/api.Client]. Use [Do] and [Check] to
 // unwrap generated results while still receiving typed API errors. The
 // tenant-bound service layer is maintained with tools/adminfacade.
 //
@@ -56,7 +56,7 @@
 //
 //	go generate ./admin
 //
-//go:generate go run github.com/synqronlabs/mxraven-go/tools/openapifilter -input ../openapi/v2 -output ../openapi/public/v2
+//go:generate go run github.com/synqronlabs/corbie-go/tools/openapifilter -input ../openapi/v2 -output ../openapi/public/v2
 //go:generate go run github.com/ogen-go/ogen/cmd/ogen@v1.24.0 -config ogen.yaml -target api -package api -clean ../openapi/public/v2/openapi.yaml
-//go:generate go run github.com/synqronlabs/mxraven-go/tools/adminfacade -api ./api -openapi ../openapi/public/v2 -output .
+//go:generate go run github.com/synqronlabs/corbie-go/tools/adminfacade -api ./api -openapi ../openapi/public/v2 -output .
 package admin

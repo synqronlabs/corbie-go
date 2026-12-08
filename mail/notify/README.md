@@ -12,7 +12,7 @@ service with `mx.http` instead.
 ## Install
 
 ```sh
-go get github.com/synqronlabs/mxraven-go/mail/notify
+go get github.com/synqronlabs/corbie-go/mail/notify
 ```
 
 Requires Go 1.26.4 or later (see `go.mod`).

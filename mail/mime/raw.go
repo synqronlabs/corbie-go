@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/synqronlabs/mxraven-go/mail/notify"
+	"github.com/synqronlabs/corbie-go/mail/notify"
 )
 
 // FetchAndParseRawEmail downloads the raw message referenced by an accepted
 // notification and parses it.
 //
 // The download verifies the declared size and SHA-256 digest and is bounded
-// exactly like [github.com/synqronlabs/mxraven-go/mail/notify.RawEmail.Fetch];
+// exactly like [github.com/synqronlabs/corbie-go/mail/notify.RawEmail.Fetch];
 // the payload's short-lived bearer token is sent in the Authorization header
 // and must not be logged. A nil client uses the fetch default.
 func FetchAndParseRawEmail(ctx context.Context, raw notify.RawEmail, client *http.Client) (*Email, error) {

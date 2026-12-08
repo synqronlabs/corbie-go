@@ -1,4 +1,4 @@
-module github.com/synqronlabs/mxraven-go
+module github.com/synqronlabs/corbie-go
 
 go 1.26.4
 

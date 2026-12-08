@@ -14,7 +14,7 @@ not part of this package; use the [`admin`](../../admin) SDK for those.
 ## Install
 
 ```sh
-go get github.com/synqronlabs/mxraven-go/mail/feedback
+go get github.com/synqronlabs/corbie-go/mail/feedback
 ```
 
 ## Quick start
@@ -27,7 +27,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/synqronlabs/mxraven-go/mail/feedback"
+	"github.com/synqronlabs/corbie-go/mail/feedback"
 )
 
 func main() {

@@ -38,17 +38,17 @@
 //
 // Subpackages cover the remaining runtime surfaces:
 //
-//   - github.com/synqronlabs/mxraven-go/mail/webhook verifies signed mx.http
+//   - github.com/synqronlabs/corbie-go/mail/webhook verifies signed mx.http
 //     endpoint calls made by routing scripts.
-//   - github.com/synqronlabs/mxraven-go/mail/feedback submits recipient
+//   - github.com/synqronlabs/corbie-go/mail/feedback submits recipient
 //     feedback to the mxRaven feedback service.
-//   - github.com/synqronlabs/mxraven-go/mail/notify consumes client
+//   - github.com/synqronlabs/corbie-go/mail/notify consumes client
 //     notification events over NATS and downloads raw messages referenced by
 //     accepted events.
-//   - github.com/synqronlabs/mxraven-go/mail/mime parses inbound RFC 5322
+//   - github.com/synqronlabs/corbie-go/mail/mime parses inbound RFC 5322
 //     messages into headers, addresses, bodies, and attachments.
 //
 // Control-plane administration, including suppression lists, deliverability
 // reporting, and mail analytics, lives in
-// github.com/synqronlabs/mxraven-go/admin.
+// github.com/synqronlabs/corbie-go/admin.
 package mail

@@ -5,7 +5,7 @@
 // message remains available as raw RFC 5322 bytes behind the notification's
 // RawEmail reference. [ParseEmail] turns those bytes into a structured
 // [Email]; [FetchAndParseRawEmail] downloads the referenced message with
-// [github.com/synqronlabs/mxraven-go/mail/notify.RawEmail.Fetch] and parses it
+// [github.com/synqronlabs/corbie-go/mail/notify.RawEmail.Fetch] and parses it
 // in one step:
 //
 //	client.Consume(ctx, func(ctx context.Context, event notify.Event) error {

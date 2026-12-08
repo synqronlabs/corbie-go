@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/synqronlabs/mxraven-go/admin"
-	"github.com/synqronlabs/mxraven-go/admin/api"
+	"github.com/synqronlabs/corbie-go/admin"
+	"github.com/synqronlabs/corbie-go/admin/api"
 )
 
 const testProblemJSON = `{
@@ -224,7 +224,7 @@ func TestWithHTTPClientAndUserAgent(t *testing.T) {
 	var called bool
 	transport := roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		called = true
-		if got, want := r.Header.Get("User-Agent"), "mxraven-go-test"; got != want {
+		if got, want := r.Header.Get("User-Agent"), "corbie-go-test"; got != want {
 			t.Errorf("User-Agent = %q, want %q", got, want)
 		}
 		if got, want := r.Header.Get("Authorization"), "Bearer secret"; got != want {
@@ -241,7 +241,7 @@ func TestWithHTTPClientAndUserAgent(t *testing.T) {
 	client, err := admin.New(
 		admin.WithBaseURL("https://api.mxraven.com"),
 		admin.WithToken("secret"),
-		admin.WithUserAgent("mxraven-go-test"),
+		admin.WithUserAgent("corbie-go-test"),
 		admin.WithHTTPClient(&http.Client{Transport: transport}),
 	)
 	if err != nil {

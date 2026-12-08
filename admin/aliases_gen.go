@@ -2,7 +2,7 @@
 
 package admin
 
-import "github.com/synqronlabs/mxraven-go/admin/api"
+import "github.com/synqronlabs/corbie-go/admin/api"
 
 // APIKey is an alias for [api.APIKey].
 type APIKey = api.APIKey
