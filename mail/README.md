@@ -34,7 +34,7 @@ import (
 func main() {
 	client, err := mail.New(
 		mail.WithAddress("smtp.corbie.mx", mail.DefaultAddressPort),
-		mail.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
+		mail.WithCredentials("crb_tx_ab12cd34ef56", "your-credential-secret"),
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -57,13 +57,13 @@ func main() {
 
 ## Authentication
 
-Submission authenticates with a Corbie submission API key:
+Submission authenticates with a Corbie submission credential:
 
-- **Username** is the key's username, for example `crb_tx_ab12cd34ef56`. The
-  stream code (`tx`, `mk`, `sys`) is part of the username.
-- **Secret** is the key's secret, returned only when the key is created.
+- **Username** is the credential's username, for example `crb_tx_ab12cd34ef56`.
+  The stream code (`tx`, `mk`, `sys`) is part of the username.
+- **Secret** is the credential's secret, returned only when it is created.
 
-Create keys with the `admin` SDK or the control-plane API. The server requires
+Create credentials with the `admin` SDK or the control-plane API. The server requires
 STARTTLS and SMTP AUTH before `MAIL FROM`; both are enabled by default and
 cannot be disabled.
 
@@ -247,7 +247,7 @@ Always call `Close` to release pooled connections.
 | Option | Description |
 | --- | --- |
 | `WithAddress(host string, port int)` | Required. Submission server host and port. |
-| `WithCredentials(username, secret string)` | Required. Submission API key. |
+| `WithCredentials(username, secret string)` | Required. Submission credential. |
 | `WithTLSConfig(*tls.Config)` | STARTTLS configuration. The default requires TLS 1.2+ and verifies the server certificate. |
 | `WithPoolSize(size int)` | Maximum pooled connections. Default 5. |
 | `WithConnectTimeout(timeout time.Duration)` | TCP connect timeout. Default 30s. |
@@ -262,7 +262,7 @@ Always call `Close` to release pooled connections.
 - [`mail/feedback`](./feedback/README.md) submits tenant spam/ham training and
   performs RFC 8058 one-click unsubscribes.
 - [`mail/notify`](./notify/README.md) consumes the listener's client
-  notification stream over NATS, using the same submission API key, downloads
+  notification stream over NATS, using the listener's credential, downloads
   the raw message referenced by an accepted event, and reports sampled MTA
   routing-script faults.
 - [`mail/mime`](./mime/README.md) parses inbound RFC 5322 messages into headers,

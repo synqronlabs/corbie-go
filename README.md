@@ -1,5 +1,10 @@
 # Corbie Go SDK
 
+[![GO REFERENCE](https://img.shields.io/badge/GO%20REFERENCE-pkg.go.dev-007ec6?style=for-the-badge)](https://pkg.go.dev/github.com/synqronlabs/corbie-go)
+[![CI](https://img.shields.io/github/actions/workflow/status/synqronlabs/corbie-go/ci.yml?branch=main&label=CI&style=for-the-badge)](https://github.com/synqronlabs/corbie-go/actions/workflows/ci.yml)
+[![LICENSE](https://img.shields.io/badge/LICENSE-APACHE%202.0-007ec6?style=for-the-badge)](./LICENSE)
+[![GO VERSION](https://img.shields.io/github/go-mod/go-version/synqronlabs/corbie-go?label=GO&color=fe7d37&style=for-the-badge)](https://go.dev)
+
 The official Go SDK for [Corbie](https://corbie.sh). It
 covers both sides of an integration:
 
@@ -80,8 +85,8 @@ for domain, err := range ws.Domains.List(context.Background(), admin.ListDomains
 The base URL defaults to `admin.DefaultBaseURL`; use `WithBaseURL` for staging
 or self-hosted environments. `Workspace` exposes every tenant-bound resource
 family, including domains, listeners, routing scripts, suppressions, recipient
-sets, webhook endpoints, connected apps, identity providers, quotas, rate
-limits, and mail analytics. Facade-visible
+sets, webhook endpoints, connected apps, quotas, MTA rate limits, and mail
+analytics. Facade-visible
 models and enums are re-exported as `admin` aliases, and list services provide
 both lazy iterators and `Pages` methods for explicit page control. The embedded
 generated client remains available for escape hatches.
@@ -189,11 +194,11 @@ filters, and listener payload helpers.
 open-source [`github.com/synqronlabs/raven`](https://github.com/synqronlabs/raven)
 client and message builder behind an ergonomic, Corbie-specific API.
 
-Authentication uses a submission **API key**: the username is the key's
-username (for example `crb_tx_ab12cd34ef56`) and the secret is the key's
-secret. STARTTLS and SMTP AUTH are required and enabled by default. The
-`MAIL FROM` address and `From` header must use a verified, sending-enabled
-domain that is granted to the listener.
+Authentication uses a submission **credential**: the username (for example
+`crb_tx_ab12cd34ef56`) and the secret shown when it is created. STARTTLS and
+SMTP AUTH are required and enabled by default. The `MAIL FROM` address and
+`From` header must use a verified, sending-enabled domain that is granted to
+the listener.
 
 ```go
 import (
@@ -206,7 +211,7 @@ import (
 
 client, err := mail.New(
 	mail.WithAddress("smtp.corbie.mx", mail.DefaultAddressPort),
-	mail.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
+	mail.WithCredentials("crb_tx_ab12cd34ef56", "your-credential-secret"),
 )
 if err != nil {
 	log.Fatal(err)
@@ -232,9 +237,9 @@ retry de-duplication, limits, and options.
 ## Signed endpoint calls (`mail/webhook`)
 
 Routing scripts call tenant-registered endpoints with `corbie.http`, and Corbie
-signs each call with the endpoint's signing secret using the same
-`X-Corbie-*` scheme it used for webhook deliveries. The script decides the
-request body, so `mail/webhook` verifies the signature and stops there.
+signs each call with the endpoint's signing secret using the `X-Corbie-*`
+headers. The script decides the request body, so `mail/webhook` verifies the
+signature and stops there.
 
 ```go
 import (
@@ -279,9 +284,8 @@ listener and revision headers identify the script call but are not signed; use
 them as context, not for authorization. Map signature mismatches to `401`,
 malformed requests to `400`, and oversized bodies to `413`. An endpoint with a
 stored credential receives that credential header and no signature, so validate
-it yourself. Webhook deliveries no longer exist: accepted messages, attempts,
-and sampled routing-script faults arrive on
-[client notifications](#client-notifications-mailnotify).
+it yourself. Accepted messages, attempts, and sampled routing-script faults
+arrive on [client notifications](#client-notifications-mailnotify).
 
 See the [`webhook` README](./mail/webhook/README.md) for the signature scheme,
 headers, and key rotation.
@@ -340,7 +344,7 @@ import (
 
 client, err := feedback.New(
 	feedback.WithBaseURL("https://api.corbie.sh"),
-	feedback.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
+	feedback.WithCredentials("crb_tx_ab12cd34ef56", "your-credential-secret"),
 )
 if err != nil {
 	log.Fatal(err)
@@ -353,7 +357,7 @@ if err != nil {
 log.Printf("learned as %s", result.Disposition)
 ```
 
-Learning uses the same submission API key as SMTP submission and accepts
+Learning uses the same submission credential as SMTP submission and accepts
 `LearnSpam`/`LearnHam` (or `Learn` with a disposition). The package also exposes
 `Unsubscribe`, which performs the RFC 8058 one-click unsubscribe that recipient
 mail clients call. Non-success responses are `*feedback.Error` with
@@ -369,8 +373,8 @@ codes.
 
 `mail/notify` consumes the durable mail events a listener publishes when client
 notifications are enabled. Events are read from the listener's own JetStream
-consumer over a NATS WebSocket connection, authenticated with the same
-submission API key.
+consumer over a NATS WebSocket connection, authenticated with that listener's
+credential.
 
 ```go
 import (
@@ -382,7 +386,7 @@ import (
 
 client, err := notify.New(
 	notify.WithURL("wss://nats.corbie.sh"),
-	notify.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
+	notify.WithCredentials("crb_tx_ab12cd34ef56", "your-credential-secret"),
 	notify.WithListener(listenerID),
 )
 if err != nil {
@@ -407,10 +411,10 @@ if err != nil {
 An accepted event carries the parsed message, envelope, and the routing
 script's decision: the terminal action, revision, executed and skipped effects,
 log lines, and any fault. `RawEmail.Fetch` downloads the full message for an MTA
-listener. Attempt events report SMTP and object-storage delivery only; webhook
-delivery was removed. When an MTA routing script faults, the message is deferred
-and a sampled `notify.FaultEvent` reports the revision, fault, and script log
-instead of an accepted event. `Consume` acknowledges an event when its handler
+listener. Attempt events report SMTP and object-storage delivery. When an MTA
+routing script faults, the message is deferred and a sampled
+`notify.FaultEvent` reports the revision, fault, and script log instead of an
+accepted event. `Consume` acknowledges an event when its handler
 returns nil and retries it with backoff when the handler returns an error;
 `Client.Events` is an iterator for callers that acknowledge explicitly.
 
@@ -434,8 +438,9 @@ tools/adminfacade/    Generates the ergonomic workspace service facade
 ```
 
 `admin/api` is generated and must not be edited by hand. The authoritative
-OpenAPI contract is proprietary and is not committed; copy it to `openapi/corbie/`
-and regenerate with `go generate ./admin`. See [`admin/doc.go`](./admin/doc.go).
+OpenAPI contract is not committed to this repository; copy it from the Corbie
+platform checkout to `openapi/corbie/` and regenerate with
+`go generate ./admin`. See [`admin/doc.go`](./admin/doc.go).
 
 ## Development
 

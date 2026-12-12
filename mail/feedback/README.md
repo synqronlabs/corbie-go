@@ -33,7 +33,7 @@ import (
 func main() {
 	client, err := feedback.New(
 		feedback.WithBaseURL("https://api.corbie.sh"),
-		feedback.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
+		feedback.WithCredentials("crb_tx_ab12cd34ef56", "your-credential-secret"),
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -49,10 +49,10 @@ func main() {
 
 ## Authentication
 
-Learning requests authenticate with a submission API key using HTTP Basic auth:
+Learning requests authenticate with a submission credential using HTTP Basic auth:
 
-- **Username** is the key's username, for example `crb_tx_ab12cd34ef56`.
-- **Secret** is the key's secret.
+- **Username** is the credential's username, for example `crb_tx_ab12cd34ef56`.
+- **Secret** is the credential's secret.
 
 Credentials are set with `WithCredentials`. The one-click unsubscribe endpoint
 is unauthenticated and does not require them.
@@ -141,7 +141,7 @@ if errors.As(err, &feedbackErr) {
 | Option | Description |
 | --- | --- |
 | `WithBaseURL(baseURL string)` | Required. Feedback service base URL. |
-| `WithCredentials(username, secret string)` | API key used by the learning methods. |
+| `WithCredentials(username, secret string)` | Credential used by the learning methods. |
 | `WithHTTPClient(*http.Client)` | Custom client. The default has a 30-second timeout. |
 
 `Client` is safe for concurrent use.

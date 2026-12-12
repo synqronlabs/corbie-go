@@ -294,10 +294,11 @@ listener, err = ws.Listeners.SetRspamdScanning(ctx, listener.ID, true)
 ```
 
 A new listener has no routing script and uses the listener-type default:
-submission listeners deliver through the shared pool, and MTA listeners drop
-after acceptance. The listener record reports the published revision in
-`ActiveScriptRevisionID` and whether the script may read the message body in
-`ScriptBodyAccess`.
+submission listeners deliver through the workspace's leased pool for the
+listener's stream type when one is available, otherwise a shared pool; MTA
+listeners drop after acceptance. The listener record reports the published
+revision in `ActiveScriptRevisionID` and whether the script may read the message
+body in `ScriptBodyAccess`.
 
 ## Routing scripts
 
@@ -313,7 +314,7 @@ if err != nil {
 
 revision, err := ws.RoutingScripts.CreateRevision(ctx, listenerID, `
 function handle(mail, corbie)
-  if mail.auth.dmarc.result == "fail" then
+  if mail.auth.dmarc.status == "fail" then
     return corbie.reject{ text = "DMARC policy", reason = "dmarc" }
   end
   return corbie.deliver:shared()
@@ -345,15 +346,13 @@ script, err = ws.RoutingScripts.PublishRevision(ctx, listenerID, revision.Revisi
 `GetRevision` reads one revision's source and dependencies, `Export` renders the
 published source and manifest, `Rollback` makes a previously published revision
 live again, `Delete` unpublishes the script so the listener runs its
-listener-type default, and `SetBodyAccess` opts an MTA listener in or out of
-`mail.body:text()`. Runtimes pick up a published change within 30 seconds.
+listener-type default, and `SetBodyAccess` opts an MTA listener in or out of the
+`mail.body` methods (`text()`, `attachments()`, and `links()`). Runtimes pick up
+a published change within 30 seconds.
 
-The former routing-rule service and the listener default-terminal-action
-endpoint were removed. Publish a script instead. Webhook endpoint *deliveries*
-are also gone (`WebhookEndpoints.ListDeliveries` no longer exists): accepted
+Webhook endpoints are the destinations a script names in `corbie.http`. Accepted
 messages, delivery attempts, and sampled MTA routing-script faults arrive on the
 client notification stream in [`mail/notify`](../mail/notify/README.md).
-Webhook endpoints remain as the destinations a script names in `corbie.http`.
 
 An endpoint can authenticate to a third-party API instead of verifying
 Corbie's signature: `WebhookEndpoints.SetCredential` stores a write-only
@@ -425,8 +424,8 @@ not part of a facade signature.
 ## Development
 
 `admin/api` is generated and must never be edited by hand. The authoritative
-OpenAPI contract is proprietary and is not committed; copy it to
-`openapi/corbie/` and regenerate:
+OpenAPI contract is not committed to this repository; copy it from the Corbie
+platform checkout to `openapi/corbie/` and regenerate:
 
 ```sh
 go generate ./admin

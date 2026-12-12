@@ -1,13 +1,12 @@
 # Corbie Client Notifications SDK
 
 A Go client for the Corbie client notification stream. It consumes the durable
-mail events a listener publishes over NATS JetStream, using the same listener
-API key as SMTP submission.
+mail events a listener publishes over NATS JetStream, using that listener's own
+credential.
 
-The notification stream is Corbie's only push channel for mail events. Webhook
-deliveries were removed: an accepted message and every delivery attempt arrive
-here, and a routing script that wants to push to its own service calls that
-service with `corbie.http` instead.
+The notification stream is Corbie's only push channel for mail events. An
+accepted message and every delivery attempt arrive here, and a routing script
+that wants to push to its own service calls that service with `corbie.http`.
 
 ## Install
 
@@ -44,7 +43,7 @@ The consumer name is also derivable as `notify-<listener_id>`, which is what
 ```go
 client, err := notify.New(
 	notify.WithURL("wss://nats.corbie.sh"),
-	notify.WithCredentials("crb_tx_ab12cd34ef56", "your-api-key-secret"),
+	notify.WithCredentials("crb_tx_ab12cd34ef56", "your-credential-secret"),
 	notify.WithListener(listenerID),
 )
 if err != nil {
@@ -54,15 +53,15 @@ defer client.Close()
 ```
 
 The URL is the client-facing NATS WebSocket endpoint. Authentication reuses the
-listener's API key: the key prefix is the NATS user name and the key secret is
-the password. The server authorizes the connection through its auth callout and
+listener credential: the username is the NATS user name and the secret is the
+password. The server authorizes the connection through its auth callout and
 grants it only its own consumer's pull, info, and acknowledgement subjects plus
 a per-listener inbox prefix.
 
-`New` connects immediately, so an invalid or revoked key fails here rather than
-on the first event. After a successful connection the client reconnects
-indefinitely if the tier is unreachable, and the consumer resumes from its
-acknowledgement floor. Use `notify.WithConsumer` to bind to the exact consumer
+`New` connects immediately, so an invalid or revoked credential fails here
+rather than on the first event. After a successful connection the client
+reconnects indefinitely if the tier is unreachable, and the consumer resumes
+from its acknowledgement floor. Use `notify.WithConsumer` to bind to the exact consumer
 name the control plane reported instead of the derived default.
 
 ## Consuming events
@@ -133,8 +132,6 @@ consumer. The event kind is the final token of the NATS subject (`accepted`,
 `attempt`, or `fault`). When the subject is unavailable or unrecognized, the
 decoder probes the body: an attempt carries a `channel`, an accepted event
 carries a `routing_decision`, and a fault event carries a top-level `fault`.
-Payloads do not carry the removed `event_type` field; bodies that still do
-during the retention window decode normally.
 
 ### Accepted events
 
@@ -249,15 +246,15 @@ if event.Fault != nil {
 The stream keeps events for 24 hours from creation regardless of
 acknowledgement. Acknowledging stops redelivery; it does not remove the event.
 A client that is offline longer than the retention window cannot recover the
-gap. Connections that share one API key share one consumer, so events are
-distributed between them rather than duplicated to each.
+gap. Connections that share one listener credential share one consumer, so
+events are distributed between them rather than duplicated to each.
 
 ## Options
 
 | Option | Description |
 | --- | --- |
 | `WithURL(url string)` | Required. Client-facing NATS WebSocket URL (`ws://` or `wss://`). |
-| `WithCredentials(username, secret string)` | Required. Listener API key. |
+| `WithCredentials(username, secret string)` | Required. Listener credential. |
 | `WithListener(listenerID string)` | Required. Listener whose events are consumed. |
 | `WithConsumer(name string)` | Override the durable consumer name. |
 | `WithTLSConfig(*tls.Config)` | WebSocket TLS configuration, for example to trust a private CA. |

@@ -3,10 +3,9 @@
 Verify signed Corbie endpoint calls made by routing scripts.
 
 Routing scripts call tenant-registered endpoints with `corbie.http`, and Corbie
-signs every call with the endpoint's signing secret. The signature scheme is
-the one Corbie used for webhook deliveries, so this package is still published
-as `mail/webhook`. The script decides the request body, so verification stops at
-the signature: parse the body your endpoint defines.
+signs every call with the endpoint's signing secret. The script decides the
+request body, so verification stops at the signature: parse the body your
+endpoint defines.
 
 ## Install
 
@@ -73,10 +72,9 @@ header instead of Corbie's signature. Those calls carry no `X-Corbie-*`
 headers, so this package does not verify them; validate the credential your
 endpoint expects instead.
 
-Webhook deliveries no longer exist. Accepted messages, delivery attempts, and
-sampled routing-script faults arrive on the client notification stream in
-[`mail/notify`](../notify/README.md); an endpoint only receives the `corbie.http`
-calls a routing script makes.
+An endpoint only receives the `corbie.http` calls a routing script makes.
+Accepted messages, delivery attempts, and sampled routing-script faults arrive
+on the client notification stream in [`mail/notify`](../notify/README.md).
 
 ## Verification
 
