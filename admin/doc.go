@@ -46,17 +46,18 @@
 //	}
 //
 // Every generated operation remains available through the embedded
-// [github.com/synqronlabs/corbie-go/admin/api.Client]. Use [Do] and [Check] to
+// [github.com/synqronlabs/corbie-go/v2/admin/api.Client]. Use [Do] and [Check] to
 // unwrap generated results while still receiving typed API errors. The
 // tenant-bound service layer is maintained with tools/adminfacade.
 //
-// The proprietary contract under openapi/ is not committed. Copy it from the
-// proprietary source for development, then regenerate the committed transport
+// The authoritative contract lives in the open-source Corbie repository at
+// https://github.com/synqronlabs/corbie/tree/main/openapi. Copy it to
+// openapi/corbie/ in this repository, then regenerate the committed transport
 // and facade in admin with:
 //
 //	go generate ./admin
 //
-//go:generate go run github.com/synqronlabs/corbie-go/tools/openapifilter -input ../openapi/corbie -output ../openapi/public/corbie
-//go:generate go run github.com/ogen-go/ogen/cmd/ogen@v1.24.0 -config ogen.yaml -target api -package api -clean ../openapi/public/corbie/openapi.yaml
-//go:generate go run github.com/synqronlabs/corbie-go/tools/adminfacade -api ./api -openapi ../openapi/public/corbie -output .
+//go:generate go run github.com/synqronlabs/corbie-go/v2/tools/openapifilter -input ../openapi/corbie -output ../openapi/public/corbie
+//go:generate go run github.com/ogen-go/ogen/cmd/ogen@v1.27.0 -config ogen.yaml -target api -package api -clean ../openapi/public/corbie/openapi.yaml
+//go:generate go run github.com/synqronlabs/corbie-go/v2/tools/adminfacade -api ./api -openapi ../openapi/public/corbie -output .
 package admin

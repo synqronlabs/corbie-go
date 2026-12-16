@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/synqronlabs/corbie-go/mail/notify"
+	"github.com/synqronlabs/corbie-go/v2/mail/notify"
 )
 
 func TestFetchAndParseRawEmail(t *testing.T) {

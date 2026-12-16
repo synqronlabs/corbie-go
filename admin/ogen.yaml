@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ogen-go/ogen/v1.24.0/schemas/ogen.jsonschema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ogen-go/ogen/v1.27.0/schemas/ogen.jsonschema.json
 #
 # ogen policy for the public admin SDK client. This intentionally differs from
 # the control-plane server's generator policy (../openapi/corbie/ogen.yaml):
@@ -11,10 +11,11 @@
 #   - Request validation is enabled so malformed arguments fail before they
 #     reach the network.
 #
-# The authoritative HTTP contract is proprietary and lives at
-# ../openapi/corbie/openapi.yaml during development. Generation reads the
-# tenant-only copy produced by tools/openapifilter at
-# ../openapi/public/corbie/openapi.yaml; neither path is committed.
+# The authoritative HTTP contract lives in the open-source Corbie repository
+# at https://github.com/synqronlabs/corbie/tree/main/openapi and is copied to
+# ../openapi/corbie/ for generation. Generation reads the tenant-only copy
+# produced by tools/openapifilter at ../openapi/public/corbie/openapi.yaml;
+# neither path is committed.
 
 parser:
   allow_remote: true
@@ -31,3 +32,6 @@ generator:
       - ogen/otel
       - ogen/unimplemented
       - server/response/validation
+      # Keep github.com/google/uuid in the public API rather than switching to
+      # the Go 1.27 standard library uuid.UUID.
+      - format/stdlib_uuid

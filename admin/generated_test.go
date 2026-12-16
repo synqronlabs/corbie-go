@@ -2,6 +2,7 @@ package admin_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"sync/atomic"
 	"testing"
@@ -9,8 +10,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/synqronlabs/corbie-go/admin"
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 const testListenerCredentialJSON = `{
@@ -232,5 +233,83 @@ func TestMembersList(t *testing.T) {
 	}
 	if len(members) != 0 {
 		t.Errorf("members = %d, want 0", len(members))
+	}
+}
+
+func TestWebhookSubscriptionsService(t *testing.T) {
+	const (
+		subscriptionID = "77777777-7777-7777-7777-777777777777"
+		endpointID     = "66666666-6666-6666-6666-666666666666"
+	)
+	base := "/v1/tenants/acme/listeners/" + testListenerID + "/webhook-subscriptions"
+	subscription := `{
+		"id": "` + subscriptionID + `",
+		"tenant_id": "` + testTenantID + `",
+		"listener_id": "` + testListenerID + `",
+		"webhook_endpoint_id": "` + endpointID + `",
+		"event_types": ["accepted", "attempt"],
+		"created_at": "2026-12-16T00:00:00Z"
+	}`
+	var replaced atomic.Bool
+	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == base:
+			writeJSON(w, http.StatusOK, "["+subscription+"]")
+		case r.Method == http.MethodPost && r.URL.Path == base:
+			var body api.CreateWebhookSubscriptionRequest
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Errorf("decode create: %v", err)
+			}
+			if body.WebhookEndpointID.String() != endpointID {
+				t.Errorf("webhook_endpoint_id = %s", body.WebhookEndpointID)
+			}
+			if len(body.EventTypes) != 1 || body.EventTypes[0] != api.WebhookEventTypesItem_ {
+				t.Errorf("event_types = %v", body.EventTypes)
+			}
+			writeJSON(w, http.StatusCreated, subscription)
+		case r.Method == http.MethodPut && r.URL.Path == base+"/"+subscriptionID:
+			replaced.Store(true)
+			var body api.ReplaceWebhookSubscriptionRequest
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Errorf("decode replace: %v", err)
+			}
+			if len(body.EventTypes) != 1 || body.EventTypes[0] != api.WebhookEventTypesItem_fault {
+				t.Errorf("event_types = %v", body.EventTypes)
+			}
+			writeJSON(w, http.StatusOK, subscription)
+		case r.Method == http.MethodDelete && r.URL.Path == base+"/"+subscriptionID:
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+			writeProblem(w, http.StatusNotFound, testProblemJSON)
+		}
+	}))
+
+	ctx := context.Background()
+	ws := client.Workspace("acme")
+	listenerID := uuid.MustParse(testListenerID)
+	subscriptions, err := admin.Collect(ws.WebhookSubscriptions.List(ctx, listenerID, admin.ListWebhookSubscriptionsOptions{}))
+	if err != nil {
+		t.Fatalf("List() error: %v", err)
+	}
+	if len(subscriptions) != 1 || subscriptions[0].ID.String() != subscriptionID {
+		t.Errorf("subscriptions = %+v", subscriptions)
+	}
+	if _, err := ws.WebhookSubscriptions.Create(ctx, listenerID, admin.CreateWebhookSubscriptionRequest{
+		WebhookEndpointID: uuid.MustParse(endpointID),
+		EventTypes:        admin.WebhookEventTypes{api.WebhookEventTypesItem_},
+	}); err != nil {
+		t.Fatalf("Create() error: %v", err)
+	}
+	if _, err := ws.WebhookSubscriptions.Replace(ctx, listenerID, uuid.MustParse(subscriptionID), admin.ReplaceWebhookSubscriptionRequest{
+		EventTypes: admin.WebhookEventTypes{api.WebhookEventTypesItem_fault},
+	}); err != nil {
+		t.Fatalf("Replace() error: %v", err)
+	}
+	if !replaced.Load() {
+		t.Error("replace request not sent")
+	}
+	if err := ws.WebhookSubscriptions.Delete(ctx, listenerID, uuid.MustParse(subscriptionID)); err != nil {
+		t.Fatalf("Delete() error: %v", err)
 	}
 }

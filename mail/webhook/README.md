@@ -1,19 +1,21 @@
 # Corbie Endpoint Verification SDK
 
-Verify signed Corbie endpoint calls made by routing scripts.
+Verify signed Corbie endpoint calls made by routing scripts and notification
+webhook deliveries.
 
-Routing scripts call tenant-registered endpoints with `corbie.http`, and Corbie
-signs every call with the endpoint's signing secret. The script decides the
-request body, so verification stops at the signature: parse the body your
-endpoint defines.
+Routing scripts call tenant-registered endpoints with `corbie.http`, and
+listener webhook subscriptions POST client notification events to endpoints.
+Corbie signs every call with the endpoint's signing secret. A `corbie.http` body
+is defined by the script; a notification delivery body is a client notification
+event.
 
 ## Install
 
 ```sh
-go get github.com/synqronlabs/corbie-go/mail/webhook
+go get github.com/synqronlabs/corbie-go/v2/mail/webhook
 ```
 
-Requires Go 1.26.4 or later (see `go.mod`).
+Requires Go 1.27.0 or later (see `go.mod`).
 
 ## Quick start
 
@@ -26,7 +28,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/synqronlabs/corbie-go/mail/webhook"
+	"github.com/synqronlabs/corbie-go/v2/mail/webhook"
 )
 
 func main() {
@@ -72,9 +74,54 @@ header instead of Corbie's signature. Those calls carry no `X-Corbie-*`
 headers, so this package does not verify them; validate the credential your
 endpoint expects instead.
 
-An endpoint only receives the `corbie.http` calls a routing script makes.
-Accepted messages, delivery attempts, and sampled routing-script faults arrive
-on the client notification stream in [`mail/notify`](../notify/README.md).
+An endpoint receives the `corbie.http` calls a routing script makes, and when a
+webhook subscription is configured, the listener's notification events:
+accepted messages, delivery attempts, and sampled routing-script faults. The
+same events are available on the pull stream in [`mail/notify`](../notify/README.md).
+
+### Notification webhook deliveries
+
+A webhook subscription delivery is a `POST` whose body is the event JSON and
+whose `X-Corbie-Event` header names the event type (`accepted`, `attempt`, or
+`fault`). The signature scheme is identical. Use `VerifyEvent` to verify and
+decode it into a `notify.Event`:
+
+```go
+verifier, err := webhook.NewVerifier(webhook.WithSecret(signingSecret))
+if err != nil {
+	log.Fatal(err)
+}
+
+http.HandleFunc("POST /corbie/events", func(w http.ResponseWriter, r *http.Request) {
+	event, err := verifier.VerifyEvent(r)
+	if err != nil {
+		status := http.StatusBadRequest
+		switch {
+		case errors.Is(err, webhook.ErrInvalidSignature):
+			status = http.StatusUnauthorized
+		case errors.Is(err, webhook.ErrBodyTooLarge):
+			status = http.StatusRequestEntityTooLarge
+		}
+		http.Error(w, "invalid request", status)
+		return
+	}
+	switch {
+	case event.Accepted != nil:
+		log.Printf("accepted %s", event.Accepted.TaskID)
+	case event.Attempt != nil:
+		log.Printf("attempt %s: %s", event.Attempt.TaskID, event.Attempt.Status)
+	case event.Fault != nil:
+		log.Printf("script fault %s", event.Fault.Fault.Message)
+	}
+	w.WriteHeader(http.StatusNoContent)
+})
+```
+
+The `X-Corbie-Webhook-ID` header identifies the event and is the same on every
+retry, so it can be used to drop duplicates. Event types you do not recognize
+should be ignored. Return any `2xx` status to acknowledge a delivery; anything
+else is retried by Corbie. An endpoint with a stored credential receives its
+credential header instead of the signature and `X-Corbie-*` headers.
 
 ## Verification
 
@@ -104,6 +151,7 @@ newlines (`\n`):
 | `X-Corbie-Signature-Kid` | Signing key ID. |
 | `X-Corbie-Listener` | The listener whose script made the call. Not signed. |
 | `X-Corbie-Revision` | The script revision that made the call. Not signed. |
+| `X-Corbie-Event` | Notification webhook deliveries only: `accepted`, `attempt`, or `fault`. Not signed. |
 
 The timestamp is checked against the current time with a 5-minute tolerance by
 default. Disable the check with `WithTolerance(0)`. Sign the raw bytes exactly

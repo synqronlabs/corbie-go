@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 // ProblemError is one actionable validation issue from an RFC 9457 problem

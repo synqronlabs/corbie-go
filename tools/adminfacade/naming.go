@@ -148,6 +148,7 @@ var tagServices = map[string]serviceDef{
 	"Storage Integrations":      {Key: "storageIntegrations", Field: "StorageIntegrations", Type: "StorageIntegrationsService"},
 	"Suppressions":              {Key: "suppressions", Field: "Suppressions", Type: "SuppressionsService"},
 	"Webhook Endpoints":         {Key: "webhookEndpoints", Field: "WebhookEndpoints", Type: "WebhookEndpointsService"},
+	"Webhook Subscriptions":     {Key: "webhookSubscriptions", Field: "WebhookSubscriptions", Type: "WebhookSubscriptionsService"},
 }
 
 // serviceOverrides maps an operation ID to a service when the OpenAPI tag is
@@ -319,6 +320,8 @@ func familyTokens(service serviceDef) map[string]bool {
 		tokens["Suppression"] = true
 	case "WebhookEndpoints":
 		tokens["Endpoint"] = true
+	case "WebhookSubscriptions":
+		tokens["Subscription"] = true
 	}
 	return tokens
 }

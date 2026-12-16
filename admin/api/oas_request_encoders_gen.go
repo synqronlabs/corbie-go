@@ -234,6 +234,20 @@ func encodeCreateWebhookEndpointRequest(
 	return nil
 }
 
+func encodeCreateWebhookSubscriptionRequest(
+	req *CreateWebhookSubscriptionRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodePutListenerMTARateLimitOverrideRequest(
 	req *MTARateLimitPolicy,
 	r *http.Request,
@@ -292,6 +306,20 @@ func encodeReplaceMemberRequest(
 
 func encodeReplaceSendingDomainPolicyRequest(
 	req *ReplaceSendingDomainPolicyRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeReplaceWebhookSubscriptionRequest(
+	req *ReplaceWebhookSubscriptionRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

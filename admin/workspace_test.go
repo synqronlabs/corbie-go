@@ -13,8 +13,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/synqronlabs/corbie-go/admin"
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 const (
@@ -30,6 +30,8 @@ const testDomainJSON = `{
 	"verification_token": "verify-token",
 	"sending_enabled": true,
 	"dkim_active_selector": "selector1",
+	"dkim_rotated_at": "2026-12-01T00:00:00Z",
+	"dkim_rotation_requested_at": null,
 	"spf_verified": true,
 	"dkim_verified": true,
 	"dmarc_verified": true,
@@ -51,7 +53,7 @@ const testListenerJSON = `{
 
 const testNotificationJSON = `{
 	"enabled": true,
-	"subject": "mxr.notify.` + testListenerID + `",
+	"subject": "tenant.` + testTenantID + `.listener.` + testListenerID + `.events.>",
 	"consumer": "listener-` + testListenerID + `"
 }`
 
@@ -60,8 +62,7 @@ const testGrantJSON = `{
 	"listener_display_name": "Outbound",
 	"listener_type": "submission",
 	"stream_type": "transactional",
-	"domain_status": "verified",
-	"subdomain_scope": "exact"
+	"domain_status": "verified"
 }`
 
 func newTestClient(t *testing.T, handler http.Handler) *admin.Client {
@@ -387,12 +388,13 @@ func TestDomainsCreateDMARCReportAddress(t *testing.T) {
 
 func TestDomainsReplaceSendsNullAndValue(t *testing.T) {
 	tests := []struct {
-		name  string
-		value *string
-		want  any
+		name    string
+		input   admin.ReplaceDomainInput
+		want    any
+		enabled bool
 	}{
-		{name: "clear", value: nil, want: nil},
-		{name: "set", value: stringPtr("dmarc@example.com"), want: "dmarc@example.com"},
+		{name: "clear", input: admin.ReplaceDomainInput{SendingEnabled: true}, want: nil, enabled: true},
+		{name: "set", input: admin.ReplaceDomainInput{DMARCReportAddress: stringPtr("dmarc@example.com"), SendingEnabled: false}, want: "dmarc@example.com", enabled: false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -414,10 +416,13 @@ func TestDomainsReplaceSendsNullAndValue(t *testing.T) {
 				if value != tt.want {
 					t.Errorf("dmarc_report_address = %#v, want %#v", value, tt.want)
 				}
+				if got := body["sending_enabled"]; got != tt.enabled {
+					t.Errorf("sending_enabled = %#v, want %#v", got, tt.enabled)
+				}
 				writeJSON(w, http.StatusOK, testDomainJSON)
 			}))
 			domainID := uuid.MustParse(testDomainID)
-			domain, err := client.Workspace("acme").Domains.Replace(context.Background(), domainID, tt.value)
+			domain, err := client.Workspace("acme").Domains.Replace(context.Background(), domainID, tt.input)
 			if err != nil {
 				t.Fatalf("Replace() error: %v", err)
 			}
@@ -425,6 +430,25 @@ func TestDomainsReplaceSendsNullAndValue(t *testing.T) {
 				t.Errorf("domain ID = %q, want %q", got, want)
 			}
 		})
+	}
+}
+
+func TestDomainsRotateDKIMKey(t *testing.T) {
+	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got, want := r.Method, http.MethodPost; got != want {
+			t.Errorf("method = %q, want %q", got, want)
+		}
+		if got, want := r.URL.Path, "/v1/tenants/acme/domains/"+testDomainID+"/dkim-rotation"; got != want {
+			t.Errorf("path = %q, want %q", got, want)
+		}
+		writeJSON(w, http.StatusAccepted, testDomainJSON)
+	}))
+	domain, err := client.Workspace("acme").Domains.RotateDKIMKey(context.Background(), uuid.MustParse(testDomainID))
+	if err != nil {
+		t.Fatalf("RotateDKIMKey() error: %v", err)
+	}
+	if got, want := domain.ID.String(), testDomainID; got != want {
+		t.Errorf("domain ID = %q, want %q", got, want)
 	}
 }
 

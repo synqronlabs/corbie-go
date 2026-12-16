@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 func TestFacadeCoversEveryGeneratedOperation(t *testing.T) {

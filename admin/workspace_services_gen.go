@@ -54,6 +54,8 @@ type WorkspaceServices struct {
 	Tenant *TenantService
 	// WebhookEndpoints provides access to the Webhook Endpoints resource family.
 	WebhookEndpoints *WebhookEndpointsService
+	// WebhookSubscriptions provides access to the Webhook Subscriptions resource family.
+	WebhookSubscriptions *WebhookSubscriptionsService
 }
 
 // newWorkspaceServices constructs the service set for a workspace.
@@ -83,5 +85,6 @@ func newWorkspaceServices(client *Client, slug string) *WorkspaceServices {
 		Suppressions:            &SuppressionsService{client: client, slug: slug},
 		Tenant:                  &TenantService{client: client, slug: slug},
 		WebhookEndpoints:        &WebhookEndpointsService{client: client, slug: slug},
+		WebhookSubscriptions:    &WebhookSubscriptionsService{client: client, slug: slug},
 	}
 }

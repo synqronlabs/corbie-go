@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/synqronlabs/corbie-go/admin"
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 const testProblemJSON = `{

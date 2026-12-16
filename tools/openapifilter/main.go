@@ -1,11 +1,12 @@
 // Command openapifilter writes a tenant-only copy of the Corbie control-plane
 // v1 contract for SDK generation.
 //
-// The authoritative contract is proprietary and is copied into the local
-// working tree for development only. The public admin SDK must not expose
-// platform-administrator, account self-service, billing, or signup operations,
-// so this tool derives a reduced contract that contains only tenant-bound
-// operations.
+// The authoritative contract is published in the open-source Corbie repository
+// at https://github.com/synqronlabs/corbie/tree/main/openapi and is copied into
+// the local working tree for development only. The public admin SDK must not
+// expose platform-administrator, account self-service, billing, or signup
+// operations, so this tool derives a reduced contract that contains only
+// tenant-bound operations.
 //
 // A path item is kept when at least one of its operations declares
 // x-tenant-bound: true. The authoritative contract does not mix tenant-bound

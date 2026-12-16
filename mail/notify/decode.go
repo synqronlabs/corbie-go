@@ -7,10 +7,27 @@ import (
 	"strings"
 )
 
+// DecodeEvent decodes one notification event from its kind and raw JSON body.
+//
+// kind is the event type, such as "accepted", "attempt", or "fault", as
+// carried by the webhook X-Corbie-Event header or the final token of the
+// notification subject. When kind is empty or not recognized, the body is
+// probed for its shape.
+func DecodeEvent(kind string, body []byte) (Event, error) {
+	kind = strings.TrimSpace(kind)
+	return decodeKind(kind, kind, body)
+}
+
 // decodeEvent decodes one notification body. The event kind is the final token
 // of the subject; when it is not recognized, the body is probed instead.
 func decodeEvent(subject string, body []byte) (Event, error) {
-	switch kind := subjectKind(subject); kind {
+	return decodeKind(subjectKind(subject), subject, body)
+}
+
+// decodeKind decodes body using kind, falling back to probing when kind is not
+// recognized. subject identifies the event in decode errors.
+func decodeKind(kind, subject string, body []byte) (Event, error) {
+	switch kind {
 	case string(KindAccepted):
 		return decodeAccepted(subject, body)
 	case string(KindAttempt):

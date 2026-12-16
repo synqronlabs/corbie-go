@@ -9,16 +9,18 @@ import (
 // Result describes the outcome of a successful submission.
 type Result struct {
 	// MessageRef is the Corbie message reference assigned to the submission,
-	// as returned in the server's final "message_ref=<uuid>" reply. It is
-	// empty when the server did not report one. It is stable across retries
-	// that reuse the same Message-ID.
+	// as returned in the server's final "message_ref=<uuid>" reply (or the
+	// HTTPS submission response). It is empty when the server did not report
+	// one. It is stable across retries that reuse the same Message-ID.
 	MessageRef string
-	// Code and Message are the final SMTP reply. Message is intended for
-	// humans and is not stable.
+	// Code and Message are the final SMTP reply for SMTP submission, or the
+	// HTTP status for HTTPS submission. Message is intended for humans and is
+	// not stable.
 	Code    int
 	Message string
 	// Recipients reports per-recipient acceptance. It is populated when the
-	// server returned individual RCPT responses.
+	// server returned individual RCPT responses over SMTP. HTTPS submission
+	// does not return per-recipient detail.
 	Recipients []RecipientResult
 }
 

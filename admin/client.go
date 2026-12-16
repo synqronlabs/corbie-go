@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 // DefaultBaseURL is the Corbie control-plane API base URL.

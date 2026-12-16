@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/synqronlabs/corbie-go/v2/mail/notify"
 )
 
 // Request signature headers. HTTP header names are case-insensitive; these
@@ -33,7 +35,22 @@ const (
 	// HeaderRevision carries the script revision that made the call. It is not
 	// part of the signed canonical request.
 	HeaderRevision = "X-Corbie-Revision"
+	// HeaderEvent carries the notification event type on a webhook subscription
+	// delivery: accepted, attempt, or fault. It is not part of the signed
+	// canonical request.
+	HeaderEvent = "X-Corbie-Event"
 )
+
+// Event is an alias for [notify.Event], the decoded notification event carried
+// by a webhook subscription delivery.
+type Event = notify.Event
+
+// DecodeEvent decodes a notification webhook delivery body. kind is the value
+// of [HeaderEvent]; when it is omitted or not recognized, the body is probed
+// for its shape.
+func DecodeEvent(kind string, body []byte) (Event, error) {
+	return notify.DecodeEvent(kind, body)
+}
 
 // ErrInvalidSignature reports that a request's signature did not match.
 var ErrInvalidSignature = errors.New("webhook: invalid signature")
@@ -155,6 +172,34 @@ func (v *Verifier) Verify(r *http.Request) error {
 		return err
 	}
 	return v.verify(r, body)
+}
+
+// VerifyEvent verifies a webhook subscription delivery and decodes its
+// notification event.
+//
+// It is intended for endpoints subscribed to a listener's client notification
+// events: the event type comes from [HeaderEvent] and the body is the same JSON
+// payload a worker receives from the notification stream. The signature is
+// checked exactly as in [Verifier.Verify], and the body is restored on the
+// request for inspection.
+func (v *Verifier) VerifyEvent(r *http.Request) (Event, error) {
+	body, err := v.readBody(r)
+	if err != nil {
+		return Event{}, err
+	}
+	if err := v.verify(r, body); err != nil {
+		return Event{}, err
+	}
+	kind := strings.TrimSpace(r.Header.Get(HeaderEvent))
+	if kind == "" {
+		return Event{}, errors.New("webhook: missing event header")
+	}
+	return notify.DecodeEvent(kind, body)
+}
+
+// VerifyNotification is an alias for [Verifier.VerifyEvent].
+func (v *Verifier) VerifyNotification(r *http.Request) (Event, error) {
+	return v.VerifyEvent(r)
 }
 
 // readBody reads and restores the request body, enforcing the configured size

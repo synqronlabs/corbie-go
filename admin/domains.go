@@ -2,11 +2,12 @@ package admin
 
 import (
 	"context"
+	"errors"
 	"iter"
 
 	"github.com/google/uuid"
 
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 // ListDomainsOptions filters and paginates [DomainsService.List].
@@ -163,21 +164,110 @@ func (s *DomainsService) Create(ctx context.Context, input CreateDomainInput) (*
 	return domainResult(res, err)
 }
 
-// Replace replaces the writable configuration of a domain.
+// ReplaceDomainInput describes the writable configuration of a domain.
 //
-// The v1 contract currently exposes only the DMARC report address as writable
-// domain configuration. A nil dmarcReportAddress clears the stored address. Use
-// a pointer to an empty string only when the control plane should store an
-// empty value. Use the embedded generated client for fields added to the
-// contract before this facade is updated.
-func (s *DomainsService) Replace(ctx context.Context, domainID uuid.UUID, dmarcReportAddress *string) (*api.Domain, error) {
+// A nil DMARCReportAddress clears the stored report address. SendingEnabled
+// switches outbound sending on or off without deleting the domain, its inbound
+// route, or its sending-domain-policy grants. When sending is switched off,
+// DMARCReportAddress must be nil.
+type ReplaceDomainInput struct {
+	// DMARCReportAddress optionally receives DMARC aggregate reports.
+	DMARCReportAddress *string
+	// SendingEnabled switches outbound sending on or off.
+	SendingEnabled bool
+}
+
+// request converts the input to the generated request model.
+func (in ReplaceDomainInput) request() api.ReplaceDomainRequest {
 	var request api.ReplaceDomainRequest
-	if dmarcReportAddress == nil {
+	request.SendingEnabled = in.SendingEnabled
+	if in.DMARCReportAddress == nil {
 		request.DmarcReportAddress.SetToNull()
 	} else {
-		request.DmarcReportAddress.SetTo(*dmarcReportAddress)
+		request.DmarcReportAddress.SetTo(*in.DMARCReportAddress)
+	}
+	return request
+}
+
+// Replace replaces the writable configuration of a domain: its DMARC report
+// address and whether outbound sending is enabled.
+//
+// Switching sending off queues removal of the platform's sending records and
+// DKIM keys while keeping the domain, its inbound route, and its
+// sending-domain-policy grants. Switching it on again generates new DKIM keys
+// and publishes the records as [DomainsService.Create] does.
+//
+// For convenience, Replace also accepts the legacy dmarcReportAddress form
+// (either a *string or nil, optionally followed by sendingEnabled) and a raw
+// [api.ReplaceDomainRequest]. Prefer [ReplaceDomainInput] in new code.
+func (s *DomainsService) Replace(ctx context.Context, domainID uuid.UUID, args ...any) (*api.Domain, error) {
+	request, err := replaceDomainRequest(args)
+	if err != nil {
+		return nil, err
 	}
 	res, err := s.client.ReplaceDomain(ctx, &request, api.ReplaceDomainParams{
+		Slug:     api.TenantSlug(s.slug),
+		DomainID: domainID,
+	})
+	return domainResult(res, err)
+}
+
+// replaceDomainRequest normalizes the supported Replace argument forms.
+func replaceDomainRequest(args []any) (api.ReplaceDomainRequest, error) {
+	switch len(args) {
+	case 0:
+		return api.ReplaceDomainRequest{}, errors.New("admin: replace domain requires an input")
+	case 1:
+		switch value := args[0].(type) {
+		case ReplaceDomainInput:
+			return value.request(), nil
+		case *ReplaceDomainInput:
+			if value == nil {
+				return api.ReplaceDomainRequest{}, errors.New("admin: replace domain input is nil")
+			}
+			return value.request(), nil
+		case api.ReplaceDomainRequest:
+			return value, nil
+		case *api.ReplaceDomainRequest:
+			if value == nil {
+				return api.ReplaceDomainRequest{}, errors.New("admin: replace domain request is nil")
+			}
+			return *value, nil
+		case *string:
+			return ReplaceDomainInput{DMARCReportAddress: value, SendingEnabled: true}.request(), nil
+		case string:
+			address := value
+			return ReplaceDomainInput{DMARCReportAddress: &address, SendingEnabled: true}.request(), nil
+		default:
+			if args[0] == nil {
+				return ReplaceDomainInput{DMARCReportAddress: nil, SendingEnabled: true}.request(), nil
+			}
+		}
+	case 2:
+		var address *string
+		switch value := args[0].(type) {
+		case *string:
+			address = value
+		case string:
+			address = &value
+		case nil:
+		default:
+			return api.ReplaceDomainRequest{}, errors.New("admin: replace domain report address must be a *string")
+		}
+		sendingEnabled, ok := args[1].(bool)
+		if !ok {
+			return api.ReplaceDomainRequest{}, errors.New("admin: replace domain sending_enabled must be a bool")
+		}
+		return ReplaceDomainInput{DMARCReportAddress: address, SendingEnabled: sendingEnabled}.request(), nil
+	}
+	return api.ReplaceDomainRequest{}, errors.New("admin: replace domain received too many arguments")
+}
+
+// RotateDKIMKey asks Corbie to rotate a verified sending domain's DKIM key ahead
+// of its scheduled rotation. The returned domain reports the scheduled rotation
+// timestamp until the rotation completes.
+func (s *DomainsService) RotateDKIMKey(ctx context.Context, domainID uuid.UUID) (*api.Domain, error) {
+	res, err := s.client.RotateDomainDKIMKey(ctx, api.RotateDomainDKIMKeyParams{
 		Slug:     api.TenantSlug(s.slug),
 		DomainID: domainID,
 	})

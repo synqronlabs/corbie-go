@@ -64,7 +64,8 @@ type Invoker interface {
 	// CreateDomain invokes createDomain operation.
 	//
 	// Creates and provisions a new sending domain, or enables outbound sending on an existing inbound-only
-	// domain owned by the tenant.
+	// domain owned by the tenant. Enabling it is refused with 409 sending_cleanup_pending while the
+	// removal queued by switching the domain's sending off with replaceDomain has not run yet.
 	//
 	// POST /v1/tenants/{slug}/domains
 	CreateDomain(ctx context.Context, request *CreateDomainRequest, params CreateDomainParams) (CreateDomainRes, error)
@@ -143,6 +144,16 @@ type Invoker interface {
 	//
 	// POST /v1/tenants/{slug}/webhook-endpoints
 	CreateWebhookEndpoint(ctx context.Context, request *CreateWebhookEndpointRequest, params CreateWebhookEndpointParams) (CreateWebhookEndpointRes, error)
+	// CreateWebhookSubscription invokes createWebhookSubscription operation.
+	//
+	// Delivers the listener's client notification events of the chosen types to one of the workspace's
+	// active webhook endpoints, from the moment the subscription is created. A listener can have several
+	// subscriptions, each to a different endpoint, so tools that register webhooks for themselves do not
+	// overwrite each other. An endpoint with a subscription cannot be deactivated or deleted. Events are
+	// published while the listener's notifications are enabled or it has at least one subscription.
+	//
+	// POST /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions
+	CreateWebhookSubscription(ctx context.Context, request *CreateWebhookSubscriptionRequest, params CreateWebhookSubscriptionParams) (CreateWebhookSubscriptionRes, error)
 	// DeleteAutoReplyTemplate invokes deleteAutoReplyTemplate operation.
 	//
 	// Delete an auto-reply template.
@@ -198,7 +209,8 @@ type Invoker interface {
 	DeleteMember(ctx context.Context, params DeleteMemberParams) (DeleteMemberRes, error)
 	// DeleteRecipientSet invokes deleteRecipientSet operation.
 	//
-	// Delete a recipient set and its members.
+	// Refused with 409 `recipient_set_referenced` while a published routing script declares the set.
+	// Removing every member of a declared set is allowed; the script then sees no members.
 	//
 	// DELETE /v1/tenants/{slug}/recipient-sets/{set_ref}
 	DeleteRecipientSet(ctx context.Context, params DeleteRecipientSetParams) (DeleteRecipientSetRes, error)
@@ -246,11 +258,17 @@ type Invoker interface {
 	DeleteWebhookEndpoint(ctx context.Context, params DeleteWebhookEndpointParams) (DeleteWebhookEndpointRes, error)
 	// DeleteWebhookEndpointCredential invokes deleteWebhookEndpointCredential operation.
 	//
-	// Removes the stored credential, so mx.http calls are signed with the endpoint's signing secret again.
-	// Idempotent.
+	// Removes the stored credential, so corbie.http calls are signed with the endpoint's signing secret
+	// again. Idempotent.
 	//
 	// DELETE /v1/tenants/{slug}/webhook-endpoints/{endpoint_id}/credential
 	DeleteWebhookEndpointCredential(ctx context.Context, params DeleteWebhookEndpointCredentialParams) (DeleteWebhookEndpointCredentialRes, error)
+	// DeleteWebhookSubscription invokes deleteWebhookSubscription operation.
+	//
+	// Stops delivery to the endpoint. Events not yet delivered are dropped.
+	//
+	// DELETE /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions/{subscription_id}
+	DeleteWebhookSubscription(ctx context.Context, params DeleteWebhookSubscriptionParams) (DeleteWebhookSubscriptionRes, error)
 	// ExportListenerScript invokes exportListenerScript operation.
 	//
 	// Renders the currently published revision's source and manifest.
@@ -517,6 +535,12 @@ type Invoker interface {
 	//
 	// GET /v1/tenants/{slug}/webhook-endpoints/ref/{webhook_ref}
 	GetWebhookEndpointByRef(ctx context.Context, params GetWebhookEndpointByRefParams) (GetWebhookEndpointByRefRes, error)
+	// GetWebhookSubscription invokes getWebhookSubscription operation.
+	//
+	// Get a webhook subscription.
+	//
+	// GET /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions/{subscription_id}
+	GetWebhookSubscription(ctx context.Context, params GetWebhookSubscriptionParams) (GetWebhookSubscriptionRes, error)
 	// ListAPITokens invokes listAPITokens operation.
 	//
 	// List API tokens.
@@ -649,6 +673,12 @@ type Invoker interface {
 	//
 	// GET /v1/tenants/{slug}/webhook-endpoints
 	ListWebhookEndpoints(ctx context.Context, params ListWebhookEndpointsParams) (ListWebhookEndpointsRes, error)
+	// ListWebhookSubscriptions invokes listWebhookSubscriptions operation.
+	//
+	// List a listener's webhook subscriptions.
+	//
+	// GET /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions
+	ListWebhookSubscriptions(ctx context.Context, params ListWebhookSubscriptionsParams) (ListWebhookSubscriptionsRes, error)
 	// PublishListenerScriptRevision invokes publishListenerScriptRevision operation.
 	//
 	// Makes a publishable draft live by moving the listener's active pointer. Dependencies are re-resolved
@@ -671,7 +701,14 @@ type Invoker interface {
 	PutTenantMTARateLimitOverride(ctx context.Context, request *MTARateLimitPolicy, params PutTenantMTARateLimitOverrideParams) (PutTenantMTARateLimitOverrideRes, error)
 	// ReplaceDomain invokes replaceDomain operation.
 	//
-	// Replaces the nullable DMARC report address and queues verification. DNS-owned state is read-only.
+	// Replaces the nullable DMARC report address and whether the domain sends, and queues verification.
+	// DNS-owned state is read-only. Switching sending off removes only what createDomain added for
+	// sending: the domain, its inbound route, and its sending-domain-policy grants stay, and the grants
+	// apply again once sending is switched back on. Switching it on is refused with 409
+	// sending_cleanup_pending until the removal queued by switching it off has run; it can be retried.
+	// Switching it off waits for DNS publishing or a DKIM rotation already writing the domain's records,
+	// and submission may accept mail from the domain for up to two minutes afterwards while its servers'
+	// caches expire. A workspace on hold answers 423 and a closed workspace 409, before anything changes.
 	//
 	// PUT /v1/tenants/{slug}/domains/{domain_id}
 	ReplaceDomain(ctx context.Context, request *ReplaceDomainRequest, params ReplaceDomainParams) (ReplaceDomainRes, error)
@@ -683,10 +720,20 @@ type Invoker interface {
 	ReplaceMember(ctx context.Context, request *ReplaceMemberRequest, params ReplaceMemberParams) (ReplaceMemberRes, error)
 	// ReplaceSendingDomainPolicy invokes replaceSendingDomainPolicy operation.
 	//
-	// Pending or suspended domains may be configured, but runtime sending requires verified status.
+	// Any of the workspace's domains may be granted, including one with sending switched off and one still
+	// pending or suspended; runtime sending requires the domain to have sending switched on and be
+	// verified.
 	//
 	// PUT /v1/tenants/{slug}/listeners/{listener_id}/sending-domain-policy
 	ReplaceSendingDomainPolicy(ctx context.Context, request *ReplaceSendingDomainPolicyRequest, params ReplaceSendingDomainPolicyParams) (ReplaceSendingDomainPolicyRes, error)
+	// ReplaceWebhookSubscription invokes replaceWebhookSubscription operation.
+	//
+	// Changes which event types the subscription delivers. It takes effect within seconds, and events
+	// already queued for the subscription are delivered or skipped by the new selection. The endpoint
+	// cannot be changed; create a subscription to another endpoint instead.
+	//
+	// PUT /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions/{subscription_id}
+	ReplaceWebhookSubscription(ctx context.Context, request *ReplaceWebhookSubscriptionRequest, params ReplaceWebhookSubscriptionParams) (ReplaceWebhookSubscriptionRes, error)
 	// RevokeAPIToken invokes revokeAPIToken operation.
 	//
 	// Revoke an API token.
@@ -712,6 +759,16 @@ type Invoker interface {
 	//
 	// POST /v1/tenants/{slug}/listeners/{listener_id}/script/rollback
 	RollbackListenerScript(ctx context.Context, request *RollbackListenerScriptRequest, params RollbackListenerScriptParams) (RollbackListenerScriptRes, error)
+	// RotateDomainDKIMKey invokes rotateDomainDKIMKey operation.
+	//
+	// Asks for a rotation of the domain's DKIM key ahead of the scheduled one. Corbie writes a new key to
+	// the standby selector and publishes it, and once DNS serves it, makes the standby the active
+	// selector; the previous key stays published as the new standby. The domain's existing CNAME records
+	// do not change. Refused with 409 unless the domain is verified for sending, has no rotation in
+	// progress, and last rotated at least 7 days ago.
+	//
+	// POST /v1/tenants/{slug}/domains/{domain_id}/dkim-rotation
+	RotateDomainDKIMKey(ctx context.Context, params RotateDomainDKIMKeyParams) (RotateDomainDKIMKeyRes, error)
 	// RotateWebhookEndpointSecret invokes rotateWebhookEndpointSecret operation.
 	//
 	// Replaces the signing key immediately and returns the new secret exactly once.
@@ -757,7 +814,7 @@ type Invoker interface {
 	SetWebhookEndpointActive(ctx context.Context, request *SetIntegrationActiveRequest, params SetWebhookEndpointActiveParams) (SetWebhookEndpointActiveRes, error)
 	// SetWebhookEndpointCredential invokes setWebhookEndpointCredential operation.
 	//
-	// Stores a credential that routing-script mx.http calls to this endpoint send as a header, for a
+	// Stores a credential that routing-script corbie.http calls to this endpoint send as a header, for a
 	// third-party API that authenticates with a key instead of verifying Corbie's signature. The value is
 	// write-only. While a credential is set, calls carry only the script's headers and the credential:
 	// they are not signed and carry no X-Corbie- headers. Replacing the credential takes effect within the
@@ -769,7 +826,7 @@ type Invoker interface {
 	//
 	// Runs the revision in the production sandbox against a synthesized fixture and returns the terminal
 	// outcome, intents, skipped intents, log lines, and host-call trace. No real HTTP request is made:
-	// mx.http answers from the supplied stubs, and recipient sets come from the request. Nothing is
+	// corbie.http answers from the supplied stubs, and recipient sets come from the request. Nothing is
 	// delivered or stored.
 	//
 	// POST /v1/tenants/{slug}/listeners/{listener_id}/script/revisions/{revision}/simulate
@@ -1620,7 +1677,8 @@ func (c *Client) sendCreateAutoReplyTemplate(ctx context.Context, request *Creat
 // CreateDomain invokes createDomain operation.
 //
 // Creates and provisions a new sending domain, or enables outbound sending on an existing inbound-only
-// domain owned by the tenant.
+// domain owned by the tenant. Enabling it is refused with 409 sending_cleanup_pending while the
+// removal queued by switching the domain's sending off with replaceDomain has not run yet.
 //
 // POST /v1/tenants/{slug}/domains
 func (c *Client) CreateDomain(ctx context.Context, request *CreateDomainRequest, params CreateDomainParams) (CreateDomainRes, error) {
@@ -2973,6 +3031,139 @@ func (c *Client) sendCreateWebhookEndpoint(ctx context.Context, request *CreateW
 	return result, nil
 }
 
+// CreateWebhookSubscription invokes createWebhookSubscription operation.
+//
+// Delivers the listener's client notification events of the chosen types to one of the workspace's
+// active webhook endpoints, from the moment the subscription is created. A listener can have several
+// subscriptions, each to a different endpoint, so tools that register webhooks for themselves do not
+// overwrite each other. An endpoint with a subscription cannot be deactivated or deleted. Events are
+// published while the listener's notifications are enabled or it has at least one subscription.
+//
+// POST /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions
+func (c *Client) CreateWebhookSubscription(ctx context.Context, request *CreateWebhookSubscriptionRequest, params CreateWebhookSubscriptionParams) (CreateWebhookSubscriptionRes, error) {
+	res, err := c.sendCreateWebhookSubscription(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCreateWebhookSubscription(ctx context.Context, request *CreateWebhookSubscriptionRequest, params CreateWebhookSubscriptionParams) (res CreateWebhookSubscriptionRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v1/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/webhook-subscriptions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateWebhookSubscriptionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, CreateWebhookSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeCreateWebhookSubscriptionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // DeleteAutoReplyTemplate invokes deleteAutoReplyTemplate operation.
 //
 // Delete an auto-reply template.
@@ -3929,7 +4120,8 @@ func (c *Client) sendDeleteMember(ctx context.Context, params DeleteMemberParams
 
 // DeleteRecipientSet invokes deleteRecipientSet operation.
 //
-// Delete a recipient set and its members.
+// Refused with 409 `recipient_set_referenced` while a published routing script declares the set.
+// Removing every member of a declared set is allowed; the script then sees no members.
 //
 // DELETE /v1/tenants/{slug}/recipient-sets/{set_ref}
 func (c *Client) DeleteRecipientSet(ctx context.Context, params DeleteRecipientSetParams) (DeleteRecipientSetRes, error) {
@@ -4858,8 +5050,8 @@ func (c *Client) sendDeleteWebhookEndpoint(ctx context.Context, params DeleteWeb
 
 // DeleteWebhookEndpointCredential invokes deleteWebhookEndpointCredential operation.
 //
-// Removes the stored credential, so mx.http calls are signed with the endpoint's signing secret again.
-// Idempotent.
+// Removes the stored credential, so corbie.http calls are signed with the endpoint's signing secret
+// again. Idempotent.
 //
 // DELETE /v1/tenants/{slug}/webhook-endpoints/{endpoint_id}/credential
 func (c *Client) DeleteWebhookEndpointCredential(ctx context.Context, params DeleteWebhookEndpointCredentialParams) (DeleteWebhookEndpointCredentialRes, error) {
@@ -4967,6 +5159,141 @@ func (c *Client) sendDeleteWebhookEndpointCredential(ctx context.Context, params
 	}()
 
 	result, err := decodeDeleteWebhookEndpointCredentialResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteWebhookSubscription invokes deleteWebhookSubscription operation.
+//
+// Stops delivery to the endpoint. Events not yet delivered are dropped.
+//
+// DELETE /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions/{subscription_id}
+func (c *Client) DeleteWebhookSubscription(ctx context.Context, params DeleteWebhookSubscriptionParams) (DeleteWebhookSubscriptionRes, error) {
+	res, err := c.sendDeleteWebhookSubscription(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeleteWebhookSubscription(ctx context.Context, params DeleteWebhookSubscriptionParams) (res DeleteWebhookSubscriptionRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/v1/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/webhook-subscriptions/"
+	{
+		// Encode "subscription_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "subscription_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.SubscriptionID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, DeleteWebhookSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeDeleteWebhookSubscriptionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -9325,6 +9652,141 @@ func (c *Client) sendGetWebhookEndpointByRef(ctx context.Context, params GetWebh
 	return result, nil
 }
 
+// GetWebhookSubscription invokes getWebhookSubscription operation.
+//
+// Get a webhook subscription.
+//
+// GET /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions/{subscription_id}
+func (c *Client) GetWebhookSubscription(ctx context.Context, params GetWebhookSubscriptionParams) (GetWebhookSubscriptionRes, error) {
+	res, err := c.sendGetWebhookSubscription(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetWebhookSubscription(ctx context.Context, params GetWebhookSubscriptionParams) (res GetWebhookSubscriptionRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/v1/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/webhook-subscriptions/"
+	{
+		// Encode "subscription_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "subscription_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.SubscriptionID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, GetWebhookSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeGetWebhookSubscriptionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ListAPITokens invokes listAPITokens operation.
 //
 // List API tokens.
@@ -12698,6 +13160,160 @@ func (c *Client) sendListWebhookEndpoints(ctx context.Context, params ListWebhoo
 	return result, nil
 }
 
+// ListWebhookSubscriptions invokes listWebhookSubscriptions operation.
+//
+// List a listener's webhook subscriptions.
+//
+// GET /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions
+func (c *Client) ListWebhookSubscriptions(ctx context.Context, params ListWebhookSubscriptionsParams) (ListWebhookSubscriptionsRes, error) {
+	res, err := c.sendListWebhookSubscriptions(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListWebhookSubscriptions(ctx context.Context, params ListWebhookSubscriptionsParams) (res ListWebhookSubscriptionsRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v1/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/webhook-subscriptions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page_size" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_size",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.IntToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_token" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_token",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageToken.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, ListWebhookSubscriptionsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeListWebhookSubscriptionsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // PublishListenerScriptRevision invokes publishListenerScriptRevision operation.
 //
 // Makes a publishable draft live by moving the listener's active pointer. Dependencies are re-resolved
@@ -13077,7 +13693,14 @@ func (c *Client) sendPutTenantMTARateLimitOverride(ctx context.Context, request 
 
 // ReplaceDomain invokes replaceDomain operation.
 //
-// Replaces the nullable DMARC report address and queues verification. DNS-owned state is read-only.
+// Replaces the nullable DMARC report address and whether the domain sends, and queues verification.
+// DNS-owned state is read-only. Switching sending off removes only what createDomain added for
+// sending: the domain, its inbound route, and its sending-domain-policy grants stay, and the grants
+// apply again once sending is switched back on. Switching it on is refused with 409
+// sending_cleanup_pending until the removal queued by switching it off has run; it can be retried.
+// Switching it off waits for DNS publishing or a DKIM rotation already writing the domain's records,
+// and submission may accept mail from the domain for up to two minutes afterwards while its servers'
+// caches expire. A workspace on hold answers 423 and a closed workspace 409, before anything changes.
 //
 // PUT /v1/tenants/{slug}/domains/{domain_id}
 func (c *Client) ReplaceDomain(ctx context.Context, request *ReplaceDomainRequest, params ReplaceDomainParams) (ReplaceDomainRes, error) {
@@ -13333,7 +13956,9 @@ func (c *Client) sendReplaceMember(ctx context.Context, request *ReplaceMemberRe
 
 // ReplaceSendingDomainPolicy invokes replaceSendingDomainPolicy operation.
 //
-// Pending or suspended domains may be configured, but runtime sending requires verified status.
+// Any of the workspace's domains may be granted, including one with sending switched off and one still
+// pending or suspended; runtime sending requires the domain to have sending switched on and be
+// verified.
 //
 // PUT /v1/tenants/{slug}/listeners/{listener_id}/sending-domain-policy
 func (c *Client) ReplaceSendingDomainPolicy(ctx context.Context, request *ReplaceSendingDomainPolicyRequest, params ReplaceSendingDomainPolicyParams) (ReplaceSendingDomainPolicyRes, error) {
@@ -13453,6 +14078,155 @@ func (c *Client) sendReplaceSendingDomainPolicy(ctx context.Context, request *Re
 	}()
 
 	result, err := decodeReplaceSendingDomainPolicyResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ReplaceWebhookSubscription invokes replaceWebhookSubscription operation.
+//
+// Changes which event types the subscription delivers. It takes effect within seconds, and events
+// already queued for the subscription are delivered or skipped by the new selection. The endpoint
+// cannot be changed; create a subscription to another endpoint instead.
+//
+// PUT /v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions/{subscription_id}
+func (c *Client) ReplaceWebhookSubscription(ctx context.Context, request *ReplaceWebhookSubscriptionRequest, params ReplaceWebhookSubscriptionParams) (ReplaceWebhookSubscriptionRes, error) {
+	res, err := c.sendReplaceWebhookSubscription(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendReplaceWebhookSubscription(ctx context.Context, request *ReplaceWebhookSubscriptionRequest, params ReplaceWebhookSubscriptionParams) (res ReplaceWebhookSubscriptionRes, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/v1/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/listeners/"
+	{
+		// Encode "listener_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "listener_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.ListenerID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/webhook-subscriptions/"
+	{
+		// Encode "subscription_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "subscription_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.SubscriptionID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeReplaceWebhookSubscriptionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, ReplaceWebhookSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeReplaceWebhookSubscriptionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -13931,6 +14705,127 @@ func (c *Client) sendRollbackListenerScript(ctx context.Context, request *Rollba
 	}()
 
 	result, err := decodeRollbackListenerScriptResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// RotateDomainDKIMKey invokes rotateDomainDKIMKey operation.
+//
+// Asks for a rotation of the domain's DKIM key ahead of the scheduled one. Corbie writes a new key to
+// the standby selector and publishes it, and once DNS serves it, makes the standby the active
+// selector; the previous key stays published as the new standby. The domain's existing CNAME records
+// do not change. Refused with 409 unless the domain is verified for sending, has no rotation in
+// progress, and last rotated at least 7 days ago.
+//
+// POST /v1/tenants/{slug}/domains/{domain_id}/dkim-rotation
+func (c *Client) RotateDomainDKIMKey(ctx context.Context, params RotateDomainDKIMKeyParams) (RotateDomainDKIMKeyRes, error) {
+	res, err := c.sendRotateDomainDKIMKey(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendRotateDomainDKIMKey(ctx context.Context, params RotateDomainDKIMKeyParams) (res RotateDomainDKIMKeyRes, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/v1/tenants/"
+	{
+		// Encode "slug" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "slug",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.Slug); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/domains/"
+	{
+		// Encode "domain_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "domain_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.UUIDToString(params.DomainID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/dkim-rotation"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+
+			switch err := c.securityBearerAuth(ctx, RotateDomainDKIMKeyOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeRotateDomainDKIMKeyResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -14830,7 +15725,7 @@ func (c *Client) sendSetWebhookEndpointActive(ctx context.Context, request *SetI
 
 // SetWebhookEndpointCredential invokes setWebhookEndpointCredential operation.
 //
-// Stores a credential that routing-script mx.http calls to this endpoint send as a header, for a
+// Stores a credential that routing-script corbie.http calls to this endpoint send as a header, for a
 // third-party API that authenticates with a key instead of verifying Corbie's signature. The value is
 // write-only. While a credential is set, calls carry only the script's headers and the credential:
 // they are not signed and carry no X-Corbie- headers. Replacing the credential takes effect within the
@@ -14965,7 +15860,7 @@ func (c *Client) sendSetWebhookEndpointCredential(ctx context.Context, request *
 //
 // Runs the revision in the production sandbox against a synthesized fixture and returns the terminal
 // outcome, intents, skipped intents, log lines, and host-call trace. No real HTTP request is made:
-// mx.http answers from the supplied stubs, and recipient sets come from the request. Nothing is
+// corbie.http answers from the supplied stubs, and recipient sets come from the request. Nothing is
 // delivered or stored.
 //
 // POST /v1/tenants/{slug}/listeners/{listener_id}/script/revisions/{revision}/simulate

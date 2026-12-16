@@ -1,8 +1,9 @@
-// Package mail submits email through the Corbie SMTP submission service and
-// provides runtime helpers for the mail-facing Corbie integration surfaces.
+// Package mail submits email through the Corbie submission service over SMTP
+// or HTTPS and provides runtime helpers for the mail-facing Corbie integration
+// surfaces.
 //
 // The package wraps the open-source github.com/synqronlabs/raven SMTP client
-// and message builder behind a small, Corbie-specific API. A minimal
+// and message builder behind a small, Corbie-specific API. A minimal SMTP
 // submission looks like:
 //
 //	client, err := mail.New(
@@ -29,6 +30,12 @@
 // secret. The submission service requires STARTTLS and SMTP AUTH; both are
 // enabled by default.
 //
+// For environments that cannot speak SMTP, [NewHTTP] (or [New] with
+// [WithBaseURL]) submits raw RFC 5322 messages over the HTTPS endpoint at
+// POST /v1/messages with the same credentials and [Message]/[Envelope] types.
+// The HTTP transport supports raw submission only; SMTP-only envelope
+// extensions such as DELIVERBY and REQUIRETLS are rejected.
+//
 // The client does not retry a submission. Corbie de-duplicates submissions
 // best effort against the message's Message-ID, scoped by tenant, listener, and
 // recipient. To make a retry collapse instead of delivering twice, set a stable
@@ -38,17 +45,18 @@
 //
 // Subpackages cover the remaining runtime surfaces:
 //
-//   - github.com/synqronlabs/corbie-go/mail/webhook verifies signed corbie.http
-//     endpoint calls made by routing scripts.
-//   - github.com/synqronlabs/corbie-go/mail/feedback submits recipient
+//   - github.com/synqronlabs/corbie-go/v2/mail/webhook verifies signed corbie.http
+//     endpoint calls made by routing scripts and signed webhook subscription
+//     delivery requests, and decodes notification events from deliveries.
+//   - github.com/synqronlabs/corbie-go/v2/mail/feedback submits recipient
 //     feedback to the Corbie feedback service.
-//   - github.com/synqronlabs/corbie-go/mail/notify consumes client
+//   - github.com/synqronlabs/corbie-go/v2/mail/notify consumes client
 //     notification events over NATS and downloads raw messages referenced by
 //     accepted events.
-//   - github.com/synqronlabs/corbie-go/mail/mime parses inbound RFC 5322
+//   - github.com/synqronlabs/corbie-go/v2/mail/mime parses inbound RFC 5322
 //     messages into headers, addresses, bodies, and attachments.
 //
 // Control-plane administration, including suppression lists, deliverability
 // reporting, and mail analytics, lives in
-// github.com/synqronlabs/corbie-go/admin.
+// github.com/synqronlabs/corbie-go/v2/admin.
 package mail

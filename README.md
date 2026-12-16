@@ -1,6 +1,6 @@
 # Corbie Go SDK
 
-[![GO REFERENCE](https://img.shields.io/badge/GO%20REFERENCE-pkg.go.dev-007ec6?style=for-the-badge)](https://pkg.go.dev/github.com/synqronlabs/corbie-go)
+[![GO REFERENCE](https://img.shields.io/badge/GO%20REFERENCE-pkg.go.dev-007ec6?style=for-the-badge)](https://pkg.go.dev/github.com/synqronlabs/corbie-go/v2)
 [![CI](https://img.shields.io/github/actions/workflow/status/synqronlabs/corbie-go/ci.yml?branch=main&label=CI&style=for-the-badge)](https://github.com/synqronlabs/corbie-go/actions/workflows/ci.yml)
 [![LICENSE](https://img.shields.io/badge/LICENSE-APACHE%202.0-007ec6?style=for-the-badge)](./LICENSE)
 [![GO VERSION](https://img.shields.io/github/go-mod/go-version/synqronlabs/corbie-go?label=GO&color=fe7d37&style=for-the-badge)](https://go.dev)
@@ -10,31 +10,32 @@ covers both sides of an integration:
 
 - **Control plane:** manage members, API tokens, tenants, listeners and
   listener credentials, domains, per-listener Lua routing scripts, webhook
-  endpoints, suppressions, and analytics.
-- **Mail runtime:** submit mail over SMTP, verify signed routing-script
-  endpoint calls, parse inbound messages, send recipient feedback, and consume
-  client notification events over NATS.
+  endpoints and subscriptions, suppressions, and analytics.
+- **Mail runtime:** submit mail over SMTP or HTTPS, verify signed routing-script
+  endpoint calls and notification webhook deliveries, parse inbound messages,
+  send recipient feedback, and consume client notification events over NATS or
+  webhooks.
 
 ## Packages
 
 | Package | Import path | Purpose |
 | --- | --- | --- |
-| `admin` | `github.com/synqronlabs/corbie-go/admin` | Client for the control-plane v1 HTTP API. |
-| `admin/api` | `github.com/synqronlabs/corbie-go/admin/api` | Generated transport for the tenant-bound contract. |
-| `mail` | `github.com/synqronlabs/corbie-go/mail` | SMTP submission. |
-| `mail/webhook` | `github.com/synqronlabs/corbie-go/mail/webhook` | Signed endpoint-call verification for routing scripts. |
-| `mail/feedback` | `github.com/synqronlabs/corbie-go/mail/feedback` | Spam/ham learning and one-click unsubscribe. |
-| `mail/notify` | `github.com/synqronlabs/corbie-go/mail/notify` | Client notification stream over NATS. |
-| `mail/mime` | `github.com/synqronlabs/corbie-go/mail/mime` | Inbound RFC 5322 / MIME parsing. |
+| `admin` | `github.com/synqronlabs/corbie-go/v2/admin` | Client for the control-plane v1 HTTP API. |
+| `admin/api` | `github.com/synqronlabs/corbie-go/v2/admin/api` | Generated transport for the tenant-bound contract. |
+| `mail` | `github.com/synqronlabs/corbie-go/v2/mail` | SMTP and HTTPS submission. |
+| `mail/webhook` | `github.com/synqronlabs/corbie-go/v2/mail/webhook` | Signed endpoint-call and notification webhook verification. |
+| `mail/feedback` | `github.com/synqronlabs/corbie-go/v2/mail/feedback` | Spam/ham learning and one-click unsubscribe. |
+| `mail/notify` | `github.com/synqronlabs/corbie-go/v2/mail/notify` | Client notification stream over NATS. |
+| `mail/mime` | `github.com/synqronlabs/corbie-go/v2/mail/mime` | Inbound RFC 5322 / MIME parsing. |
 
 ## Requirements
 
-Go 1.26.4 or later (see [`go.mod`](./go.mod)).
+Go 1.27.0 or later (see [`go.mod`](./go.mod)).
 
 ## Install
 
 ```sh
-go get github.com/synqronlabs/corbie-go
+go get github.com/synqronlabs/corbie-go/v2
 ```
 
 ## Control plane (`admin`)
@@ -56,7 +57,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/synqronlabs/corbie-go/admin"
+	"github.com/synqronlabs/corbie-go/v2/admin"
 )
 
 client, err := admin.New(admin.WithToken("your-access-token"))
@@ -190,9 +191,10 @@ filters, and listener payload helpers.
 
 ## Mail submission (`mail`)
 
-`mail` submits mail to the Corbie SMTP submission service. It wraps the
-open-source [`github.com/synqronlabs/raven`](https://github.com/synqronlabs/raven)
-client and message builder behind an ergonomic, Corbie-specific API.
+`mail` submits mail to the Corbie submission service over SMTP or HTTPS. It
+wraps the open-source
+[`github.com/synqronlabs/raven`](https://github.com/synqronlabs/raven) client
+and message builder behind an ergonomic, Corbie-specific API.
 
 Authentication uses a submission **credential**: the username (for example
 `crb_tx_ab12cd34ef56`) and the secret shown when it is created. STARTTLS and
@@ -206,7 +208,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/synqronlabs/corbie-go/mail"
+	"github.com/synqronlabs/corbie-go/v2/mail"
 )
 
 client, err := mail.New(
@@ -231,8 +233,19 @@ if err != nil {
 fmt.Println("accepted as", result.MessageRef)
 ```
 
+For environments that can make HTTP requests but cannot speak SMTP, use
+`mail.NewHTTP` (or `mail.New` with `mail.WithBaseURL`) to submit raw RFC 822
+messages to `POST /v1/messages`:
+
+```go
+client, err := mail.NewHTTP(
+	mail.WithBaseURL("https://smtp.corbie.mx"),
+	mail.WithCredentials(username, secret),
+)
+```
+
 See the [`mail` README](./mail/README.md) for message composition, raw sending,
-retry de-duplication, limits, and options.
+HTTPS submission, retry de-duplication, limits, and options.
 
 ## Signed endpoint calls (`mail/webhook`)
 
@@ -247,7 +260,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/synqronlabs/corbie-go/mail/webhook"
+	"github.com/synqronlabs/corbie-go/v2/mail/webhook"
 )
 
 verifier, err := webhook.NewVerifier(webhook.WithSecret(signingSecret))
@@ -300,7 +313,7 @@ HTML bodies, and decoded attachments:
 import (
 	"context"
 
-	"github.com/synqronlabs/corbie-go/mail/mime"
+	"github.com/synqronlabs/corbie-go/v2/mail/mime"
 )
 
 if event.Accepted != nil && event.Accepted.RawEmail.AccessToken != "" {
@@ -339,7 +352,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/synqronlabs/corbie-go/mail/feedback"
+	"github.com/synqronlabs/corbie-go/v2/mail/feedback"
 )
 
 client, err := feedback.New(
@@ -381,7 +394,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/synqronlabs/corbie-go/mail/notify"
+	"github.com/synqronlabs/corbie-go/v2/mail/notify"
 )
 
 client, err := notify.New(
@@ -419,7 +432,9 @@ returns nil and retries it with backoff when the handler returns an error;
 `Client.Events` is an iterator for callers that acknowledge explicitly.
 
 Notifications are off by default and are enabled per listener with the `admin`
-SDK. See the [`notify` README](./mail/notify/README.md) for the event model,
+SDK. The same events can also be received over signed HTTP webhook deliveries
+by creating a listener webhook subscription with `ws.WebhookSubscriptions`.
+See the [`notify` README](./mail/notify/README.md) for the event model,
 retention, and options.
 
 ## Repository layout
@@ -428,8 +443,8 @@ retention, and options.
 admin/                Control-plane SDK
   api/                Generated ogen transport (do not edit)
   *.go                Client, workspace services, errors, retries, pagination
-mail/                 SMTP submission SDK
-  webhook/            Signed endpoint-call verification
+mail/                 SMTP and HTTPS submission SDK
+  webhook/            Signed endpoint-call and notification webhook verification
   feedback/           Spam/ham learning and one-click unsubscribe
   notify/             Client notification stream over NATS
   mime/               Inbound RFC 5322 / MIME parsing
@@ -438,9 +453,10 @@ tools/adminfacade/    Generates the ergonomic workspace service facade
 ```
 
 `admin/api` is generated and must not be edited by hand. The authoritative
-OpenAPI contract is not committed to this repository; copy it from the Corbie
-platform checkout to `openapi/corbie/` and regenerate with
-`go generate ./admin`. See [`admin/doc.go`](./admin/doc.go).
+OpenAPI contract is published in the open-source
+[Corbie repository](https://github.com/synqronlabs/corbie/tree/main/openapi);
+copy it to `openapi/corbie/` and regenerate with `go generate ./admin`. See
+[`admin/doc.go`](./admin/doc.go).
 
 ## Development
 

@@ -1,6 +1,9 @@
 // Package notify consumes Corbie client notification events over NATS.
 //
-// The notification stream is Corbie's only push channel for mail events. When
+// The notification stream is Corbie's pull channel for mail events; the same
+// events can also be delivered over signed HTTP webhooks by configuring a
+// listener webhook subscription and using
+// [github.com/synqronlabs/corbie-go/v2/mail/webhook.Verifier.VerifyEvent]. When
 // notifications are enabled for a listener, Corbie publishes every accepted
 // message, every delivery attempt, and sampled MTA routing-script faults to
 // that listener's durable JetStream consumer. Each event is durable and
@@ -58,7 +61,7 @@
 //
 // The consumer and its subject are managed by the control plane. Read them,
 // including the durable consumer name, with
-// [github.com/synqronlabs/corbie-go/admin.Client.GetListenerNotifications]
+// [github.com/synqronlabs/corbie-go/v2/admin.Client.GetListenerNotifications]
 // and enable them with
-// [github.com/synqronlabs/corbie-go/admin.Client.UpdateListenerNotifications].
+// [github.com/synqronlabs/corbie-go/v2/admin.Client.UpdateListenerNotifications].
 package notify

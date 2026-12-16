@@ -2,7 +2,7 @@
 
 package admin
 
-import "github.com/synqronlabs/corbie-go/admin/api"
+import "github.com/synqronlabs/corbie-go/v2/admin/api"
 
 // APIToken is an alias for [api.APIToken].
 type APIToken = api.APIToken
@@ -69,6 +69,9 @@ type CreateTenantSuppressionRequest = api.CreateTenantSuppressionRequest
 
 // CreateWebhookEndpointRequest is an alias for [api.CreateWebhookEndpointRequest].
 type CreateWebhookEndpointRequest = api.CreateWebhookEndpointRequest
+
+// CreateWebhookSubscriptionRequest is an alias for [api.CreateWebhookSubscriptionRequest].
+type CreateWebhookSubscriptionRequest = api.CreateWebhookSubscriptionRequest
 
 // DNSInstructionRecordType is an alias for [api.DNSInstructionRecordType].
 type DNSInstructionRecordType = api.DNSInstructionRecordType
@@ -274,6 +277,9 @@ type ReplaceMemberRequest = api.ReplaceMemberRequest
 // ReplaceSendingDomainPolicyRequest is an alias for [api.ReplaceSendingDomainPolicyRequest].
 type ReplaceSendingDomainPolicyRequest = api.ReplaceSendingDomainPolicyRequest
 
+// ReplaceWebhookSubscriptionRequest is an alias for [api.ReplaceWebhookSubscriptionRequest].
+type ReplaceWebhookSubscriptionRequest = api.ReplaceWebhookSubscriptionRequest
+
 // RollbackListenerScriptRequest is an alias for [api.RollbackListenerScriptRequest].
 type RollbackListenerScriptRequest = api.RollbackListenerScriptRequest
 
@@ -318,9 +324,6 @@ type ScriptSimulationResult = api.ScriptSimulationResult
 
 // SendingDomainPolicy is an alias for [api.SendingDomainPolicy].
 type SendingDomainPolicy = api.SendingDomainPolicy
-
-// SendingDomainSubdomainScope is an alias for [api.SendingDomainSubdomainScope].
-type SendingDomainSubdomainScope = api.SendingDomainSubdomainScope
 
 // SetAutoReplyTemplateActiveRequest is an alias for [api.SetAutoReplyTemplateActiveRequest].
 type SetAutoReplyTemplateActiveRequest = api.SetAutoReplyTemplateActiveRequest
@@ -408,6 +411,12 @@ type UpdateWebhookEndpointRequest = api.UpdateWebhookEndpointRequest
 
 // WebhookEndpoint is an alias for [api.WebhookEndpoint].
 type WebhookEndpoint = api.WebhookEndpoint
+
+// WebhookEventTypesItem is an alias for [api.WebhookEventTypesItem].
+type WebhookEventTypesItem = api.WebhookEventTypesItem
+
+// WebhookSubscription is an alias for [api.WebhookSubscription].
+type WebhookSubscription = api.WebhookSubscription
 
 const (
 	// AuditLogActorKindHuman is an alias for [api.AuditLogActorKindHuman].
@@ -734,10 +743,6 @@ const (
 	ScriptRevisionStatusPublished = api.ScriptRevisionStatusPublished
 	// ScriptRevisionStatusSuperseded is an alias for [api.ScriptRevisionStatusSuperseded].
 	ScriptRevisionStatusSuperseded = api.ScriptRevisionStatusSuperseded
-	// SendingDomainSubdomainScopeExact is an alias for [api.SendingDomainSubdomainScopeExact].
-	SendingDomainSubdomainScopeExact = api.SendingDomainSubdomainScopeExact
-	// SendingDomainSubdomainScopeIncludeSubdomains is an alias for [api.SendingDomainSubdomainScopeIncludeSubdomains].
-	SendingDomainSubdomainScopeIncludeSubdomains = api.SendingDomainSubdomainScopeIncludeSubdomains
 	// SuppressionReasonBounce is an alias for [api.SuppressionReasonBounce].
 	SuppressionReasonBounce = api.SuppressionReasonBounce
 	// SuppressionReasonUnsubscribe is an alias for [api.SuppressionReasonUnsubscribe].
@@ -770,4 +775,12 @@ const (
 	TenantStatusActive = api.TenantStatusActive
 	// TenantStatusClosed is an alias for [api.TenantStatusClosed].
 	TenantStatusClosed = api.TenantStatusClosed
+	// WebhookEventTypesItem_ is an alias for [api.WebhookEventTypesItem_].
+	WebhookEventTypesItem_ = api.WebhookEventTypesItem_
+	// WebhookEventTypesItem_accepted is an alias for [api.WebhookEventTypesItem_accepted].
+	WebhookEventTypesItem_accepted = api.WebhookEventTypesItem_accepted
+	// WebhookEventTypesItem_attempt is an alias for [api.WebhookEventTypesItem_attempt].
+	WebhookEventTypesItem_attempt = api.WebhookEventTypesItem_attempt
+	// WebhookEventTypesItem_fault is an alias for [api.WebhookEventTypesItem_fault].
+	WebhookEventTypesItem_fault = api.WebhookEventTypesItem_fault
 )

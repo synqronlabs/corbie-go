@@ -14,7 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/synqronlabs/corbie-go/mail/webhook"
+	"github.com/synqronlabs/corbie-go/v2/mail/notify"
+	"github.com/synqronlabs/corbie-go/v2/mail/webhook"
 )
 
 const (
@@ -291,5 +292,43 @@ func TestVerifierUsesRequestTarget(t *testing.T) {
 	}
 	if err := verifier.Verify(req); !errors.Is(err, webhook.ErrInvalidSignature) {
 		t.Fatalf("Verify() error = %v, want ErrInvalidSignature", err)
+	}
+}
+
+func TestVerifierVerifyEvent(t *testing.T) {
+	const body = `{"channel":"smtp","task_id":"task-1","tenant_id":"tenant-1","listener_id":"listener-1","status":"delivered","attempt":1,"occurred_at_utc":1700000000}`
+	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
+	req := signedRequest(t, testSecret, body, timestamp)
+	req.Header.Set(webhook.HeaderEvent, "attempt")
+
+	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
+	if err != nil {
+		t.Fatalf("NewVerifier() error = %v", err)
+	}
+	event, err := verifier.VerifyEvent(req)
+	if err != nil {
+		t.Fatalf("VerifyEvent() error = %v", err)
+	}
+	if event.Kind != notify.KindAttempt || event.Attempt == nil {
+		t.Fatalf("event = %+v, want attempt", event)
+	}
+	if event.Attempt.TaskID != "task-1" || event.Attempt.Status != notify.StatusDelivered {
+		t.Errorf("attempt = %+v", event.Attempt)
+	}
+	if _, err := verifier.VerifyNotification(req); err != nil {
+		t.Fatalf("VerifyNotification() error = %v", err)
+	}
+}
+
+func TestVerifierVerifyEventRequiresEventHeader(t *testing.T) {
+	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
+	req := signedRequest(t, testSecret, testBody, timestamp)
+
+	verifier, err := webhook.NewVerifier(webhook.WithSecret(testSecret))
+	if err != nil {
+		t.Fatalf("NewVerifier() error = %v", err)
+	}
+	if _, err := verifier.VerifyEvent(req); err == nil {
+		t.Fatal("VerifyEvent() error = nil, want missing event header error")
 	}
 }

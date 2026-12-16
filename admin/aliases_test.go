@@ -3,8 +3,8 @@ package admin_test
 import (
 	"testing"
 
-	"github.com/synqronlabs/corbie-go/admin"
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 func acceptAdminDomain(admin.Domain)                               {}

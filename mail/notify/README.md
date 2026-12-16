@@ -4,17 +4,22 @@ A Go client for the Corbie client notification stream. It consumes the durable
 mail events a listener publishes over NATS JetStream, using that listener's own
 credential.
 
-The notification stream is Corbie's only push channel for mail events. An
-accepted message and every delivery attempt arrive here, and a routing script
-that wants to push to its own service calls that service with `corbie.http`.
+The notification stream is Corbie's pull channel for mail events. An accepted
+message and every delivery attempt arrive here, and a routing script that wants
+to push to its own service calls that service with `corbie.http`.
+
+The same events can also be delivered over signed HTTP webhooks by creating a
+listener webhook subscription with the `admin` SDK and verifying deliveries with
+[`mail/webhook`](../webhook/README.md). `notify.DecodeEvent` also decodes an
+event from its kind and raw JSON body.
 
 ## Install
 
 ```sh
-go get github.com/synqronlabs/corbie-go/mail/notify
+go get github.com/synqronlabs/corbie-go/v2/mail/notify
 ```
 
-Requires Go 1.26.4 or later (see `go.mod`).
+Requires Go 1.27.0 or later (see `go.mod`).
 
 ## Before you connect
 

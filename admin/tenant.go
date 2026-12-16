@@ -3,7 +3,7 @@ package admin
 import (
 	"context"
 
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 // TenantService reads the identity and hold state of a tenant.

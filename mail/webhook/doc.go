@@ -1,10 +1,11 @@
 // Package webhook verifies signed Corbie endpoint calls.
 //
-// Routing scripts call tenant-registered endpoints with corbie.http, and Corbie
-// signs each call with the endpoint's HMAC-SHA256 key. The signature covers the
-// request method, public URL, raw body, timestamp, and request ID, and is sent
-// in the X-Corbie-* headers. A receiver verifies the request with a [Verifier]
-// and then parses the payload its endpoint defines:
+// Routing scripts call tenant-registered endpoints with corbie.http, and a
+// listener webhook subscription POSTs client notification events to an
+// endpoint. Corbie signs each call with the endpoint's HMAC-SHA256 key. The
+// signature covers the request method, public URL, raw body, timestamp, and
+// request ID, and is sent in the X-Corbie-* headers. A receiver verifies the
+// request with a [Verifier] and then parses the payload its endpoint defines:
 //
 //	verifier, err := webhook.NewVerifier(webhook.WithSecret(signingSecret))
 //	if err != nil {
@@ -34,16 +35,19 @@
 // secret is rotated. Store it and pass it to [WithSecret]. The secret is used
 // as literal key bytes; do not base64-decode it.
 //
-// The X-Corbie-Listener and X-Corbie-Revision headers identify the script
-// call but are not part of the signed canonical request. Treat them as
-// context, not as an authorization decision.
+// The X-Corbie-Listener and X-Corbie-Revision headers identify the script call
+// but are not part of the signed canonical request. Treat them as context, not
+// as an authorization decision.
+//
+// A webhook subscription delivery carries the event type in [HeaderEvent] and
+// the same notification JSON a worker reads from
+// [github.com/synqronlabs/corbie-go/v2/mail/notify]. Use [Verifier.VerifyEvent] to
+// verify the signature and decode the event:
+//
+//	event, err := verifier.VerifyEvent(r)
 //
 // An endpoint configured with a stored credential is called with that
 // credential header instead of Corbie's signature. Such calls carry no
 // X-Corbie-* headers, so this package does not verify them; authenticate the
 // credential the endpoint expects.
-//
-// Webhook deliveries no longer exist: accepted messages, delivery attempts, and
-// sampled routing-script faults arrive on the client notification stream in
-// package [github.com/synqronlabs/corbie-go/mail/notify].
 package webhook

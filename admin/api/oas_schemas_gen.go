@@ -741,6 +741,7 @@ func (*BadRequestHeaders) createSMTPRelayRes()                        {}
 func (*BadRequestHeaders) createStorageIntegrationRes()               {}
 func (*BadRequestHeaders) createTenantSuppressionRes()                {}
 func (*BadRequestHeaders) createWebhookEndpointRes()                  {}
+func (*BadRequestHeaders) createWebhookSubscriptionRes()              {}
 func (*BadRequestHeaders) deleteAutoReplyTemplateRes()                {}
 func (*BadRequestHeaders) deleteDomainRes()                           {}
 func (*BadRequestHeaders) deleteInboundRouteRes()                     {}
@@ -758,6 +759,7 @@ func (*BadRequestHeaders) deleteTenantMTARateLimitOverrideRes()       {}
 func (*BadRequestHeaders) deleteTenantSuppressionRes()                {}
 func (*BadRequestHeaders) deleteWebhookEndpointCredentialRes()        {}
 func (*BadRequestHeaders) deleteWebhookEndpointRes()                  {}
+func (*BadRequestHeaders) deleteWebhookSubscriptionRes()              {}
 func (*BadRequestHeaders) exportListenerScriptRes()                   {}
 func (*BadRequestHeaders) getAutoReplyTemplateByRefRes()              {}
 func (*BadRequestHeaders) getAutoReplyTemplateContentRes()            {}
@@ -791,6 +793,7 @@ func (*BadRequestHeaders) getTenantRes()                              {}
 func (*BadRequestHeaders) getTenantSuppressionRes()                   {}
 func (*BadRequestHeaders) getWebhookEndpointByRefRes()                {}
 func (*BadRequestHeaders) getWebhookEndpointRes()                     {}
+func (*BadRequestHeaders) getWebhookSubscriptionRes()                 {}
 func (*BadRequestHeaders) listAPITokensRes()                          {}
 func (*BadRequestHeaders) listAuditLogRes()                           {}
 func (*BadRequestHeaders) listAutoReplyTemplatesRes()                 {}
@@ -812,16 +815,19 @@ func (*BadRequestHeaders) listStorageIntegrationsRes()                {}
 func (*BadRequestHeaders) listTenantDedicatedIPPoolsRes()             {}
 func (*BadRequestHeaders) listTenantSuppressionsRes()                 {}
 func (*BadRequestHeaders) listWebhookEndpointsRes()                   {}
+func (*BadRequestHeaders) listWebhookSubscriptionsRes()               {}
 func (*BadRequestHeaders) publishListenerScriptRevisionRes()          {}
 func (*BadRequestHeaders) putListenerMTARateLimitOverrideRes()        {}
 func (*BadRequestHeaders) putTenantMTARateLimitOverrideRes()          {}
 func (*BadRequestHeaders) replaceDomainRes()                          {}
 func (*BadRequestHeaders) replaceMemberRes()                          {}
 func (*BadRequestHeaders) replaceSendingDomainPolicyRes()             {}
+func (*BadRequestHeaders) replaceWebhookSubscriptionRes()             {}
 func (*BadRequestHeaders) revokeAPITokenRes()                         {}
 func (*BadRequestHeaders) revokeConnectedAppRes()                     {}
 func (*BadRequestHeaders) revokeInviteRes()                           {}
 func (*BadRequestHeaders) rollbackListenerScriptRes()                 {}
+func (*BadRequestHeaders) rotateDomainDKIMKeyRes()                    {}
 func (*BadRequestHeaders) rotateWebhookEndpointSecretRes()            {}
 func (*BadRequestHeaders) searchTenantResourcesRes()                  {}
 func (*BadRequestHeaders) sendSMTPForwardDestinationVerificationRes() {}
@@ -912,6 +918,7 @@ func (*ConflictHeaders) createSMTPRelayRes()                        {}
 func (*ConflictHeaders) createStorageIntegrationRes()               {}
 func (*ConflictHeaders) createTenantSuppressionRes()                {}
 func (*ConflictHeaders) createWebhookEndpointRes()                  {}
+func (*ConflictHeaders) createWebhookSubscriptionRes()              {}
 func (*ConflictHeaders) deleteAutoReplyTemplateRes()                {}
 func (*ConflictHeaders) deleteDomainRes()                           {}
 func (*ConflictHeaders) deleteInboundRouteRes()                     {}
@@ -941,6 +948,7 @@ func (*ConflictHeaders) revokeAPITokenRes()                         {}
 func (*ConflictHeaders) revokeConnectedAppRes()                     {}
 func (*ConflictHeaders) revokeInviteRes()                           {}
 func (*ConflictHeaders) rollbackListenerScriptRes()                 {}
+func (*ConflictHeaders) rotateDomainDKIMKeyRes()                    {}
 func (*ConflictHeaders) rotateWebhookEndpointSecretRes()            {}
 func (*ConflictHeaders) sendSMTPForwardDestinationVerificationRes() {}
 func (*ConflictHeaders) setAutoReplyTemplateActiveRes()             {}
@@ -1566,7 +1574,7 @@ func (s *CreateSMTPRelayRequest) SetPassword(val string) {
 
 // Ref: #/CreateScriptRevisionRequest
 type CreateScriptRevisionRequest struct {
-	// Lua 5.4 source defining function handle(mail, mx).
+	// Lua 5.4 source defining function handle(mail, corbie).
 	Source string `json:"source"`
 }
 
@@ -1582,12 +1590,14 @@ func (s *CreateScriptRevisionRequest) SetSource(val string) {
 
 // Ref: #/CreateStorageIntegrationRequest
 type CreateStorageIntegrationRequest struct {
-	StorageRef     string `json:"storage_ref"`
-	DisplayName    string `json:"display_name"`
-	AccessKey      string `json:"access_key"`
-	SecretKey      string `json:"secret_key"`
-	BucketName     string `json:"bucket_name"`
-	Region         string `json:"region"`
+	StorageRef  string `json:"storage_ref"`
+	DisplayName string `json:"display_name"`
+	AccessKey   string `json:"access_key"`
+	SecretKey   string `json:"secret_key"`
+	BucketName  string `json:"bucket_name"`
+	Region      string `json:"region"`
+	// An absolute http or https URL without user information, query, or fragment; empty for the AWS
+	// endpoint of the region.
 	EndpointURL    string `json:"endpoint_url"`
 	ForcePathStyle bool   `json:"force_path_style"`
 }
@@ -1733,6 +1743,33 @@ func (s *CreateWebhookEndpointRequest) SetDisplayName(val string) {
 // SetTargetURL sets the value of TargetURL.
 func (s *CreateWebhookEndpointRequest) SetTargetURL(val string) {
 	s.TargetURL = val
+}
+
+// Ref: #/CreateWebhookSubscriptionRequest
+type CreateWebhookSubscriptionRequest struct {
+	// An active webhook endpoint of the same workspace that this listener has no subscription to yet.
+	WebhookEndpointID uuid.UUID         `json:"webhook_endpoint_id"`
+	EventTypes        WebhookEventTypes `json:"event_types"`
+}
+
+// GetWebhookEndpointID returns the value of WebhookEndpointID.
+func (s *CreateWebhookSubscriptionRequest) GetWebhookEndpointID() uuid.UUID {
+	return s.WebhookEndpointID
+}
+
+// GetEventTypes returns the value of EventTypes.
+func (s *CreateWebhookSubscriptionRequest) GetEventTypes() WebhookEventTypes {
+	return s.EventTypes
+}
+
+// SetWebhookEndpointID sets the value of WebhookEndpointID.
+func (s *CreateWebhookSubscriptionRequest) SetWebhookEndpointID(val uuid.UUID) {
+	s.WebhookEndpointID = val
+}
+
+// SetEventTypes sets the value of EventTypes.
+func (s *CreateWebhookSubscriptionRequest) SetEventTypes(val WebhookEventTypes) {
+	s.EventTypes = val
 }
 
 // Ref: #/DNSInstructionRecord
@@ -2108,16 +2145,38 @@ func (s *DeleteWebhookEndpointNoContent) SetXTraceID(val OptString) {
 
 func (*DeleteWebhookEndpointNoContent) deleteWebhookEndpointRes() {}
 
+// DeleteWebhookSubscriptionNoContent is response for DeleteWebhookSubscription operation.
+type DeleteWebhookSubscriptionNoContent struct {
+	XTraceID OptString
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *DeleteWebhookSubscriptionNoContent) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *DeleteWebhookSubscriptionNoContent) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+func (*DeleteWebhookSubscriptionNoContent) deleteWebhookSubscriptionRes() {}
+
 // Ref: #/Domain
 type Domain struct {
 	ID                uuid.UUID `json:"id"`
 	TenantID          uuid.UUID `json:"tenant_id"`
 	DomainName        string    `json:"domain_name"`
 	VerificationToken string    `json:"verification_token"`
-	// Whether the domain is enabled for outbound sending setup. Inbound routing is configured
-	// independently.
-	SendingEnabled          bool                   `json:"sending_enabled"`
-	DkimActiveSelector      string                 `json:"dkim_active_selector"`
+	// Whether the domain is enabled for outbound sending. createDomain switches it on; replaceDomain
+	// switches it on or off. Inbound routing is configured independently.
+	SendingEnabled     bool   `json:"sending_enabled"`
+	DkimActiveSelector string `json:"dkim_active_selector"`
+	// When the active DKIM selector last changed, or when the domain was onboarded. The scheduled rotation
+	// counts from it.
+	DkimRotatedAt time.Time `json:"dkim_rotated_at"`
+	// When the DKIM rotation in progress was requested; null when none is.
+	DkimRotationRequestedAt NilDateTime            `json:"dkim_rotation_requested_at"`
 	SpfVerified             bool                   `json:"spf_verified"`
 	DkimVerified            bool                   `json:"dkim_verified"`
 	DmarcVerified           bool                   `json:"dmarc_verified"`
@@ -2155,6 +2214,16 @@ func (s *Domain) GetSendingEnabled() bool {
 // GetDkimActiveSelector returns the value of DkimActiveSelector.
 func (s *Domain) GetDkimActiveSelector() string {
 	return s.DkimActiveSelector
+}
+
+// GetDkimRotatedAt returns the value of DkimRotatedAt.
+func (s *Domain) GetDkimRotatedAt() time.Time {
+	return s.DkimRotatedAt
+}
+
+// GetDkimRotationRequestedAt returns the value of DkimRotationRequestedAt.
+func (s *Domain) GetDkimRotationRequestedAt() NilDateTime {
+	return s.DkimRotationRequestedAt
 }
 
 // GetSpfVerified returns the value of SpfVerified.
@@ -2220,6 +2289,16 @@ func (s *Domain) SetSendingEnabled(val bool) {
 // SetDkimActiveSelector sets the value of DkimActiveSelector.
 func (s *Domain) SetDkimActiveSelector(val string) {
 	s.DkimActiveSelector = val
+}
+
+// SetDkimRotatedAt sets the value of DkimRotatedAt.
+func (s *Domain) SetDkimRotatedAt(val time.Time) {
+	s.DkimRotatedAt = val
+}
+
+// SetDkimRotationRequestedAt sets the value of DkimRotationRequestedAt.
+func (s *Domain) SetDkimRotationRequestedAt(val NilDateTime) {
+	s.DkimRotationRequestedAt = val
 }
 
 // SetSpfVerified sets the value of SpfVerified.
@@ -2301,7 +2380,6 @@ type DomainListenerGrant struct {
 	ListenerType        DomainListenerGrantListenerType `json:"listener_type"`
 	StreamType          DomainListenerGrantStreamType   `json:"stream_type"`
 	DomainStatus        DomainStatus                    `json:"domain_status"`
-	SubdomainScope      SendingDomainSubdomainScope     `json:"subdomain_scope"`
 }
 
 // GetListenerID returns the value of ListenerID.
@@ -2329,11 +2407,6 @@ func (s *DomainListenerGrant) GetDomainStatus() DomainStatus {
 	return s.DomainStatus
 }
 
-// GetSubdomainScope returns the value of SubdomainScope.
-func (s *DomainListenerGrant) GetSubdomainScope() SendingDomainSubdomainScope {
-	return s.SubdomainScope
-}
-
 // SetListenerID sets the value of ListenerID.
 func (s *DomainListenerGrant) SetListenerID(val uuid.UUID) {
 	s.ListenerID = val
@@ -2357,11 +2430,6 @@ func (s *DomainListenerGrant) SetStreamType(val DomainListenerGrantStreamType) {
 // SetDomainStatus sets the value of DomainStatus.
 func (s *DomainListenerGrant) SetDomainStatus(val DomainStatus) {
 	s.DomainStatus = val
-}
-
-// SetSubdomainScope sets the value of SubdomainScope.
-func (s *DomainListenerGrant) SetSubdomainScope(val SendingDomainSubdomainScope) {
-	s.SubdomainScope = val
 }
 
 type DomainListenerGrantListenerType string
@@ -2490,37 +2558,39 @@ func (s *DomainStatus) UnmarshalText(data []byte) error {
 
 // Ref: #/EffectiveTenantQuotas
 type EffectiveTenantQuotas struct {
-	ProfileID                            uuid.UUID           `json:"profile_id"`
-	ProfileRef                           string              `json:"profile_ref"`
-	ProfileDisplayName                   string              `json:"profile_display_name"`
-	ProfileIsActive                      bool                `json:"profile_is_active"`
-	MaxSubmissionListeners               OptQuotaLimitInt32  `json:"max_submission_listeners"`
-	MaxMtaListeners                      OptQuotaLimitInt32  `json:"max_mta_listeners"`
-	MaxDomains                           OptQuotaLimitInt32  `json:"max_domains"`
-	MaxInboundRoutes                     OptQuotaLimitInt32  `json:"max_inbound_routes"`
-	MaxListenerCredentials               OptQuotaLimitInt32  `json:"max_listener_credentials"`
-	MaxListenerCredentialsPerListener    OptQuotaLimitInt32  `json:"max_listener_credentials_per_listener"`
-	MaxScriptSourceBytes                 OptQuotaLimitInt32  `json:"max_script_source_bytes"`
-	MaxScriptRevisionsPerListener        OptQuotaLimitInt32  `json:"max_script_revisions_per_listener"`
-	MaxSMTPRelays                        OptQuotaLimitInt32  `json:"max_smtp_relays"`
-	MaxStorageIntegrations               OptQuotaLimitInt32  `json:"max_storage_integrations"`
-	MaxHTTPEndpoints                     OptQuotaLimitInt32  `json:"max_http_endpoints"`
-	MaxAutoReplyTemplates                OptQuotaLimitInt32  `json:"max_auto_reply_templates"`
-	MaxManualTenantSuppressions          OptQuotaLimitInt32  `json:"max_manual_tenant_suppressions"`
-	MaxRecipientSets                     OptQuotaLimitInt32  `json:"max_recipient_sets"`
-	MaxRecipientSetMembers               OptQuotaLimitInt32  `json:"max_recipient_set_members"`
-	MaxRecipientSetMembersPerSet         OptQuotaLimitInt32  `json:"max_recipient_set_members_per_set"`
-	MaxDedicatedIPLeases                 OptQuotaLimitInt32  `json:"max_dedicated_ip_leases"`
-	MaxDedicatedIPAddresses              OptQuotaLimitInt32  `json:"max_dedicated_ip_addresses"`
-	SubmissionBaseRecipientRatePerMinute OptPositiveNumber   `json:"submission_base_recipient_rate_per_minute"`
-	SubmissionBurst                      OptPositiveInt32    `json:"submission_burst"`
-	SubmissionMaxConcurrency             OptPositiveInt32    `json:"submission_max_concurrency"`
-	SubmissionMinRateMultiplier          OptUnitInterval     `json:"submission_min_rate_multiplier"`
-	MtaMessageRatePerMinute              OptPositiveNumber   `json:"mta_message_rate_per_minute"`
-	MtaRecipientRatePerMinute            OptPositiveNumber   `json:"mta_recipient_rate_per_minute"`
-	MtaTaskRatePerMinute                 OptPositiveNumber   `json:"mta_task_rate_per_minute"`
-	MtaBurst                             OptPositiveInt32    `json:"mta_burst"`
-	MtaMaxConcurrency                    OptPositiveInt32    `json:"mta_max_concurrency"`
+	ProfileID                            uuid.UUID          `json:"profile_id"`
+	ProfileRef                           string             `json:"profile_ref"`
+	ProfileDisplayName                   string             `json:"profile_display_name"`
+	ProfileIsActive                      bool               `json:"profile_is_active"`
+	MaxSubmissionListeners               OptQuotaLimitInt32 `json:"max_submission_listeners"`
+	MaxMtaListeners                      OptQuotaLimitInt32 `json:"max_mta_listeners"`
+	MaxDomains                           OptQuotaLimitInt32 `json:"max_domains"`
+	MaxInboundRoutes                     OptQuotaLimitInt32 `json:"max_inbound_routes"`
+	MaxListenerCredentials               OptQuotaLimitInt32 `json:"max_listener_credentials"`
+	MaxListenerCredentialsPerListener    OptQuotaLimitInt32 `json:"max_listener_credentials_per_listener"`
+	MaxScriptSourceBytes                 OptQuotaLimitInt32 `json:"max_script_source_bytes"`
+	MaxScriptRevisionsPerListener        OptQuotaLimitInt32 `json:"max_script_revisions_per_listener"`
+	MaxWebhookSubscriptionsPerListener   OptQuotaLimitInt32 `json:"max_webhook_subscriptions_per_listener"`
+	MaxSMTPRelays                        OptQuotaLimitInt32 `json:"max_smtp_relays"`
+	MaxStorageIntegrations               OptQuotaLimitInt32 `json:"max_storage_integrations"`
+	MaxHTTPEndpoints                     OptQuotaLimitInt32 `json:"max_http_endpoints"`
+	MaxAutoReplyTemplates                OptQuotaLimitInt32 `json:"max_auto_reply_templates"`
+	MaxManualTenantSuppressions          OptQuotaLimitInt32 `json:"max_manual_tenant_suppressions"`
+	MaxRecipientSets                     OptQuotaLimitInt32 `json:"max_recipient_sets"`
+	MaxRecipientSetMembers               OptQuotaLimitInt32 `json:"max_recipient_set_members"`
+	MaxRecipientSetMembersPerSet         OptQuotaLimitInt32 `json:"max_recipient_set_members_per_set"`
+	MaxDedicatedIPLeases                 OptQuotaLimitInt32 `json:"max_dedicated_ip_leases"`
+	MaxDedicatedIPAddresses              OptQuotaLimitInt32 `json:"max_dedicated_ip_addresses"`
+	SubmissionBaseRecipientRatePerMinute OptPositiveNumber  `json:"submission_base_recipient_rate_per_minute"`
+	SubmissionBurst                      OptPositiveInt32   `json:"submission_burst"`
+	SubmissionMaxConcurrency             OptPositiveInt32   `json:"submission_max_concurrency"`
+	SubmissionMinRateMultiplier          OptUnitInterval    `json:"submission_min_rate_multiplier"`
+	MtaMessageRatePerMinute              OptPositiveNumber  `json:"mta_message_rate_per_minute"`
+	MtaRecipientRatePerMinute            OptPositiveNumber  `json:"mta_recipient_rate_per_minute"`
+	MtaTaskRatePerMinute                 OptPositiveNumber  `json:"mta_task_rate_per_minute"`
+	MtaBurst                             OptPositiveInt32   `json:"mta_burst"`
+	MtaMaxConcurrency                    OptPositiveInt32   `json:"mta_max_concurrency"`
+	// Whether the workspace may turn on Rspamd scanning for its MTA listeners; off unless set.
 	MtaRspamdScanningEnabled             OptBool             `json:"mta_rspamd_scanning_enabled"`
 	ReputationRecoveryTargetScore        OptScoreInt32       `json:"reputation_recovery_target_score"`
 	ReputationSpamComplaintWeight        OptInt32            `json:"reputation_spam_complaint_weight"`
@@ -2592,6 +2662,11 @@ func (s *EffectiveTenantQuotas) GetMaxScriptSourceBytes() OptQuotaLimitInt32 {
 // GetMaxScriptRevisionsPerListener returns the value of MaxScriptRevisionsPerListener.
 func (s *EffectiveTenantQuotas) GetMaxScriptRevisionsPerListener() OptQuotaLimitInt32 {
 	return s.MaxScriptRevisionsPerListener
+}
+
+// GetMaxWebhookSubscriptionsPerListener returns the value of MaxWebhookSubscriptionsPerListener.
+func (s *EffectiveTenantQuotas) GetMaxWebhookSubscriptionsPerListener() OptQuotaLimitInt32 {
+	return s.MaxWebhookSubscriptionsPerListener
 }
 
 // GetMaxSMTPRelays returns the value of MaxSMTPRelays.
@@ -2802,6 +2877,11 @@ func (s *EffectiveTenantQuotas) SetMaxScriptSourceBytes(val OptQuotaLimitInt32) 
 // SetMaxScriptRevisionsPerListener sets the value of MaxScriptRevisionsPerListener.
 func (s *EffectiveTenantQuotas) SetMaxScriptRevisionsPerListener(val OptQuotaLimitInt32) {
 	s.MaxScriptRevisionsPerListener = val
+}
+
+// SetMaxWebhookSubscriptionsPerListener sets the value of MaxWebhookSubscriptionsPerListener.
+func (s *EffectiveTenantQuotas) SetMaxWebhookSubscriptionsPerListener(val OptQuotaLimitInt32) {
+	s.MaxWebhookSubscriptionsPerListener = val
 }
 
 // SetMaxSMTPRelays sets the value of MaxSMTPRelays.
@@ -3074,6 +3154,7 @@ func (*ForbiddenHeaders) createSMTPRelayRes()                        {}
 func (*ForbiddenHeaders) createStorageIntegrationRes()               {}
 func (*ForbiddenHeaders) createTenantSuppressionRes()                {}
 func (*ForbiddenHeaders) createWebhookEndpointRes()                  {}
+func (*ForbiddenHeaders) createWebhookSubscriptionRes()              {}
 func (*ForbiddenHeaders) deleteAutoReplyTemplateRes()                {}
 func (*ForbiddenHeaders) deleteDomainRes()                           {}
 func (*ForbiddenHeaders) deleteInboundRouteRes()                     {}
@@ -3091,6 +3172,7 @@ func (*ForbiddenHeaders) deleteTenantMTARateLimitOverrideRes()       {}
 func (*ForbiddenHeaders) deleteTenantSuppressionRes()                {}
 func (*ForbiddenHeaders) deleteWebhookEndpointCredentialRes()        {}
 func (*ForbiddenHeaders) deleteWebhookEndpointRes()                  {}
+func (*ForbiddenHeaders) deleteWebhookSubscriptionRes()              {}
 func (*ForbiddenHeaders) exportListenerScriptRes()                   {}
 func (*ForbiddenHeaders) getAutoReplyTemplateByRefRes()              {}
 func (*ForbiddenHeaders) getAutoReplyTemplateContentRes()            {}
@@ -3126,6 +3208,7 @@ func (*ForbiddenHeaders) getTenantRes()                              {}
 func (*ForbiddenHeaders) getTenantSuppressionRes()                   {}
 func (*ForbiddenHeaders) getWebhookEndpointByRefRes()                {}
 func (*ForbiddenHeaders) getWebhookEndpointRes()                     {}
+func (*ForbiddenHeaders) getWebhookSubscriptionRes()                 {}
 func (*ForbiddenHeaders) listAPITokensRes()                          {}
 func (*ForbiddenHeaders) listAuditLogRes()                           {}
 func (*ForbiddenHeaders) listAutoReplyTemplatesRes()                 {}
@@ -3147,16 +3230,19 @@ func (*ForbiddenHeaders) listStorageIntegrationsRes()                {}
 func (*ForbiddenHeaders) listTenantDedicatedIPPoolsRes()             {}
 func (*ForbiddenHeaders) listTenantSuppressionsRes()                 {}
 func (*ForbiddenHeaders) listWebhookEndpointsRes()                   {}
+func (*ForbiddenHeaders) listWebhookSubscriptionsRes()               {}
 func (*ForbiddenHeaders) publishListenerScriptRevisionRes()          {}
 func (*ForbiddenHeaders) putListenerMTARateLimitOverrideRes()        {}
 func (*ForbiddenHeaders) putTenantMTARateLimitOverrideRes()          {}
 func (*ForbiddenHeaders) replaceDomainRes()                          {}
 func (*ForbiddenHeaders) replaceMemberRes()                          {}
 func (*ForbiddenHeaders) replaceSendingDomainPolicyRes()             {}
+func (*ForbiddenHeaders) replaceWebhookSubscriptionRes()             {}
 func (*ForbiddenHeaders) revokeAPITokenRes()                         {}
 func (*ForbiddenHeaders) revokeConnectedAppRes()                     {}
 func (*ForbiddenHeaders) revokeInviteRes()                           {}
 func (*ForbiddenHeaders) rollbackListenerScriptRes()                 {}
+func (*ForbiddenHeaders) rotateDomainDKIMKeyRes()                    {}
 func (*ForbiddenHeaders) rotateWebhookEndpointSecretRes()            {}
 func (*ForbiddenHeaders) searchTenantResourcesRes()                  {}
 func (*ForbiddenHeaders) sendSMTPForwardDestinationVerificationRes() {}
@@ -3235,8 +3321,9 @@ func (s *GetDomainOKHeaders) SetResponse(val Domain) {
 	s.Response = val
 }
 
-func (*GetDomainOKHeaders) getDomainRes()     {}
-func (*GetDomainOKHeaders) replaceDomainRes() {}
+func (*GetDomainOKHeaders) getDomainRes()           {}
+func (*GetDomainOKHeaders) replaceDomainRes()       {}
+func (*GetDomainOKHeaders) rotateDomainDKIMKeyRes() {}
 
 // GetInboundRouteOKHeaders wraps InboundRoute with response headers.
 type GetInboundRouteOKHeaders struct {
@@ -3474,6 +3561,35 @@ func (s *GetTenantSuppressionOKHeaders) SetResponse(val TenantSuppression) {
 
 func (*GetTenantSuppressionOKHeaders) getTenantSuppressionRes()    {}
 func (*GetTenantSuppressionOKHeaders) updateTenantSuppressionRes() {}
+
+// GetWebhookSubscriptionOKHeaders wraps WebhookSubscription with response headers.
+type GetWebhookSubscriptionOKHeaders struct {
+	XTraceID OptString
+	Response WebhookSubscription
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *GetWebhookSubscriptionOKHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *GetWebhookSubscriptionOKHeaders) GetResponse() WebhookSubscription {
+	return s.Response
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *GetWebhookSubscriptionOKHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *GetWebhookSubscriptionOKHeaders) SetResponse(val WebhookSubscription) {
+	s.Response = val
+}
+
+func (*GetWebhookSubscriptionOKHeaders) getWebhookSubscriptionRes()     {}
+func (*GetWebhookSubscriptionOKHeaders) replaceWebhookSubscriptionRes() {}
 
 // Ref: #/InboundRoute
 type InboundRoute struct {
@@ -3956,6 +4072,7 @@ func (*InternalServerErrorHeaders) createSMTPRelayRes()                        {
 func (*InternalServerErrorHeaders) createStorageIntegrationRes()               {}
 func (*InternalServerErrorHeaders) createTenantSuppressionRes()                {}
 func (*InternalServerErrorHeaders) createWebhookEndpointRes()                  {}
+func (*InternalServerErrorHeaders) createWebhookSubscriptionRes()              {}
 func (*InternalServerErrorHeaders) deleteAutoReplyTemplateRes()                {}
 func (*InternalServerErrorHeaders) deleteDomainRes()                           {}
 func (*InternalServerErrorHeaders) deleteInboundRouteRes()                     {}
@@ -3973,6 +4090,7 @@ func (*InternalServerErrorHeaders) deleteTenantMTARateLimitOverrideRes()       {
 func (*InternalServerErrorHeaders) deleteTenantSuppressionRes()                {}
 func (*InternalServerErrorHeaders) deleteWebhookEndpointCredentialRes()        {}
 func (*InternalServerErrorHeaders) deleteWebhookEndpointRes()                  {}
+func (*InternalServerErrorHeaders) deleteWebhookSubscriptionRes()              {}
 func (*InternalServerErrorHeaders) exportListenerScriptRes()                   {}
 func (*InternalServerErrorHeaders) getAutoReplyTemplateByRefRes()              {}
 func (*InternalServerErrorHeaders) getAutoReplyTemplateContentRes()            {}
@@ -4008,6 +4126,7 @@ func (*InternalServerErrorHeaders) getTenantRes()                              {
 func (*InternalServerErrorHeaders) getTenantSuppressionRes()                   {}
 func (*InternalServerErrorHeaders) getWebhookEndpointByRefRes()                {}
 func (*InternalServerErrorHeaders) getWebhookEndpointRes()                     {}
+func (*InternalServerErrorHeaders) getWebhookSubscriptionRes()                 {}
 func (*InternalServerErrorHeaders) listAPITokensRes()                          {}
 func (*InternalServerErrorHeaders) listAuditLogRes()                           {}
 func (*InternalServerErrorHeaders) listAutoReplyTemplatesRes()                 {}
@@ -4029,16 +4148,19 @@ func (*InternalServerErrorHeaders) listStorageIntegrationsRes()                {
 func (*InternalServerErrorHeaders) listTenantDedicatedIPPoolsRes()             {}
 func (*InternalServerErrorHeaders) listTenantSuppressionsRes()                 {}
 func (*InternalServerErrorHeaders) listWebhookEndpointsRes()                   {}
+func (*InternalServerErrorHeaders) listWebhookSubscriptionsRes()               {}
 func (*InternalServerErrorHeaders) publishListenerScriptRevisionRes()          {}
 func (*InternalServerErrorHeaders) putListenerMTARateLimitOverrideRes()        {}
 func (*InternalServerErrorHeaders) putTenantMTARateLimitOverrideRes()          {}
 func (*InternalServerErrorHeaders) replaceDomainRes()                          {}
 func (*InternalServerErrorHeaders) replaceMemberRes()                          {}
 func (*InternalServerErrorHeaders) replaceSendingDomainPolicyRes()             {}
+func (*InternalServerErrorHeaders) replaceWebhookSubscriptionRes()             {}
 func (*InternalServerErrorHeaders) revokeAPITokenRes()                         {}
 func (*InternalServerErrorHeaders) revokeConnectedAppRes()                     {}
 func (*InternalServerErrorHeaders) revokeInviteRes()                           {}
 func (*InternalServerErrorHeaders) rollbackListenerScriptRes()                 {}
+func (*InternalServerErrorHeaders) rotateDomainDKIMKeyRes()                    {}
 func (*InternalServerErrorHeaders) rotateWebhookEndpointSecretRes()            {}
 func (*InternalServerErrorHeaders) searchTenantResourcesRes()                  {}
 func (*InternalServerErrorHeaders) sendSMTPForwardDestinationVerificationRes() {}
@@ -4419,8 +4541,8 @@ type IssuedWebhookEndpoint struct {
 	TargetURL        string    `json:"target_url"`
 	SigningKid       string    `json:"signing_kid"`
 	HasSigningSecret bool      `json:"has_signing_secret"`
-	// The header that carries the endpoint's stored credential on routing-script mx.http calls, or absent
-	// when the endpoint has none. The credential value is write-only and never returned.
+	// The header that carries the endpoint's stored credential on routing-script corbie.http calls, or
+	// absent when the endpoint has none. The credential value is write-only and never returned.
 	CredentialHeader OptString `json:"credential_header"`
 	IsActive         bool      `json:"is_active"`
 	CreatedAt        time.Time `json:"created_at"`
@@ -5682,6 +5804,45 @@ func (s *ListWebhookEndpointsOKHeaders) SetResponse(val []WebhookEndpoint) {
 }
 
 func (*ListWebhookEndpointsOKHeaders) listWebhookEndpointsRes() {}
+
+// ListWebhookSubscriptionsOKHeaders wraps []WebhookSubscription with response headers.
+type ListWebhookSubscriptionsOKHeaders struct {
+	XNextPageToken OptString
+	XTraceID       OptString
+	Response       []WebhookSubscription
+}
+
+// GetXNextPageToken returns the value of XNextPageToken.
+func (s *ListWebhookSubscriptionsOKHeaders) GetXNextPageToken() OptString {
+	return s.XNextPageToken
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *ListWebhookSubscriptionsOKHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *ListWebhookSubscriptionsOKHeaders) GetResponse() []WebhookSubscription {
+	return s.Response
+}
+
+// SetXNextPageToken sets the value of XNextPageToken.
+func (s *ListWebhookSubscriptionsOKHeaders) SetXNextPageToken(val OptString) {
+	s.XNextPageToken = val
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *ListWebhookSubscriptionsOKHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ListWebhookSubscriptionsOKHeaders) SetResponse(val []WebhookSubscription) {
+	s.Response = val
+}
+
+func (*ListWebhookSubscriptionsOKHeaders) listWebhookSubscriptionsRes() {}
 
 // Ref: #/Listener
 type Listener struct {
@@ -10185,6 +10346,34 @@ func (s *MailAnalyticsTimePoint) SetMetrics(val MailAnalyticsMetrics) {
 	s.Metrics = val
 }
 
+// A credential the API never returns. length counts its Unicode code points, as the request's
+// maxLength does.
+// Ref: #/MaskedCredential
+type MaskedCredential struct {
+	Present bool `json:"present"`
+	Length  int  `json:"length"`
+}
+
+// GetPresent returns the value of Present.
+func (s *MaskedCredential) GetPresent() bool {
+	return s.Present
+}
+
+// GetLength returns the value of Length.
+func (s *MaskedCredential) GetLength() int {
+	return s.Length
+}
+
+// SetPresent sets the value of Present.
+func (s *MaskedCredential) SetPresent(val bool) {
+	s.Present = val
+}
+
+// SetLength sets the value of Length.
+func (s *MaskedCredential) SetLength(val int) {
+	s.Length = val
+}
+
 // Ref: #/MaskedTemplateField
 type MaskedTemplateField struct {
 	Present bool `json:"present"`
@@ -10300,7 +10489,7 @@ func (*MemberHeaders) confirmInviteRes() {}
 func (*MemberHeaders) replaceMemberRes() {}
 
 // Owner manages members and closes the workspace; admin has every other permission and invites and
-// removes members who are not owners; operator configures mail (docs/design/identity.md).
+// removes members who are not owners; operator configures mail (docs/concepts/identity/README.md).
 // Ref: #/MemberRole
 type MemberRole string
 
@@ -10621,6 +10810,7 @@ func (*NotFoundHeaders) createSMTPRelayRes()                        {}
 func (*NotFoundHeaders) createStorageIntegrationRes()               {}
 func (*NotFoundHeaders) createTenantSuppressionRes()                {}
 func (*NotFoundHeaders) createWebhookEndpointRes()                  {}
+func (*NotFoundHeaders) createWebhookSubscriptionRes()              {}
 func (*NotFoundHeaders) deleteAutoReplyTemplateRes()                {}
 func (*NotFoundHeaders) deleteDomainRes()                           {}
 func (*NotFoundHeaders) deleteInboundRouteRes()                     {}
@@ -10638,6 +10828,7 @@ func (*NotFoundHeaders) deleteTenantMTARateLimitOverrideRes()       {}
 func (*NotFoundHeaders) deleteTenantSuppressionRes()                {}
 func (*NotFoundHeaders) deleteWebhookEndpointCredentialRes()        {}
 func (*NotFoundHeaders) deleteWebhookEndpointRes()                  {}
+func (*NotFoundHeaders) deleteWebhookSubscriptionRes()              {}
 func (*NotFoundHeaders) exportListenerScriptRes()                   {}
 func (*NotFoundHeaders) getAutoReplyTemplateByRefRes()              {}
 func (*NotFoundHeaders) getAutoReplyTemplateContentRes()            {}
@@ -10673,6 +10864,7 @@ func (*NotFoundHeaders) getTenantRes()                              {}
 func (*NotFoundHeaders) getTenantSuppressionRes()                   {}
 func (*NotFoundHeaders) getWebhookEndpointByRefRes()                {}
 func (*NotFoundHeaders) getWebhookEndpointRes()                     {}
+func (*NotFoundHeaders) getWebhookSubscriptionRes()                 {}
 func (*NotFoundHeaders) listAPITokensRes()                          {}
 func (*NotFoundHeaders) listAuditLogRes()                           {}
 func (*NotFoundHeaders) listAutoReplyTemplatesRes()                 {}
@@ -10694,16 +10886,19 @@ func (*NotFoundHeaders) listStorageIntegrationsRes()                {}
 func (*NotFoundHeaders) listTenantDedicatedIPPoolsRes()             {}
 func (*NotFoundHeaders) listTenantSuppressionsRes()                 {}
 func (*NotFoundHeaders) listWebhookEndpointsRes()                   {}
+func (*NotFoundHeaders) listWebhookSubscriptionsRes()               {}
 func (*NotFoundHeaders) publishListenerScriptRevisionRes()          {}
 func (*NotFoundHeaders) putListenerMTARateLimitOverrideRes()        {}
 func (*NotFoundHeaders) putTenantMTARateLimitOverrideRes()          {}
 func (*NotFoundHeaders) replaceDomainRes()                          {}
 func (*NotFoundHeaders) replaceMemberRes()                          {}
 func (*NotFoundHeaders) replaceSendingDomainPolicyRes()             {}
+func (*NotFoundHeaders) replaceWebhookSubscriptionRes()             {}
 func (*NotFoundHeaders) revokeAPITokenRes()                         {}
 func (*NotFoundHeaders) revokeConnectedAppRes()                     {}
 func (*NotFoundHeaders) revokeInviteRes()                           {}
 func (*NotFoundHeaders) rollbackListenerScriptRes()                 {}
+func (*NotFoundHeaders) rotateDomainDKIMKeyRes()                    {}
 func (*NotFoundHeaders) rotateWebhookEndpointSecretRes()            {}
 func (*NotFoundHeaders) searchTenantResourcesRes()                  {}
 func (*NotFoundHeaders) sendSMTPForwardDestinationVerificationRes() {}
@@ -11225,6 +11420,52 @@ func (o OptListenerType) Get() (v ListenerType, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptListenerType) Or(d ListenerType) ListenerType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptMaskedCredential returns new OptMaskedCredential with value set to v.
+func NewOptMaskedCredential(v MaskedCredential) OptMaskedCredential {
+	return OptMaskedCredential{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMaskedCredential is optional MaskedCredential.
+type OptMaskedCredential struct {
+	Value MaskedCredential
+	Set   bool
+}
+
+// IsSet returns true if OptMaskedCredential was set.
+func (o OptMaskedCredential) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMaskedCredential) Reset() {
+	var v MaskedCredential
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMaskedCredential) SetTo(v MaskedCredential) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMaskedCredential) Get() (v MaskedCredential, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMaskedCredential) Or(d MaskedCredential) MaskedCredential {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -12845,7 +13086,13 @@ func (s *RecipientSetScopedQuotaUsage) SetDisplayName(val OptNilString) {
 
 // Ref: #/ReplaceDomainRequest
 type ReplaceDomainRequest struct {
+	// Where DMARC aggregate reports go; null for none. Must be null when sending_enabled is false.
 	DmarcReportAddress NilString `json:"dmarc_report_address"`
+	// False switches outbound sending off and queues removal of the platform's sending records and DKIM
+	// keys; the domain, its inbound route, and its sending-domain-policy grants stay. true switches it on
+	// again, generating new DKIM keys and publishing the records as createDomain does. Sending the current
+	// value changes nothing about sending.
+	SendingEnabled bool `json:"sending_enabled"`
 }
 
 // GetDmarcReportAddress returns the value of DmarcReportAddress.
@@ -12853,9 +13100,19 @@ func (s *ReplaceDomainRequest) GetDmarcReportAddress() NilString {
 	return s.DmarcReportAddress
 }
 
+// GetSendingEnabled returns the value of SendingEnabled.
+func (s *ReplaceDomainRequest) GetSendingEnabled() bool {
+	return s.SendingEnabled
+}
+
 // SetDmarcReportAddress sets the value of DmarcReportAddress.
 func (s *ReplaceDomainRequest) SetDmarcReportAddress(val NilString) {
 	s.DmarcReportAddress = val
+}
+
+// SetSendingEnabled sets the value of SendingEnabled.
+func (s *ReplaceDomainRequest) SetSendingEnabled(val bool) {
+	s.SendingEnabled = val
 }
 
 // Ref: #/ReplaceMemberRequest
@@ -12886,6 +13143,21 @@ func (s *ReplaceSendingDomainPolicyRequest) GetGrants() []SendingDomainPolicyGra
 // SetGrants sets the value of Grants.
 func (s *ReplaceSendingDomainPolicyRequest) SetGrants(val []SendingDomainPolicyGrantRequest) {
 	s.Grants = val
+}
+
+// Ref: #/ReplaceWebhookSubscriptionRequest
+type ReplaceWebhookSubscriptionRequest struct {
+	EventTypes WebhookEventTypes `json:"event_types"`
+}
+
+// GetEventTypes returns the value of EventTypes.
+func (s *ReplaceWebhookSubscriptionRequest) GetEventTypes() WebhookEventTypes {
+	return s.EventTypes
+}
+
+// SetEventTypes sets the value of EventTypes.
+func (s *ReplaceWebhookSubscriptionRequest) SetEventTypes(val WebhookEventTypes) {
+	s.EventTypes = val
 }
 
 // RevokeAPITokenNoContent is response for RevokeAPIToken operation.
@@ -13338,14 +13610,23 @@ func (s *SMTPForwardVerificationDeliveryStatus) UnmarshalText(data []byte) error
 	}
 }
 
+// Host, port, and username are returned exactly as the last create or update wrote them. A relay
+// created before Corbie kept them returns them as the server stored them, with surrounding whitespace
+// trimmed from host. host, port, username, and password are omitted when the configuration cannot be
+// read now: a relay whose credentials were never stored, or one whose stored credentials are
+// unreadable. The relay itself is still returned, and can be updated or deleted.
 // Ref: #/SMTPRelay
 type SMTPRelay struct {
-	ID                 uuid.UUID `json:"id"`
-	TenantID           uuid.UUID `json:"tenant_id"`
-	RelayRef           string    `json:"relay_ref"`
-	DisplayName        string    `json:"display_name"`
-	IsActive           bool      `json:"is_active"`
-	CredentialsPresent bool      `json:"credentials_present"`
+	ID                 uuid.UUID           `json:"id"`
+	TenantID           uuid.UUID           `json:"tenant_id"`
+	RelayRef           string              `json:"relay_ref"`
+	DisplayName        string              `json:"display_name"`
+	IsActive           bool                `json:"is_active"`
+	CredentialsPresent bool                `json:"credentials_present"`
+	Host               OptString           `json:"host"`
+	Port               OptInt              `json:"port"`
+	Username           OptString           `json:"username"`
+	Password           OptMaskedCredential `json:"password"`
 }
 
 // GetID returns the value of ID.
@@ -13378,6 +13659,26 @@ func (s *SMTPRelay) GetCredentialsPresent() bool {
 	return s.CredentialsPresent
 }
 
+// GetHost returns the value of Host.
+func (s *SMTPRelay) GetHost() OptString {
+	return s.Host
+}
+
+// GetPort returns the value of Port.
+func (s *SMTPRelay) GetPort() OptInt {
+	return s.Port
+}
+
+// GetUsername returns the value of Username.
+func (s *SMTPRelay) GetUsername() OptString {
+	return s.Username
+}
+
+// GetPassword returns the value of Password.
+func (s *SMTPRelay) GetPassword() OptMaskedCredential {
+	return s.Password
+}
+
 // SetID sets the value of ID.
 func (s *SMTPRelay) SetID(val uuid.UUID) {
 	s.ID = val
@@ -13406,6 +13707,26 @@ func (s *SMTPRelay) SetIsActive(val bool) {
 // SetCredentialsPresent sets the value of CredentialsPresent.
 func (s *SMTPRelay) SetCredentialsPresent(val bool) {
 	s.CredentialsPresent = val
+}
+
+// SetHost sets the value of Host.
+func (s *SMTPRelay) SetHost(val OptString) {
+	s.Host = val
+}
+
+// SetPort sets the value of Port.
+func (s *SMTPRelay) SetPort(val OptInt) {
+	s.Port = val
+}
+
+// SetUsername sets the value of Username.
+func (s *SMTPRelay) SetUsername(val OptString) {
+	s.Username = val
+}
+
+// SetPassword sets the value of Password.
+func (s *SMTPRelay) SetPassword(val OptMaskedCredential) {
+	s.Password = val
 }
 
 // SMTPRelayHeaders wraps SMTPRelay with response headers.
@@ -13532,7 +13853,8 @@ func (s *ScriptDependencies) SetSets(val []string) {
 	s.Sets = val
 }
 
-// One save-time finding with an editor location. column is 0 when only the line is known.
+// One save-time finding with an editor location. column is 0 when only the line is known; line is 0
+// for a finding about the whole script, such as a source too large to check.
 // Ref: #/ScriptDiagnostic
 type ScriptDiagnostic struct {
 	Severity ScriptDiagnosticSeverity `json:"severity"`
@@ -14709,10 +15031,9 @@ func (s *SendingDomainPolicy) SetGrants(val []SendingDomainPolicyGrant) {
 
 // Ref: #/SendingDomainPolicyGrant
 type SendingDomainPolicyGrant struct {
-	DomainID       uuid.UUID                   `json:"domain_id"`
-	DomainName     string                      `json:"domain_name"`
-	DomainStatus   DomainStatus                `json:"domain_status"`
-	SubdomainScope SendingDomainSubdomainScope `json:"subdomain_scope"`
+	DomainID     uuid.UUID    `json:"domain_id"`
+	DomainName   string       `json:"domain_name"`
+	DomainStatus DomainStatus `json:"domain_status"`
 }
 
 // GetDomainID returns the value of DomainID.
@@ -14730,11 +15051,6 @@ func (s *SendingDomainPolicyGrant) GetDomainStatus() DomainStatus {
 	return s.DomainStatus
 }
 
-// GetSubdomainScope returns the value of SubdomainScope.
-func (s *SendingDomainPolicyGrant) GetSubdomainScope() SendingDomainSubdomainScope {
-	return s.SubdomainScope
-}
-
 // SetDomainID sets the value of DomainID.
 func (s *SendingDomainPolicyGrant) SetDomainID(val uuid.UUID) {
 	s.DomainID = val
@@ -14750,15 +15066,9 @@ func (s *SendingDomainPolicyGrant) SetDomainStatus(val DomainStatus) {
 	s.DomainStatus = val
 }
 
-// SetSubdomainScope sets the value of SubdomainScope.
-func (s *SendingDomainPolicyGrant) SetSubdomainScope(val SendingDomainSubdomainScope) {
-	s.SubdomainScope = val
-}
-
 // Ref: #/SendingDomainPolicyGrantRequest
 type SendingDomainPolicyGrantRequest struct {
-	DomainID       uuid.UUID                   `json:"domain_id"`
-	SubdomainScope SendingDomainSubdomainScope `json:"subdomain_scope"`
+	DomainID uuid.UUID `json:"domain_id"`
 }
 
 // GetDomainID returns the value of DomainID.
@@ -14766,19 +15076,9 @@ func (s *SendingDomainPolicyGrantRequest) GetDomainID() uuid.UUID {
 	return s.DomainID
 }
 
-// GetSubdomainScope returns the value of SubdomainScope.
-func (s *SendingDomainPolicyGrantRequest) GetSubdomainScope() SendingDomainSubdomainScope {
-	return s.SubdomainScope
-}
-
 // SetDomainID sets the value of DomainID.
 func (s *SendingDomainPolicyGrantRequest) SetDomainID(val uuid.UUID) {
 	s.DomainID = val
-}
-
-// SetSubdomainScope sets the value of SubdomainScope.
-func (s *SendingDomainPolicyGrantRequest) SetSubdomainScope(val SendingDomainSubdomainScope) {
-	s.SubdomainScope = val
 }
 
 // SendingDomainPolicyHeaders wraps SendingDomainPolicy with response headers.
@@ -14809,48 +15109,6 @@ func (s *SendingDomainPolicyHeaders) SetResponse(val SendingDomainPolicy) {
 
 func (*SendingDomainPolicyHeaders) getSendingDomainPolicyRes()     {}
 func (*SendingDomainPolicyHeaders) replaceSendingDomainPolicyRes() {}
-
-// Ref: #/SendingDomainSubdomainScope
-type SendingDomainSubdomainScope string
-
-const (
-	SendingDomainSubdomainScopeExact             SendingDomainSubdomainScope = "exact"
-	SendingDomainSubdomainScopeIncludeSubdomains SendingDomainSubdomainScope = "include_subdomains"
-)
-
-// AllValues returns all SendingDomainSubdomainScope values.
-func (SendingDomainSubdomainScope) AllValues() []SendingDomainSubdomainScope {
-	return []SendingDomainSubdomainScope{
-		SendingDomainSubdomainScopeExact,
-		SendingDomainSubdomainScopeIncludeSubdomains,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SendingDomainSubdomainScope) MarshalText() ([]byte, error) {
-	switch s {
-	case SendingDomainSubdomainScopeExact:
-		return []byte(s), nil
-	case SendingDomainSubdomainScopeIncludeSubdomains:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SendingDomainSubdomainScope) UnmarshalText(data []byte) error {
-	switch SendingDomainSubdomainScope(data) {
-	case SendingDomainSubdomainScopeExact:
-		*s = SendingDomainSubdomainScopeExact
-		return nil
-	case SendingDomainSubdomainScopeIncludeSubdomains:
-		*s = SendingDomainSubdomainScopeIncludeSubdomains
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
 
 // ServiceUnavailableHeaders wraps Problem with response headers.
 type ServiceUnavailableHeaders struct {
@@ -14907,6 +15165,7 @@ func (*ServiceUnavailableHeaders) createSMTPRelayRes()                        {}
 func (*ServiceUnavailableHeaders) createStorageIntegrationRes()               {}
 func (*ServiceUnavailableHeaders) createTenantSuppressionRes()                {}
 func (*ServiceUnavailableHeaders) createWebhookEndpointRes()                  {}
+func (*ServiceUnavailableHeaders) createWebhookSubscriptionRes()              {}
 func (*ServiceUnavailableHeaders) deleteAutoReplyTemplateRes()                {}
 func (*ServiceUnavailableHeaders) deleteDomainRes()                           {}
 func (*ServiceUnavailableHeaders) deleteInboundRouteRes()                     {}
@@ -14924,6 +15183,7 @@ func (*ServiceUnavailableHeaders) deleteTenantMTARateLimitOverrideRes()       {}
 func (*ServiceUnavailableHeaders) deleteTenantSuppressionRes()                {}
 func (*ServiceUnavailableHeaders) deleteWebhookEndpointCredentialRes()        {}
 func (*ServiceUnavailableHeaders) deleteWebhookEndpointRes()                  {}
+func (*ServiceUnavailableHeaders) deleteWebhookSubscriptionRes()              {}
 func (*ServiceUnavailableHeaders) exportListenerScriptRes()                   {}
 func (*ServiceUnavailableHeaders) getAutoReplyTemplateByRefRes()              {}
 func (*ServiceUnavailableHeaders) getAutoReplyTemplateContentRes()            {}
@@ -14959,6 +15219,7 @@ func (*ServiceUnavailableHeaders) getTenantRes()                              {}
 func (*ServiceUnavailableHeaders) getTenantSuppressionRes()                   {}
 func (*ServiceUnavailableHeaders) getWebhookEndpointByRefRes()                {}
 func (*ServiceUnavailableHeaders) getWebhookEndpointRes()                     {}
+func (*ServiceUnavailableHeaders) getWebhookSubscriptionRes()                 {}
 func (*ServiceUnavailableHeaders) listAPITokensRes()                          {}
 func (*ServiceUnavailableHeaders) listAuditLogRes()                           {}
 func (*ServiceUnavailableHeaders) listAutoReplyTemplatesRes()                 {}
@@ -14980,16 +15241,19 @@ func (*ServiceUnavailableHeaders) listStorageIntegrationsRes()                {}
 func (*ServiceUnavailableHeaders) listTenantDedicatedIPPoolsRes()             {}
 func (*ServiceUnavailableHeaders) listTenantSuppressionsRes()                 {}
 func (*ServiceUnavailableHeaders) listWebhookEndpointsRes()                   {}
+func (*ServiceUnavailableHeaders) listWebhookSubscriptionsRes()               {}
 func (*ServiceUnavailableHeaders) publishListenerScriptRevisionRes()          {}
 func (*ServiceUnavailableHeaders) putListenerMTARateLimitOverrideRes()        {}
 func (*ServiceUnavailableHeaders) putTenantMTARateLimitOverrideRes()          {}
 func (*ServiceUnavailableHeaders) replaceDomainRes()                          {}
 func (*ServiceUnavailableHeaders) replaceMemberRes()                          {}
 func (*ServiceUnavailableHeaders) replaceSendingDomainPolicyRes()             {}
+func (*ServiceUnavailableHeaders) replaceWebhookSubscriptionRes()             {}
 func (*ServiceUnavailableHeaders) revokeAPITokenRes()                         {}
 func (*ServiceUnavailableHeaders) revokeConnectedAppRes()                     {}
 func (*ServiceUnavailableHeaders) revokeInviteRes()                           {}
 func (*ServiceUnavailableHeaders) rollbackListenerScriptRes()                 {}
+func (*ServiceUnavailableHeaders) rotateDomainDKIMKeyRes()                    {}
 func (*ServiceUnavailableHeaders) rotateWebhookEndpointSecretRes()            {}
 func (*ServiceUnavailableHeaders) searchTenantResourcesRes()                  {}
 func (*ServiceUnavailableHeaders) sendSMTPForwardDestinationVerificationRes() {}
@@ -15041,7 +15305,7 @@ func (s *SetIntegrationActiveRequest) SetIsActive(val bool) {
 	s.IsActive = val
 }
 
-// A credential for a third-party API called with mx.http, such as
+// A credential for a third-party API called with corbie.http, such as
 // `{"header": "Authorization", "value": "Bearer sk-123"}`. The value is stored in Vault and never
 // returned.
 // Ref: #/SetWebhookEndpointCredentialRequest
@@ -15181,7 +15445,8 @@ type SimulationFixture struct {
 	RemoteAddr OptString          `json:"remote_addr"`
 	TLSActive  OptBool            `json:"tls_active"`
 	EhloName   OptString          `json:"ehlo_name"`
-	SizeBytes  OptInt64           `json:"size_bytes"`
+	// Mail.message.size_bytes, on either listener type. Defaults to the headers plus body_text.
+	SizeBytes OptInt64 `json:"size_bytes"`
 	// The text/plain body mail.body:text() reads (MTA with body access).
 	BodyText OptString `json:"body_text"`
 	// The text/html body (MTA with body access). mail.body:text() falls back to its extracted text when
@@ -15350,7 +15615,7 @@ func (s *SimulationFixtureVerdicts) init() SimulationFixtureVerdicts {
 	return m
 }
 
-// The response an mx.http call to endpoint receives. The simulator never performs a real request.
+// The response an corbie.http call to endpoint receives. The simulator never performs a real request.
 // Ref: #/SimulationHTTPStub
 type SimulationHTTPStub struct {
 	Endpoint string                       `json:"endpoint"`
@@ -15448,14 +15713,27 @@ func (s *SimulationHeader) SetValue(val string) {
 	s.Value = val
 }
 
+// Bucket_name, region, endpoint_url, force_path_style, and access_key are returned exactly as the last
+// create or update wrote them. An integration created before Corbie kept them returns them as the
+// server stored them: bucket_name and region without surrounding whitespace, and endpoint_url without
+// surrounding whitespace or trailing slashes, and without any user information in the URL. The
+// configuration fields and secret_key are omitted when the configuration cannot be read now: an
+// integration whose credentials were never stored, or one whose stored credentials are unreadable. The
+// integration itself is still returned, and can be updated or deleted.
 // Ref: #/StorageIntegration
 type StorageIntegration struct {
-	ID                 uuid.UUID `json:"id"`
-	TenantID           uuid.UUID `json:"tenant_id"`
-	StorageRef         string    `json:"storage_ref"`
-	DisplayName        string    `json:"display_name"`
-	IsActive           bool      `json:"is_active"`
-	CredentialsPresent bool      `json:"credentials_present"`
+	ID                 uuid.UUID           `json:"id"`
+	TenantID           uuid.UUID           `json:"tenant_id"`
+	StorageRef         string              `json:"storage_ref"`
+	DisplayName        string              `json:"display_name"`
+	IsActive           bool                `json:"is_active"`
+	CredentialsPresent bool                `json:"credentials_present"`
+	BucketName         OptString           `json:"bucket_name"`
+	Region             OptString           `json:"region"`
+	EndpointURL        OptString           `json:"endpoint_url"`
+	ForcePathStyle     OptBool             `json:"force_path_style"`
+	AccessKey          OptString           `json:"access_key"`
+	SecretKey          OptMaskedCredential `json:"secret_key"`
 }
 
 // GetID returns the value of ID.
@@ -15488,6 +15766,36 @@ func (s *StorageIntegration) GetCredentialsPresent() bool {
 	return s.CredentialsPresent
 }
 
+// GetBucketName returns the value of BucketName.
+func (s *StorageIntegration) GetBucketName() OptString {
+	return s.BucketName
+}
+
+// GetRegion returns the value of Region.
+func (s *StorageIntegration) GetRegion() OptString {
+	return s.Region
+}
+
+// GetEndpointURL returns the value of EndpointURL.
+func (s *StorageIntegration) GetEndpointURL() OptString {
+	return s.EndpointURL
+}
+
+// GetForcePathStyle returns the value of ForcePathStyle.
+func (s *StorageIntegration) GetForcePathStyle() OptBool {
+	return s.ForcePathStyle
+}
+
+// GetAccessKey returns the value of AccessKey.
+func (s *StorageIntegration) GetAccessKey() OptString {
+	return s.AccessKey
+}
+
+// GetSecretKey returns the value of SecretKey.
+func (s *StorageIntegration) GetSecretKey() OptMaskedCredential {
+	return s.SecretKey
+}
+
 // SetID sets the value of ID.
 func (s *StorageIntegration) SetID(val uuid.UUID) {
 	s.ID = val
@@ -15516,6 +15824,36 @@ func (s *StorageIntegration) SetIsActive(val bool) {
 // SetCredentialsPresent sets the value of CredentialsPresent.
 func (s *StorageIntegration) SetCredentialsPresent(val bool) {
 	s.CredentialsPresent = val
+}
+
+// SetBucketName sets the value of BucketName.
+func (s *StorageIntegration) SetBucketName(val OptString) {
+	s.BucketName = val
+}
+
+// SetRegion sets the value of Region.
+func (s *StorageIntegration) SetRegion(val OptString) {
+	s.Region = val
+}
+
+// SetEndpointURL sets the value of EndpointURL.
+func (s *StorageIntegration) SetEndpointURL(val OptString) {
+	s.EndpointURL = val
+}
+
+// SetForcePathStyle sets the value of ForcePathStyle.
+func (s *StorageIntegration) SetForcePathStyle(val OptBool) {
+	s.ForcePathStyle = val
+}
+
+// SetAccessKey sets the value of AccessKey.
+func (s *StorageIntegration) SetAccessKey(val OptString) {
+	s.AccessKey = val
+}
+
+// SetSecretKey sets the value of SecretKey.
+func (s *StorageIntegration) SetSecretKey(val OptMaskedCredential) {
+	s.SecretKey = val
 }
 
 // StorageIntegrationHeaders wraps StorageIntegration with response headers.
@@ -15974,24 +16312,25 @@ func (s *TenantQuotaOverLimit) init() TenantQuotaOverLimit {
 }
 
 type TenantQuotaUsage struct {
-	SubmissionListeners            NonNegativeInt64                `json:"submission_listeners"`
-	MtaListeners                   NonNegativeInt64                `json:"mta_listeners"`
-	Domains                        NonNegativeInt64                `json:"domains"`
-	InboundRoutes                  NonNegativeInt64                `json:"inbound_routes"`
-	ListenerCredentials            NonNegativeInt64                `json:"listener_credentials"`
-	ScriptSourceBytes              NonNegativeInt64                `json:"script_source_bytes"`
-	SMTPRelays                     NonNegativeInt64                `json:"smtp_relays"`
-	StorageIntegrations            NonNegativeInt64                `json:"storage_integrations"`
-	HTTPEndpoints                  NonNegativeInt64                `json:"http_endpoints"`
-	AutoReplyTemplates             NonNegativeInt64                `json:"auto_reply_templates"`
-	ManualTenantSuppressions       NonNegativeInt64                `json:"manual_tenant_suppressions"`
-	RecipientSets                  NonNegativeInt64                `json:"recipient_sets"`
-	RecipientSetMembers            NonNegativeInt64                `json:"recipient_set_members"`
-	DedicatedIPLeases              NonNegativeInt64                `json:"dedicated_ip_leases"`
-	DedicatedIPAddresses           NonNegativeInt64                `json:"dedicated_ip_addresses"`
-	ListenerCredentialsPerListener OptListenerScopedQuotaUsage     `json:"listener_credentials_per_listener"`
-	ScriptRevisionsPerListener     OptListenerScopedQuotaUsage     `json:"script_revisions_per_listener"`
-	RecipientSetMembersPerSet      OptRecipientSetScopedQuotaUsage `json:"recipient_set_members_per_set"`
+	SubmissionListeners             NonNegativeInt64                `json:"submission_listeners"`
+	MtaListeners                    NonNegativeInt64                `json:"mta_listeners"`
+	Domains                         NonNegativeInt64                `json:"domains"`
+	InboundRoutes                   NonNegativeInt64                `json:"inbound_routes"`
+	ListenerCredentials             NonNegativeInt64                `json:"listener_credentials"`
+	ScriptSourceBytes               NonNegativeInt64                `json:"script_source_bytes"`
+	SMTPRelays                      NonNegativeInt64                `json:"smtp_relays"`
+	StorageIntegrations             NonNegativeInt64                `json:"storage_integrations"`
+	HTTPEndpoints                   NonNegativeInt64                `json:"http_endpoints"`
+	AutoReplyTemplates              NonNegativeInt64                `json:"auto_reply_templates"`
+	ManualTenantSuppressions        NonNegativeInt64                `json:"manual_tenant_suppressions"`
+	RecipientSets                   NonNegativeInt64                `json:"recipient_sets"`
+	RecipientSetMembers             NonNegativeInt64                `json:"recipient_set_members"`
+	DedicatedIPLeases               NonNegativeInt64                `json:"dedicated_ip_leases"`
+	DedicatedIPAddresses            NonNegativeInt64                `json:"dedicated_ip_addresses"`
+	ListenerCredentialsPerListener  OptListenerScopedQuotaUsage     `json:"listener_credentials_per_listener"`
+	ScriptRevisionsPerListener      OptListenerScopedQuotaUsage     `json:"script_revisions_per_listener"`
+	WebhookSubscriptionsPerListener OptListenerScopedQuotaUsage     `json:"webhook_subscriptions_per_listener"`
+	RecipientSetMembersPerSet       OptRecipientSetScopedQuotaUsage `json:"recipient_set_members_per_set"`
 }
 
 // GetSubmissionListeners returns the value of SubmissionListeners.
@@ -16077,6 +16416,11 @@ func (s *TenantQuotaUsage) GetListenerCredentialsPerListener() OptListenerScoped
 // GetScriptRevisionsPerListener returns the value of ScriptRevisionsPerListener.
 func (s *TenantQuotaUsage) GetScriptRevisionsPerListener() OptListenerScopedQuotaUsage {
 	return s.ScriptRevisionsPerListener
+}
+
+// GetWebhookSubscriptionsPerListener returns the value of WebhookSubscriptionsPerListener.
+func (s *TenantQuotaUsage) GetWebhookSubscriptionsPerListener() OptListenerScopedQuotaUsage {
+	return s.WebhookSubscriptionsPerListener
 }
 
 // GetRecipientSetMembersPerSet returns the value of RecipientSetMembersPerSet.
@@ -16167,6 +16511,11 @@ func (s *TenantQuotaUsage) SetListenerCredentialsPerListener(val OptListenerScop
 // SetScriptRevisionsPerListener sets the value of ScriptRevisionsPerListener.
 func (s *TenantQuotaUsage) SetScriptRevisionsPerListener(val OptListenerScopedQuotaUsage) {
 	s.ScriptRevisionsPerListener = val
+}
+
+// SetWebhookSubscriptionsPerListener sets the value of WebhookSubscriptionsPerListener.
+func (s *TenantQuotaUsage) SetWebhookSubscriptionsPerListener(val OptListenerScopedQuotaUsage) {
+	s.WebhookSubscriptionsPerListener = val
 }
 
 // SetRecipientSetMembersPerSet sets the value of RecipientSetMembersPerSet.
@@ -16734,6 +17083,7 @@ func (*TooManyRequestsHeaders) createSMTPRelayRes()                        {}
 func (*TooManyRequestsHeaders) createStorageIntegrationRes()               {}
 func (*TooManyRequestsHeaders) createTenantSuppressionRes()                {}
 func (*TooManyRequestsHeaders) createWebhookEndpointRes()                  {}
+func (*TooManyRequestsHeaders) createWebhookSubscriptionRes()              {}
 func (*TooManyRequestsHeaders) deleteAutoReplyTemplateRes()                {}
 func (*TooManyRequestsHeaders) deleteDomainRes()                           {}
 func (*TooManyRequestsHeaders) deleteInboundRouteRes()                     {}
@@ -16751,6 +17101,7 @@ func (*TooManyRequestsHeaders) deleteTenantMTARateLimitOverrideRes()       {}
 func (*TooManyRequestsHeaders) deleteTenantSuppressionRes()                {}
 func (*TooManyRequestsHeaders) deleteWebhookEndpointCredentialRes()        {}
 func (*TooManyRequestsHeaders) deleteWebhookEndpointRes()                  {}
+func (*TooManyRequestsHeaders) deleteWebhookSubscriptionRes()              {}
 func (*TooManyRequestsHeaders) exportListenerScriptRes()                   {}
 func (*TooManyRequestsHeaders) getAutoReplyTemplateByRefRes()              {}
 func (*TooManyRequestsHeaders) getAutoReplyTemplateContentRes()            {}
@@ -16786,6 +17137,7 @@ func (*TooManyRequestsHeaders) getTenantRes()                              {}
 func (*TooManyRequestsHeaders) getTenantSuppressionRes()                   {}
 func (*TooManyRequestsHeaders) getWebhookEndpointByRefRes()                {}
 func (*TooManyRequestsHeaders) getWebhookEndpointRes()                     {}
+func (*TooManyRequestsHeaders) getWebhookSubscriptionRes()                 {}
 func (*TooManyRequestsHeaders) listAPITokensRes()                          {}
 func (*TooManyRequestsHeaders) listAuditLogRes()                           {}
 func (*TooManyRequestsHeaders) listAutoReplyTemplatesRes()                 {}
@@ -16807,16 +17159,19 @@ func (*TooManyRequestsHeaders) listStorageIntegrationsRes()                {}
 func (*TooManyRequestsHeaders) listTenantDedicatedIPPoolsRes()             {}
 func (*TooManyRequestsHeaders) listTenantSuppressionsRes()                 {}
 func (*TooManyRequestsHeaders) listWebhookEndpointsRes()                   {}
+func (*TooManyRequestsHeaders) listWebhookSubscriptionsRes()               {}
 func (*TooManyRequestsHeaders) publishListenerScriptRevisionRes()          {}
 func (*TooManyRequestsHeaders) putListenerMTARateLimitOverrideRes()        {}
 func (*TooManyRequestsHeaders) putTenantMTARateLimitOverrideRes()          {}
 func (*TooManyRequestsHeaders) replaceDomainRes()                          {}
 func (*TooManyRequestsHeaders) replaceMemberRes()                          {}
 func (*TooManyRequestsHeaders) replaceSendingDomainPolicyRes()             {}
+func (*TooManyRequestsHeaders) replaceWebhookSubscriptionRes()             {}
 func (*TooManyRequestsHeaders) revokeAPITokenRes()                         {}
 func (*TooManyRequestsHeaders) revokeConnectedAppRes()                     {}
 func (*TooManyRequestsHeaders) revokeInviteRes()                           {}
 func (*TooManyRequestsHeaders) rollbackListenerScriptRes()                 {}
+func (*TooManyRequestsHeaders) rotateDomainDKIMKeyRes()                    {}
 func (*TooManyRequestsHeaders) rotateWebhookEndpointSecretRes()            {}
 func (*TooManyRequestsHeaders) searchTenantResourcesRes()                  {}
 func (*TooManyRequestsHeaders) sendSMTPForwardDestinationVerificationRes() {}
@@ -16893,6 +17248,7 @@ func (*UnauthorizedHeaders) createSMTPRelayRes()                        {}
 func (*UnauthorizedHeaders) createStorageIntegrationRes()               {}
 func (*UnauthorizedHeaders) createTenantSuppressionRes()                {}
 func (*UnauthorizedHeaders) createWebhookEndpointRes()                  {}
+func (*UnauthorizedHeaders) createWebhookSubscriptionRes()              {}
 func (*UnauthorizedHeaders) deleteAutoReplyTemplateRes()                {}
 func (*UnauthorizedHeaders) deleteDomainRes()                           {}
 func (*UnauthorizedHeaders) deleteInboundRouteRes()                     {}
@@ -16910,6 +17266,7 @@ func (*UnauthorizedHeaders) deleteTenantMTARateLimitOverrideRes()       {}
 func (*UnauthorizedHeaders) deleteTenantSuppressionRes()                {}
 func (*UnauthorizedHeaders) deleteWebhookEndpointCredentialRes()        {}
 func (*UnauthorizedHeaders) deleteWebhookEndpointRes()                  {}
+func (*UnauthorizedHeaders) deleteWebhookSubscriptionRes()              {}
 func (*UnauthorizedHeaders) exportListenerScriptRes()                   {}
 func (*UnauthorizedHeaders) getAutoReplyTemplateByRefRes()              {}
 func (*UnauthorizedHeaders) getAutoReplyTemplateContentRes()            {}
@@ -16945,6 +17302,7 @@ func (*UnauthorizedHeaders) getTenantRes()                              {}
 func (*UnauthorizedHeaders) getTenantSuppressionRes()                   {}
 func (*UnauthorizedHeaders) getWebhookEndpointByRefRes()                {}
 func (*UnauthorizedHeaders) getWebhookEndpointRes()                     {}
+func (*UnauthorizedHeaders) getWebhookSubscriptionRes()                 {}
 func (*UnauthorizedHeaders) listAPITokensRes()                          {}
 func (*UnauthorizedHeaders) listAuditLogRes()                           {}
 func (*UnauthorizedHeaders) listAutoReplyTemplatesRes()                 {}
@@ -16966,16 +17324,19 @@ func (*UnauthorizedHeaders) listStorageIntegrationsRes()                {}
 func (*UnauthorizedHeaders) listTenantDedicatedIPPoolsRes()             {}
 func (*UnauthorizedHeaders) listTenantSuppressionsRes()                 {}
 func (*UnauthorizedHeaders) listWebhookEndpointsRes()                   {}
+func (*UnauthorizedHeaders) listWebhookSubscriptionsRes()               {}
 func (*UnauthorizedHeaders) publishListenerScriptRevisionRes()          {}
 func (*UnauthorizedHeaders) putListenerMTARateLimitOverrideRes()        {}
 func (*UnauthorizedHeaders) putTenantMTARateLimitOverrideRes()          {}
 func (*UnauthorizedHeaders) replaceDomainRes()                          {}
 func (*UnauthorizedHeaders) replaceMemberRes()                          {}
 func (*UnauthorizedHeaders) replaceSendingDomainPolicyRes()             {}
+func (*UnauthorizedHeaders) replaceWebhookSubscriptionRes()             {}
 func (*UnauthorizedHeaders) revokeAPITokenRes()                         {}
 func (*UnauthorizedHeaders) revokeConnectedAppRes()                     {}
 func (*UnauthorizedHeaders) revokeInviteRes()                           {}
 func (*UnauthorizedHeaders) rollbackListenerScriptRes()                 {}
+func (*UnauthorizedHeaders) rotateDomainDKIMKeyRes()                    {}
 func (*UnauthorizedHeaders) rotateWebhookEndpointSecretRes()            {}
 func (*UnauthorizedHeaders) searchTenantResourcesRes()                  {}
 func (*UnauthorizedHeaders) sendSMTPForwardDestinationVerificationRes() {}
@@ -17043,17 +17404,22 @@ func (*UnprocessableContentHeaders) createSMTPRelayRes()                    {}
 func (*UnprocessableContentHeaders) createStorageIntegrationRes()           {}
 func (*UnprocessableContentHeaders) createTenantSuppressionRes()            {}
 func (*UnprocessableContentHeaders) createWebhookEndpointRes()              {}
+func (*UnprocessableContentHeaders) createWebhookSubscriptionRes()          {}
 func (*UnprocessableContentHeaders) deleteListenerCredentialRes()           {}
 func (*UnprocessableContentHeaders) deleteListenerMTARateLimitOverrideRes() {}
+func (*UnprocessableContentHeaders) deleteWebhookSubscriptionRes()          {}
 func (*UnprocessableContentHeaders) getListenerMTARateLimitOverrideRes()    {}
 func (*UnprocessableContentHeaders) getSendingDomainPolicyRes()             {}
+func (*UnprocessableContentHeaders) getWebhookSubscriptionRes()             {}
 func (*UnprocessableContentHeaders) listListenerCredentialsRes()            {}
+func (*UnprocessableContentHeaders) listWebhookSubscriptionsRes()           {}
 func (*UnprocessableContentHeaders) publishListenerScriptRevisionRes()      {}
 func (*UnprocessableContentHeaders) putListenerMTARateLimitOverrideRes()    {}
 func (*UnprocessableContentHeaders) putTenantMTARateLimitOverrideRes()      {}
 func (*UnprocessableContentHeaders) replaceDomainRes()                      {}
 func (*UnprocessableContentHeaders) replaceMemberRes()                      {}
 func (*UnprocessableContentHeaders) replaceSendingDomainPolicyRes()         {}
+func (*UnprocessableContentHeaders) replaceWebhookSubscriptionRes()         {}
 func (*UnprocessableContentHeaders) rollbackListenerScriptRes()             {}
 func (*UnprocessableContentHeaders) setAutoReplyTemplateActiveRes()         {}
 func (*UnprocessableContentHeaders) setSMTPRelayActiveRes()                 {}
@@ -17390,11 +17756,13 @@ func (s *UpdateSMTPRelayRequest) SetPassword(val string) {
 
 // Ref: #/UpdateStorageIntegrationRequest
 type UpdateStorageIntegrationRequest struct {
-	DisplayName    string `json:"display_name"`
-	AccessKey      string `json:"access_key"`
-	SecretKey      string `json:"secret_key"`
-	BucketName     string `json:"bucket_name"`
-	Region         string `json:"region"`
+	DisplayName string `json:"display_name"`
+	AccessKey   string `json:"access_key"`
+	SecretKey   string `json:"secret_key"`
+	BucketName  string `json:"bucket_name"`
+	Region      string `json:"region"`
+	// An absolute http or https URL without user information, query, or fragment; empty for the AWS
+	// endpoint of the region.
 	EndpointURL    string `json:"endpoint_url"`
 	ForcePathStyle bool   `json:"force_path_style"`
 }
@@ -17519,8 +17887,8 @@ type WebhookEndpoint struct {
 	TargetURL        string    `json:"target_url"`
 	SigningKid       string    `json:"signing_kid"`
 	HasSigningSecret bool      `json:"has_signing_secret"`
-	// The header that carries the endpoint's stored credential on routing-script mx.http calls, or absent
-	// when the endpoint has none. The credential value is write-only and never returned.
+	// The header that carries the endpoint's stored credential on routing-script corbie.http calls, or
+	// absent when the endpoint has none. The credential value is write-only and never returned.
 	CredentialHeader OptString `json:"credential_header"`
 	IsActive         bool      `json:"is_active"`
 	CreatedAt        time.Time `json:"created_at"`
@@ -17669,3 +18037,169 @@ func (*WebhookEndpointHeaders) getWebhookEndpointRes()              {}
 func (*WebhookEndpointHeaders) setWebhookEndpointActiveRes()        {}
 func (*WebhookEndpointHeaders) setWebhookEndpointCredentialRes()    {}
 func (*WebhookEndpointHeaders) updateWebhookEndpointRes()           {}
+
+type WebhookEventTypes []WebhookEventTypesItem
+
+type WebhookEventTypesItem string
+
+const (
+	WebhookEventTypesItem_         WebhookEventTypesItem = "*"
+	WebhookEventTypesItem_accepted WebhookEventTypesItem = "accepted"
+	WebhookEventTypesItem_attempt  WebhookEventTypesItem = "attempt"
+	WebhookEventTypesItem_fault    WebhookEventTypesItem = "fault"
+)
+
+// AllValues returns all WebhookEventTypesItem values.
+func (WebhookEventTypesItem) AllValues() []WebhookEventTypesItem {
+	return []WebhookEventTypesItem{
+		WebhookEventTypesItem_,
+		WebhookEventTypesItem_accepted,
+		WebhookEventTypesItem_attempt,
+		WebhookEventTypesItem_fault,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WebhookEventTypesItem) MarshalText() ([]byte, error) {
+	switch s {
+	case WebhookEventTypesItem_:
+		return []byte(s), nil
+	case WebhookEventTypesItem_accepted:
+		return []byte(s), nil
+	case WebhookEventTypesItem_attempt:
+		return []byte(s), nil
+	case WebhookEventTypesItem_fault:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WebhookEventTypesItem) UnmarshalText(data []byte) error {
+	switch WebhookEventTypesItem(data) {
+	case WebhookEventTypesItem_:
+		*s = WebhookEventTypesItem_
+		return nil
+	case WebhookEventTypesItem_accepted:
+		*s = WebhookEventTypesItem_accepted
+		return nil
+	case WebhookEventTypesItem_attempt:
+		*s = WebhookEventTypesItem_attempt
+		return nil
+	case WebhookEventTypesItem_fault:
+		*s = WebhookEventTypesItem_fault
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/WebhookSubscription
+type WebhookSubscription struct {
+	ID                uuid.UUID         `json:"id"`
+	TenantID          uuid.UUID         `json:"tenant_id"`
+	ListenerID        uuid.UUID         `json:"listener_id"`
+	WebhookEndpointID uuid.UUID         `json:"webhook_endpoint_id"`
+	EventTypes        WebhookEventTypes `json:"event_types"`
+	CreatedAt         time.Time         `json:"created_at"`
+}
+
+// GetID returns the value of ID.
+func (s *WebhookSubscription) GetID() uuid.UUID {
+	return s.ID
+}
+
+// GetTenantID returns the value of TenantID.
+func (s *WebhookSubscription) GetTenantID() uuid.UUID {
+	return s.TenantID
+}
+
+// GetListenerID returns the value of ListenerID.
+func (s *WebhookSubscription) GetListenerID() uuid.UUID {
+	return s.ListenerID
+}
+
+// GetWebhookEndpointID returns the value of WebhookEndpointID.
+func (s *WebhookSubscription) GetWebhookEndpointID() uuid.UUID {
+	return s.WebhookEndpointID
+}
+
+// GetEventTypes returns the value of EventTypes.
+func (s *WebhookSubscription) GetEventTypes() WebhookEventTypes {
+	return s.EventTypes
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *WebhookSubscription) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *WebhookSubscription) SetID(val uuid.UUID) {
+	s.ID = val
+}
+
+// SetTenantID sets the value of TenantID.
+func (s *WebhookSubscription) SetTenantID(val uuid.UUID) {
+	s.TenantID = val
+}
+
+// SetListenerID sets the value of ListenerID.
+func (s *WebhookSubscription) SetListenerID(val uuid.UUID) {
+	s.ListenerID = val
+}
+
+// SetWebhookEndpointID sets the value of WebhookEndpointID.
+func (s *WebhookSubscription) SetWebhookEndpointID(val uuid.UUID) {
+	s.WebhookEndpointID = val
+}
+
+// SetEventTypes sets the value of EventTypes.
+func (s *WebhookSubscription) SetEventTypes(val WebhookEventTypes) {
+	s.EventTypes = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *WebhookSubscription) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+// WebhookSubscriptionHeaders wraps WebhookSubscription with response headers.
+type WebhookSubscriptionHeaders struct {
+	Location OptString
+	XTraceID OptString
+	Response WebhookSubscription
+}
+
+// GetLocation returns the value of Location.
+func (s *WebhookSubscriptionHeaders) GetLocation() OptString {
+	return s.Location
+}
+
+// GetXTraceID returns the value of XTraceID.
+func (s *WebhookSubscriptionHeaders) GetXTraceID() OptString {
+	return s.XTraceID
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookSubscriptionHeaders) GetResponse() WebhookSubscription {
+	return s.Response
+}
+
+// SetLocation sets the value of Location.
+func (s *WebhookSubscriptionHeaders) SetLocation(val OptString) {
+	s.Location = val
+}
+
+// SetXTraceID sets the value of XTraceID.
+func (s *WebhookSubscriptionHeaders) SetXTraceID(val OptString) {
+	s.XTraceID = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookSubscriptionHeaders) SetResponse(val WebhookSubscription) {
+	s.Response = val
+}
+
+func (*WebhookSubscriptionHeaders) createWebhookSubscriptionRes() {}

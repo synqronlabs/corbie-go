@@ -6,7 +6,7 @@ import (
 	"context"
 	"iter"
 
-	"github.com/synqronlabs/corbie-go/admin/api"
+	"github.com/synqronlabs/corbie-go/v2/admin/api"
 )
 
 // SuppressionsService provides access to the Suppressions resource family.

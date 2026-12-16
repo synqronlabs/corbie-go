@@ -11,10 +11,10 @@ pagination, and client core is hand-written.
 ## Install
 
 ```sh
-go get github.com/synqronlabs/corbie-go/admin
+go get github.com/synqronlabs/corbie-go/v2/admin
 ```
 
-Requires Go 1.26.4 or later (see `go.mod`).
+Requires Go 1.27.0 or later (see `go.mod`).
 
 ## Quick start
 
@@ -26,7 +26,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/synqronlabs/corbie-go/admin"
+	"github.com/synqronlabs/corbie-go/v2/admin"
 )
 
 func main() {
@@ -59,15 +59,15 @@ or self-hosted environments.
 `Client` embeds the generated `*api.Client`, so every generated operation is
 also available directly. The tenant-bound services add typed errors, lazy
 pagination, and options without `Opt*` wrappers. The generated types and
-operations live in `github.com/synqronlabs/corbie-go/admin/api`.
+operations live in `github.com/synqronlabs/corbie-go/v2/admin/api`.
 
 The ergonomic layer covers every tenant-bound resource family, including
 members and invites, API tokens, domains, listeners and listener credentials,
 per-listener routing scripts, suppressions, recipient sets, auto-reply
 templates, forwarding destinations, inbound routes, relays, storage
-integrations, webhook endpoints, connected apps, deliverability, quotas, rate
-limits, audit log, resource search, and mail analytics. The embedded generated
-client remains available for escape hatches.
+integrations, webhook endpoints and subscriptions, connected apps,
+deliverability, quotas, rate limits, audit log, resource search, and mail
+analytics. The embedded generated client remains available for escape hatches.
 
 ## Scope
 
@@ -75,10 +75,12 @@ The SDK covers tenant-bound administration only. Platform-administrator,
 account self-service, billing, signup, and authentication operations are
 intentionally excluded, along with global/platform suppressions, platform
 resources, and platform commercial endpoints. The generated package currently
-exposes 121 operations, including stored auto-reply template content at
-`/v1/tenants/{slug}/auto-reply-templates/{template_id}/content` and the per-listener
+exposes 127 operations, including stored auto-reply template content at
+`/v1/tenants/{slug}/auto-reply-templates/{template_id}/content`, the per-listener
 client notification setting at
-`/v1/tenants/{slug}/listeners/{listener_id}/notifications`.
+`/v1/tenants/{slug}/listeners/{listener_id}/notifications`, and listener
+webhook subscriptions at
+`/v1/tenants/{slug}/listeners/{listener_id}/webhook-subscriptions`.
 
 ## Authentication
 
@@ -300,6 +302,45 @@ listeners drop after acceptance. The listener record reports the published
 revision in `ActiveScriptRevisionID` and whether the script may read the message
 body in `ScriptBodyAccess`.
 
+### Webhook subscriptions
+
+A listener can deliver its client notification events to one or more active
+webhook endpoints. Each subscription selects `accepted`, `attempt`, and `fault`
+events or `["*"]` for every event type:
+
+```go
+subscriptions, err := admin.Collect(ws.WebhookSubscriptions.List(ctx, listenerID, admin.ListWebhookSubscriptionsOptions{}))
+subscription, err := ws.WebhookSubscriptions.Create(ctx, listenerID, admin.CreateWebhookSubscriptionRequest{
+	WebhookEndpointID: endpointID,
+	EventTypes:        api.WebhookEventTypes{api.WebhookEventTypesItem_},
+})
+subscription, err = ws.WebhookSubscriptions.Replace(ctx, listenerID, subscription.ID, admin.ReplaceWebhookSubscriptionRequest{
+	EventTypes: api.WebhookEventTypes{api.WebhookEventTypesItem_accepted},
+})
+err = ws.WebhookSubscriptions.Delete(ctx, listenerID, subscription.ID)
+```
+
+Deliveries are signed with the endpoint's signing secret and can be verified
+and decoded with [`mail/webhook`](../mail/webhook/README.md). The endpoint
+cannot be deactivated or deleted while a subscription delivers to it.
+
+## Domains
+
+`Domains.Replace` replaces both the nullable DMARC report address and the
+domain's outbound sending state:
+
+```go
+domain, err := ws.Domains.Replace(ctx, domainID, admin.ReplaceDomainInput{
+	DMARCReportAddress: &reportAddress,
+	SendingEnabled:     true,
+})
+```
+
+Switching sending off keeps the domain, its inbound route, and its
+sending-domain-policy grants. `Domains.RotateDKIMKey` starts a DKIM key rotation
+ahead of the scheduled one. The domain record reports the active selector,
+when it last rotated, and any rotation in progress.
+
 ## Routing scripts
 
 Each listener runs one published Lua 5.4 routing script. Revisions are saved as
@@ -350,9 +391,11 @@ listener-type default, and `SetBodyAccess` opts an MTA listener in or out of the
 `mail.body` methods (`text()`, `attachments()`, and `links()`). Runtimes pick up
 a published change within 30 seconds.
 
-Webhook endpoints are the destinations a script names in `corbie.http`. Accepted
-messages, delivery attempts, and sampled MTA routing-script faults arrive on the
-client notification stream in [`mail/notify`](../mail/notify/README.md).
+Webhook endpoints are the destinations a script names in `corbie.http` and the
+targets of [webhook subscriptions](#webhook-subscriptions). Accepted messages,
+delivery attempts, and sampled MTA routing-script faults arrive on the client
+notification stream in [`mail/notify`](../mail/notify/README.md) or on subscribed
+webhooks.
 
 An endpoint can authenticate to a third-party API instead of verifying
 Corbie's signature: `WebhookEndpoints.SetCredential` stores a write-only
@@ -390,8 +433,9 @@ overview, err := ws.MailAnalytics.GetOverview(ctx, admin.GetMailAnalyticsOvervie
 Other services include `Members`, `APITokens`, `ListenerCredentials`,
 `RoutingScripts`, `Suppressions`, `AutoReplyTemplates`,
 `SMTPForwardDestinations`, `InboundRoutes`, `SMTPRelays`, `StorageIntegrations`,
-`WebhookEndpoints`, `ConnectedApps`, `Deliverability`, `Quotas`,
-`MTARateLimits`, `AuditLog`, `ResourceSearch`, and `DedicatedIPPools`.
+`WebhookEndpoints`, `WebhookSubscriptions`, `ConnectedApps`, `Deliverability`,
+`Quotas`, `MTARateLimits`, `AuditLog`, `ResourceSearch`, and
+`DedicatedIPPools`.
 
 ### Model aliases
 

@@ -13,8 +13,8 @@ import (
 type SecuritySource interface {
 	// BearerAuth provides BearerAuth security value.
 	// A bearer token the control plane issued: a session, an API token, or a connected app's access token
-	// (docs/design/identity.md). Operation authorization and tenant ownership are enforced separately from
-	// generated validation.
+	// (docs/concepts/identity/api-tokens-and-scopes.md). Operation authorization and tenant ownership are
+	// enforced separately from generated validation.
 	BearerAuth(ctx context.Context, operationName OperationName) (BearerAuth, error)
 }
 
@@ -38,6 +38,7 @@ var operationRolesBearerAuth = map[string][]string{
 	CreateStorageIntegrationOperation:               []string{},
 	CreateTenantSuppressionOperation:                []string{},
 	CreateWebhookEndpointOperation:                  []string{},
+	CreateWebhookSubscriptionOperation:              []string{},
 	DeleteAutoReplyTemplateOperation:                []string{},
 	DeleteDomainOperation:                           []string{},
 	DeleteInboundRouteOperation:                     []string{},
@@ -55,6 +56,7 @@ var operationRolesBearerAuth = map[string][]string{
 	DeleteTenantSuppressionOperation:                []string{},
 	DeleteWebhookEndpointOperation:                  []string{},
 	DeleteWebhookEndpointCredentialOperation:        []string{},
+	DeleteWebhookSubscriptionOperation:              []string{},
 	ExportListenerScriptOperation:                   []string{},
 	GetAutoReplyTemplateOperation:                   []string{},
 	GetAutoReplyTemplateByRefOperation:              []string{},
@@ -90,6 +92,7 @@ var operationRolesBearerAuth = map[string][]string{
 	GetTenantSuppressionOperation:                   []string{},
 	GetWebhookEndpointOperation:                     []string{},
 	GetWebhookEndpointByRefOperation:                []string{},
+	GetWebhookSubscriptionOperation:                 []string{},
 	ListAPITokensOperation:                          []string{},
 	ListAuditLogOperation:                           []string{},
 	ListAutoReplyTemplatesOperation:                 []string{},
@@ -111,16 +114,19 @@ var operationRolesBearerAuth = map[string][]string{
 	ListTenantDedicatedIPPoolsOperation:             []string{},
 	ListTenantSuppressionsOperation:                 []string{},
 	ListWebhookEndpointsOperation:                   []string{},
+	ListWebhookSubscriptionsOperation:               []string{},
 	PublishListenerScriptRevisionOperation:          []string{},
 	PutListenerMTARateLimitOverrideOperation:        []string{},
 	PutTenantMTARateLimitOverrideOperation:          []string{},
 	ReplaceDomainOperation:                          []string{},
 	ReplaceMemberOperation:                          []string{},
 	ReplaceSendingDomainPolicyOperation:             []string{},
+	ReplaceWebhookSubscriptionOperation:             []string{},
 	RevokeAPITokenOperation:                         []string{},
 	RevokeConnectedAppOperation:                     []string{},
 	RevokeInviteOperation:                           []string{},
 	RollbackListenerScriptOperation:                 []string{},
+	RotateDomainDKIMKeyOperation:                    []string{},
 	RotateWebhookEndpointSecretOperation:            []string{},
 	SearchTenantResourcesOperation:                  []string{},
 	SendSMTPForwardDestinationVerificationOperation: []string{},

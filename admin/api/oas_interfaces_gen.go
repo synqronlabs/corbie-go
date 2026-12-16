@@ -73,6 +73,10 @@ type CreateWebhookEndpointRes interface {
 	createWebhookEndpointRes()
 }
 
+type CreateWebhookSubscriptionRes interface {
+	createWebhookSubscriptionRes()
+}
+
 type DeleteAutoReplyTemplateRes interface {
 	deleteAutoReplyTemplateRes()
 }
@@ -139,6 +143,10 @@ type DeleteWebhookEndpointCredentialRes interface {
 
 type DeleteWebhookEndpointRes interface {
 	deleteWebhookEndpointRes()
+}
+
+type DeleteWebhookSubscriptionRes interface {
+	deleteWebhookSubscriptionRes()
 }
 
 type ExportListenerScriptRes interface {
@@ -281,6 +289,10 @@ type GetWebhookEndpointRes interface {
 	getWebhookEndpointRes()
 }
 
+type GetWebhookSubscriptionRes interface {
+	getWebhookSubscriptionRes()
+}
+
 type ListAPITokensRes interface {
 	listAPITokensRes()
 }
@@ -365,6 +377,10 @@ type ListWebhookEndpointsRes interface {
 	listWebhookEndpointsRes()
 }
 
+type ListWebhookSubscriptionsRes interface {
+	listWebhookSubscriptionsRes()
+}
+
 type PublishListenerScriptRevisionRes interface {
 	publishListenerScriptRevisionRes()
 }
@@ -389,6 +405,10 @@ type ReplaceSendingDomainPolicyRes interface {
 	replaceSendingDomainPolicyRes()
 }
 
+type ReplaceWebhookSubscriptionRes interface {
+	replaceWebhookSubscriptionRes()
+}
+
 type RevokeAPITokenRes interface {
 	revokeAPITokenRes()
 }
@@ -403,6 +423,10 @@ type RevokeInviteRes interface {
 
 type RollbackListenerScriptRes interface {
 	rollbackListenerScriptRes()
+}
+
+type RotateDomainDKIMKeyRes interface {
+	rotateDomainDKIMKeyRes()
 }
 
 type RotateWebhookEndpointSecretRes interface {

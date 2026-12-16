@@ -1,8 +1,9 @@
 # Corbie Mail SDK
 
-A Go SDK for the Corbie mail-facing runtime surfaces: SMTP submission, signed
-routing-script endpoint verification, inbound message parsing, recipient
-feedback, and client notification consumption.
+A Go SDK for the Corbie mail-facing runtime surfaces: SMTP and HTTPS
+submission, signed routing-script endpoint and notification webhook
+verification, inbound message parsing, recipient feedback, and client
+notification consumption.
 
 The library wraps the open-source
 [`github.com/synqronlabs/raven`](https://github.com/synqronlabs/raven) SMTP
@@ -13,10 +14,10 @@ analytics lives in the separate [`admin`](../admin) SDK.
 ## Install
 
 ```sh
-go get github.com/synqronlabs/corbie-go/mail
+go get github.com/synqronlabs/corbie-go/v2/mail
 ```
 
-Requires Go 1.26.4 or later (see `go.mod`).
+Requires Go 1.27.0 or later (see `go.mod`).
 
 ## Quick start
 
@@ -28,7 +29,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/synqronlabs/corbie-go/mail"
+	"github.com/synqronlabs/corbie-go/v2/mail"
 )
 
 func main() {
@@ -115,6 +116,39 @@ result, err := client.SendRaw(ctx,
 	renderedReader,
 )
 ```
+
+## Submitting over HTTPS
+
+For environments that can make HTTP requests but cannot speak SMTP, use
+`NewHTTP` (or `New` with `WithBaseURL`) to submit raw RFC 822 messages to
+`POST /v1/messages`. The request uses HTTP Basic auth with the same listener
+credential, sends `Content-Type: message/rfc822`, and puts the envelope in the
+query string (`from`, repeated `to`). A `202` response means Corbie durably
+queued the message.
+
+```go
+client, err := mail.NewHTTP(
+	mail.WithBaseURL("https://smtp.corbie.mx"),
+	mail.WithCredentials(username, secret),
+)
+if err != nil {
+	log.Fatal(err)
+}
+defer client.Close()
+
+result, err := client.Send(ctx, msg)
+// or stream a pre-rendered message:
+// result, err := client.SendRaw(ctx, mail.Envelope{From: from, To: recipients}, reader)
+```
+
+HTTPS submission supports a subset of SMTP: it is raw-message only, returns no
+per-recipient detail, and rejects `DELIVERBY` and `REQUIRETLS` envelope
+extensions. A refusal is a `*mail.HTTPError` with `StatusCode`, the stable
+problem `Code`, `Detail`, and `RetryAfter`. When the mail server made the
+decision, `SMTP` carries the underlying `*mail.SMTPError` and `errors.As` can
+extract it too. Check `Retryable`/`Permanent` or the problem code to decide
+whether to retry; the SDK does not retry automatically. Retry a `429` or `503`
+with the same request and a stable `Message-ID`.
 
 ## Delivery deadlines
 
@@ -213,7 +247,7 @@ does not rewrite a raw message.
 
 ## Errors
 
-Rejected commands are returned as `*mail.SMTPError`:
+Rejected SMTP commands are returned as `*mail.SMTPError`:
 
 ```go
 var smtpErr *mail.SMTPError
@@ -229,6 +263,10 @@ if errors.As(err, &smtpErr) {
 
 When the server replied but rejected the transaction, `Send` still returns a
 `*Result` alongside the error so per-recipient detail is available.
+
+HTTPS submission refusals are returned as `*mail.HTTPError`; inspect
+`StatusCode`, `Code`, `RetryAfter`, and `Retryable`. When the response carries
+an SMTP reply, `errors.As` also matches `*mail.SMTPError`.
 
 Transport failures, connection errors, and context cancellation are returned
 unchanged as wrapped errors.
@@ -246,10 +284,12 @@ Always call `Close` to release pooled connections.
 
 | Option | Description |
 | --- | --- |
-| `WithAddress(host string, port int)` | Required. Submission server host and port. |
+| `WithAddress(host string, port int)` | Submission server host and port for SMTP, or host and optional port for `NewHTTP` (default 443). |
+| `WithBaseURL(string)` | HTTPS submission base URL. Selects HTTPS with `New`; use with `NewHTTP`. |
 | `WithCredentials(username, secret string)` | Required. Submission credential. |
-| `WithTLSConfig(*tls.Config)` | STARTTLS configuration. The default requires TLS 1.2+ and verifies the server certificate. |
-| `WithPoolSize(size int)` | Maximum pooled connections. Default 5. |
+| `WithTLSConfig(*tls.Config)` | STARTTLS configuration for SMTP, or HTTPS transport TLS configuration for `NewHTTP`. The default requires TLS 1.2+ and verifies the server certificate. |
+| `WithHTTPClient(*http.Client)` | HTTP client for the HTTPS submission transport. |
+| `WithPoolSize(size int)` | Maximum pooled SMTP connections. Default 5. |
 | `WithConnectTimeout(timeout time.Duration)` | TCP connect timeout. Default 30s. |
 | `WithLocalName(name string)` | EHLO name. Default `localhost`. |
 
@@ -258,7 +298,8 @@ Always call `Close` to release pooled connections.
 ## Subpackages
 
 - [`mail/webhook`](./webhook/README.md) verifies signed `corbie.http` endpoint calls
-  made by routing scripts.
+  made by routing scripts, and verifies and decodes signed notification webhook
+  deliveries.
 - [`mail/feedback`](./feedback/README.md) submits tenant spam/ham training and
   performs RFC 8058 one-click unsubscribes.
 - [`mail/notify`](./notify/README.md) consumes the listener's client
@@ -271,7 +312,7 @@ Always call `Close` to release pooled connections.
 ## Server limits
 
 The submission service enforces these limits; exceeding them returns an SMTP
-error or truncates the transaction:
+error, an HTTPS refusal, or truncates the transaction:
 
 - 25 MB maximum message size (advertised as `SIZE 26214400`).
 - 998-byte maximum line length (RFC 5322). `Message` bodies over the limit are

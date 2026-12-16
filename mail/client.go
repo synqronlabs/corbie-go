@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"strings"
 	"time"
 
@@ -25,6 +26,7 @@ const defaultPoolSize = 5
 // release its connections.
 type Client struct {
 	pool *ravenclient.Pool
+	http *httpSubmission
 }
 
 // Option configures a [Client] created by [New].
@@ -33,43 +35,52 @@ type Option func(*config) error
 type config struct {
 	host           string
 	port           int
+	portSet        bool
+	baseURL        string
 	username       string
 	secret         string
 	tlsConfig      *tls.Config
 	poolSize       int
 	connectTimeout time.Duration
 	localName      string
+	httpClient     *http.Client
 }
 
 // New creates a submission client.
 //
-// An address and credentials are required. Configure them with
-// [WithAddress] and [WithCredentials].
+// An address and credentials are required for SMTP submission. Configure them
+// with [WithAddress] and [WithCredentials]. When [WithBaseURL] is set instead
+// of [WithAddress], New returns a client that submits over the Corbie HTTPS
+// submission endpoint; see [NewHTTP] for an explicit HTTP constructor.
 func New(opts ...Option) (*Client, error) {
-	cfg := config{
-		port:           DefaultAddressPort,
-		poolSize:       defaultPoolSize,
-		connectTimeout: 30 * time.Second,
+	cfg, err := loadConfig(opts...)
+	if err != nil {
+		return nil, err
 	}
-	for _, opt := range opts {
-		if err := opt(&cfg); err != nil {
-			return nil, err
+	if cfg.baseURL != "" {
+		if strings.TrimSpace(cfg.host) != "" {
+			return nil, errors.New("mail: use either WithAddress or WithBaseURL, not both")
 		}
+		return newHTTPClient(cfg)
 	}
 	if strings.TrimSpace(cfg.host) == "" {
 		return nil, errors.New("mail: server address is required (use WithAddress)")
 	}
-	if cfg.port <= 0 || cfg.port > 65535 {
-		return nil, fmt.Errorf("mail: invalid server port %d", cfg.port)
+	port := cfg.port
+	if !cfg.portSet {
+		port = DefaultAddressPort
 	}
-	if strings.TrimSpace(cfg.username) == "" || cfg.secret == "" {
-		return nil, errors.New("mail: credentials are required (use WithCredentials)")
+	if port <= 0 || port > 65535 {
+		return nil, fmt.Errorf("mail: invalid server port %d", port)
+	}
+	if err := validateCredentials(cfg); err != nil {
+		return nil, err
 	}
 	if cfg.poolSize <= 0 {
 		return nil, fmt.Errorf("mail: invalid pool size %d", cfg.poolSize)
 	}
 
-	dialer := ravenclient.NewDialer(cfg.host, cfg.port)
+	dialer := ravenclient.NewDialer(cfg.host, port)
 	dialer.TLSConfig = cfg.tlsConfig
 	dialer.StartTLS = true
 	dialer.RequireTLS = true
@@ -83,6 +94,54 @@ func New(opts ...Option) (*Client, error) {
 	return &Client{pool: ravenclient.NewPool(dialer, cfg.poolSize)}, nil
 }
 
+// NewHTTP creates a client that submits raw RFC 5322 messages over the Corbie
+// HTTPS submission endpoint (POST /v1/messages).
+//
+// Configure the endpoint with [WithBaseURL], or with [WithAddress] to build an
+// https:// address from a host and optional port (443 by default). Credentials
+// are required and are configured with [WithCredentials].
+//
+// The HTTP transport is the compatibility path for environments that cannot
+// speak SMTP. It supports raw submission only; envelope extensions such as
+// DELIVERBY and REQUIRETLS are SMTP-only. Prefer [New] with SMTP when possible.
+func NewHTTP(opts ...Option) (*Client, error) {
+	cfg, err := loadConfig(opts...)
+	if err != nil {
+		return nil, err
+	}
+	return newHTTPClient(cfg)
+}
+
+// NewHTTPClient is an alias for [NewHTTP].
+func NewHTTPClient(opts ...Option) (*Client, error) {
+	return NewHTTP(opts...)
+}
+
+// HTTPClient is an alias for [Client] configured for HTTP submission.
+type HTTPClient = Client
+
+// loadConfig applies options over the defaults shared by both transports.
+func loadConfig(opts ...Option) (config, error) {
+	cfg := config{
+		poolSize:       defaultPoolSize,
+		connectTimeout: 30 * time.Second,
+	}
+	for _, opt := range opts {
+		if err := opt(&cfg); err != nil {
+			return config{}, err
+		}
+	}
+	return cfg, nil
+}
+
+// validateCredentials checks the submission API key.
+func validateCredentials(cfg config) error {
+	if strings.TrimSpace(cfg.username) == "" || cfg.secret == "" {
+		return errors.New("mail: credentials are required (use WithCredentials)")
+	}
+	return nil
+}
+
 // WithAddress sets the submission server host and port. The host must not
 // include a port.
 //
@@ -91,6 +150,7 @@ func WithAddress(host string, port int) Option {
 	return func(cfg *config) error {
 		cfg.host = host
 		cfg.port = port
+		cfg.portSet = true
 		return nil
 	}
 }
@@ -110,6 +170,32 @@ func WithCredentials(username, secret string) Option {
 		}
 		cfg.username = username
 		cfg.secret = secret
+		return nil
+	}
+}
+
+// WithBaseURL sets the HTTPS submission base URL, for example
+// "https://smtp.corbie.mx". The endpoint path is appended by the client. Use
+// it with [NewHTTP] or with [New] to select the HTTP submission transport.
+func WithBaseURL(baseURL string) Option {
+	return func(cfg *config) error {
+		if strings.TrimSpace(baseURL) == "" {
+			return errors.New("mail: base URL must not be empty")
+		}
+		cfg.baseURL = baseURL
+		return nil
+	}
+}
+
+// WithHTTPClient sets the HTTP client used by the HTTP submission transport.
+// Use it to configure proxies, timeouts, or a custom TLS configuration. The
+// client must not be nil.
+func WithHTTPClient(httpClient *http.Client) Option {
+	return func(cfg *config) error {
+		if httpClient == nil {
+			return errors.New("mail: HTTP client must not be nil")
+		}
+		cfg.httpClient = httpClient
 		return nil
 	}
 }
@@ -169,11 +255,14 @@ func WithLocalName(name string) Option {
 // stable [Message.MessageID] before the first attempt and reuse it on every
 // retry. See the package documentation for the retry contract.
 func (c *Client) Send(ctx context.Context, msg *Message) (*Result, error) {
-	if c == nil || c.pool == nil {
+	if c == nil || (c.pool == nil && c.http == nil) {
 		return nil, errors.New("mail: client is not initialized")
 	}
 	if msg == nil {
 		return nil, errors.New("mail: message is nil")
+	}
+	if c.http != nil {
+		return c.http.sendMessage(ctx, msg)
 	}
 	built, err := msg.build()
 	if err != nil {
@@ -213,11 +302,14 @@ type Envelope struct {
 // de-duplicated, the raw message must carry a stable Message-ID header that is
 // reused on every attempt; see the package documentation.
 func (c *Client) SendRaw(ctx context.Context, envelope Envelope, data io.Reader) (*Result, error) {
-	if c == nil || c.pool == nil {
+	if c == nil || (c.pool == nil && c.http == nil) {
 		return nil, errors.New("mail: client is not initialized")
 	}
 	if data == nil {
 		return nil, errors.New("mail: message data is nil")
+	}
+	if c.http != nil {
+		return c.http.sendRaw(ctx, envelope, data)
 	}
 	ravenEnvelope, err := envelope.raven()
 	if err != nil {

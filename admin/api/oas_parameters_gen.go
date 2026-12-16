@@ -127,6 +127,14 @@ type CreateWebhookEndpointParams struct {
 	Slug TenantSlug
 }
 
+// CreateWebhookSubscriptionParams is parameters of createWebhookSubscription operation.
+type CreateWebhookSubscriptionParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+}
+
 // DeleteAutoReplyTemplateParams is parameters of deleteAutoReplyTemplate operation.
 type DeleteAutoReplyTemplateParams struct {
 	// Tenant slug.
@@ -258,6 +266,16 @@ type DeleteWebhookEndpointCredentialParams struct {
 	// Tenant slug.
 	Slug       TenantSlug
 	EndpointID uuid.UUID
+}
+
+// DeleteWebhookSubscriptionParams is parameters of deleteWebhookSubscription operation.
+type DeleteWebhookSubscriptionParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+	// Webhook subscription identifier.
+	SubscriptionID uuid.UUID
 }
 
 // ExportListenerScriptParams is parameters of exportListenerScript operation.
@@ -550,6 +568,16 @@ type GetWebhookEndpointByRefParams struct {
 	WebhookRef string
 }
 
+// GetWebhookSubscriptionParams is parameters of getWebhookSubscription operation.
+type GetWebhookSubscriptionParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+	// Webhook subscription identifier.
+	SubscriptionID uuid.UUID
+}
+
 // ListAPITokensParams is parameters of listAPITokens operation.
 type ListAPITokensParams struct {
 	// Maximum number of resources to return.
@@ -810,6 +838,18 @@ type ListWebhookEndpointsParams struct {
 	Slug TenantSlug
 }
 
+// ListWebhookSubscriptionsParams is parameters of listWebhookSubscriptions operation.
+type ListWebhookSubscriptionsParams struct {
+	// Maximum number of resources to return.
+	PageSize OptInt `json:",omitempty,omitzero"`
+	// Opaque continuation token returned by the previous page.
+	PageToken OptString `json:",omitempty,omitzero"`
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+}
+
 // PublishListenerScriptRevisionParams is parameters of publishListenerScriptRevision operation.
 type PublishListenerScriptRevisionParams struct {
 	// Tenant slug.
@@ -856,6 +896,16 @@ type ReplaceSendingDomainPolicyParams struct {
 	ListenerID uuid.UUID
 }
 
+// ReplaceWebhookSubscriptionParams is parameters of replaceWebhookSubscription operation.
+type ReplaceWebhookSubscriptionParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Listener identifier.
+	ListenerID uuid.UUID
+	// Webhook subscription identifier.
+	SubscriptionID uuid.UUID
+}
+
 // RevokeAPITokenParams is parameters of revokeAPIToken operation.
 type RevokeAPITokenParams struct {
 	// Tenant slug.
@@ -883,6 +933,14 @@ type RollbackListenerScriptParams struct {
 	Slug TenantSlug
 	// Listener identifier.
 	ListenerID uuid.UUID
+}
+
+// RotateDomainDKIMKeyParams is parameters of rotateDomainDKIMKey operation.
+type RotateDomainDKIMKeyParams struct {
+	// Tenant slug.
+	Slug TenantSlug
+	// Tenant domain identifier.
+	DomainID uuid.UUID
 }
 
 // RotateWebhookEndpointSecretParams is parameters of rotateWebhookEndpointSecret operation.

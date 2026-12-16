@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/synqronlabs/corbie-go/mail/feedback"
+	"github.com/synqronlabs/corbie-go/v2/mail/feedback"
 )
 
 func TestNewValidation(t *testing.T) {

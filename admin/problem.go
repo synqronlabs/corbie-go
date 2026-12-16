@@ -1,6 +1,6 @@
 package admin
 
-import "github.com/synqronlabs/corbie-go/admin/api"
+import "github.com/synqronlabs/corbie-go/v2/admin/api"
 
 // Problem is an RFC 9457 problem details document returned by the API.
 //

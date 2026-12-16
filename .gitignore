@@ -27,9 +27,10 @@ go.work.sum
 # env file
 .env
 
-# Proprietary control-plane contract and derived SDK contracts. Copied locally
-# for development and regeneration only; never committed. The publicly
-# available artifact is the generated client under admin/api.
+# Control-plane OpenAPI contract and derived SDK contracts. Copied from the
+# Corbie repository locally for development and regeneration only; never
+# committed. The publicly available artifact is the generated client under
+# admin/api.
 openapi/
 
 # Editor/IDE

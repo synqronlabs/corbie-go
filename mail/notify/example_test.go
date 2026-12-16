@@ -4,7 +4,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/synqronlabs/corbie-go/mail/notify"
+	"github.com/synqronlabs/corbie-go/v2/mail/notify"
 )
 
 func ExampleClient_Consume() {

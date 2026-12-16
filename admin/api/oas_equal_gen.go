@@ -3,6 +3,9 @@
 package api
 
 import (
+	"fmt"
+	"hash/fnv"
+
 	"github.com/ogen-go/ogen/validate"
 )
 
@@ -27,11 +30,9 @@ func validateUniqueMailAnalyticsListenerBreakdownItem(items []MailAnalyticsListe
 		index int
 	}
 	buckets := make(map[uint64][]entry, len(items))
-
 	for i, item := range items {
 		hash := item.Hash()
 		bucket := buckets[hash]
-
 		for _, existing := range bucket {
 			if item.Equal(existing.item, 0) {
 				return &validate.DuplicateItemsError{
@@ -39,9 +40,41 @@ func validateUniqueMailAnalyticsListenerBreakdownItem(items []MailAnalyticsListe
 				}
 			}
 		}
-
 		buckets[hash] = append(bucket, entry{item: item, index: i})
 	}
-
 	return nil
+}
+
+// Equal reports whether a and b are equal.
+// The depth parameter prevents infinite recursion on nested objects.
+func (a MailAnalyticsListenerBreakdownItem) Equal(b MailAnalyticsListenerBreakdownItem, depth int) bool {
+	if depth > 10 {
+		panic(&validate.DepthLimitError{
+			MaxDepth: 10,
+			TypeName: "MailAnalyticsListenerBreakdownItem",
+		})
+	}
+	if a.ListenerID != b.ListenerID {
+		return false
+	}
+	if a.DisplayName != b.DisplayName {
+		return false
+	}
+	if a.ListenerState != b.ListenerState {
+		return false
+	}
+	if a.EgressTasks != b.EgressTasks {
+		return false
+	}
+	return true
+}
+
+// Hash computes hash of a. Equal values have equal hashes.
+func (a MailAnalyticsListenerBreakdownItem) Hash() uint64 {
+	h := fnv.New64a()
+	fmt.Fprint(h, a.ListenerID)
+	fmt.Fprint(h, a.DisplayName)
+	fmt.Fprint(h, a.ListenerState)
+	fmt.Fprint(h, a.EgressTasks)
+	return h.Sum64()
 }
