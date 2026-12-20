@@ -196,11 +196,12 @@ func (s *RoutingScriptsService) Export(ctx context.Context, listenerID uuid.UUID
 	return resultPtr[api.ExportedListenerScript](res, err)
 }
 
-// SetBodyAccess opts an MTA listener's script in or out of reading the
-// spooled text/plain body with mail.body:text().
+// SetBodyAccess opts an MTA listener's script in or out of the mail.body
+// methods, which read the spooled message within per-method caps.
 //
-// Submission listeners cannot enable body access; the control plane rejects
-// the request.
+// Submission listeners cannot enable body access, a script that uses
+// mail.body cannot be published or simulated while body access is off, and
+// body access cannot be turned off while the live script uses mail.body.
 func (s *RoutingScriptsService) SetBodyAccess(ctx context.Context, listenerID uuid.UUID, enabled bool) (*api.ListenerScript, error) {
 	res, err := s.client.UpdateListenerScriptBodyAccess(ctx, &api.UpdateListenerScriptBodyAccessRequest{Enabled: enabled}, api.UpdateListenerScriptBodyAccessParams{
 		Slug:       api.TenantSlug(s.slug),

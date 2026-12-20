@@ -49,7 +49,14 @@ const testScriptSimulationJSON = `{
 	"intents": [],
 	"skipped": [],
 	"log": [],
-	"http_calls": [],
+	"http_calls": [{
+		"endpoint": "https://example.test/check",
+		"status": 200,
+		"duration_ms": 12,
+		"timeout_ms": 800,
+		"request_bytes": 10,
+		"response_bytes": 20
+	}],
 	"trace": [],
 	"duration_us": 42
 }`
@@ -163,10 +170,17 @@ func TestRoutingScriptsLifecycle(t *testing.T) {
 	if len(revisions) != 0 {
 		t.Errorf("revisions = %d, want 0", len(revisions))
 	}
-	if _, err := ws.RoutingScripts.SimulateRevision(ctx, listenerID, 3, api.SimulateScriptRevisionRequest{
+	simulation, err := ws.RoutingScripts.SimulateRevision(ctx, listenerID, 3, api.SimulateScriptRevisionRequest{
 		Fixture: api.NewOptSimulationFixture(api.SimulationFixture{}),
-	}); err != nil {
+	})
+	if err != nil {
 		t.Fatalf("SimulateRevision() error: %v", err)
+	}
+	if got, want := len(simulation.HTTPCalls), 1; got != want {
+		t.Fatalf("HTTPCalls = %d, want %d", got, want)
+	}
+	if got, want := simulation.HTTPCalls[0].TimeoutMs, int64(800); got != want {
+		t.Errorf("HTTPCalls[0].TimeoutMs = %d, want %d", got, want)
 	}
 	if _, err := ws.RoutingScripts.PublishRevision(ctx, listenerID, 3); err != nil {
 		t.Fatalf("PublishRevision() error: %v", err)

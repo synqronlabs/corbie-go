@@ -1415,8 +1415,18 @@ func (s *ConnectedAppInstallation) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
+		e.FieldStart("status")
+		s.Status.Encode(e)
+	}
+	{
 		e.FieldStart("approved_at")
 		json.EncodeDateTime(e, s.ApprovedAt)
+	}
+	{
+		if s.RevokedAt.Set {
+			e.FieldStart("revoked_at")
+			s.RevokedAt.Encode(e, json.EncodeDateTime)
+		}
 	}
 	{
 		if s.LastUsedAt.Set {
@@ -1426,13 +1436,15 @@ func (s *ConnectedAppInstallation) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectedAppInstallation = [6]string{
+var jsonFieldsNameOfConnectedAppInstallation = [8]string{
 	0: "id",
 	1: "app_name",
 	2: "client_id",
 	3: "scopes",
-	4: "approved_at",
-	5: "last_used_at",
+	4: "status",
+	5: "approved_at",
+	6: "revoked_at",
+	7: "last_used_at",
 }
 
 // Decode decodes ConnectedAppInstallation from json.
@@ -1500,8 +1512,18 @@ func (s *ConnectedAppInstallation) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"scopes\"")
 			}
-		case "approved_at":
+		case "status":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.Status.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"status\"")
+			}
+		case "approved_at":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.ApprovedAt = v
@@ -1511,6 +1533,16 @@ func (s *ConnectedAppInstallation) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"approved_at\"")
+			}
+		case "revoked_at":
+			if err := func() error {
+				s.RevokedAt.Reset()
+				if err := s.RevokedAt.Decode(d, json.DecodeDateTime); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revoked_at\"")
 			}
 		case "last_used_at":
 			if err := func() error {
@@ -1532,7 +1564,7 @@ func (s *ConnectedAppInstallation) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -1574,6 +1606,46 @@ func (s *ConnectedAppInstallation) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectedAppInstallation) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectedAppInstallationStatus as json.
+func (s ConnectedAppInstallationStatus) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectedAppInstallationStatus from json.
+func (s *ConnectedAppInstallationStatus) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectedAppInstallationStatus to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectedAppInstallationStatus(v) {
+	case ConnectedAppInstallationStatusActive:
+		*s = ConnectedAppInstallationStatusActive
+	case ConnectedAppInstallationStatusRevoked:
+		*s = ConnectedAppInstallationStatusRevoked
+	default:
+		*s = ConnectedAppInstallationStatus(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectedAppInstallationStatus) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectedAppInstallationStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -20890,6 +20962,10 @@ func (s *ScriptHTTPCall) encodeFields(e *jx.Encoder) {
 		e.Int64(s.DurationMs)
 	}
 	{
+		e.FieldStart("timeout_ms")
+		e.Int64(s.TimeoutMs)
+	}
+	{
 		e.FieldStart("request_bytes")
 		e.Int32(s.RequestBytes)
 	}
@@ -20905,13 +20981,14 @@ func (s *ScriptHTTPCall) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfScriptHTTPCall = [6]string{
+var jsonFieldsNameOfScriptHTTPCall = [7]string{
 	0: "endpoint",
 	1: "status",
 	2: "duration_ms",
-	3: "request_bytes",
-	4: "response_bytes",
-	5: "error",
+	3: "timeout_ms",
+	4: "request_bytes",
+	5: "response_bytes",
+	6: "error",
 }
 
 // Decode decodes ScriptHTTPCall from json.
@@ -20959,8 +21036,20 @@ func (s *ScriptHTTPCall) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"duration_ms\"")
 			}
-		case "request_bytes":
+		case "timeout_ms":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int64()
+				s.TimeoutMs = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"timeout_ms\"")
+			}
+		case "request_bytes":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int32()
 				s.RequestBytes = int32(v)
@@ -20972,7 +21061,7 @@ func (s *ScriptHTTPCall) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"request_bytes\"")
 			}
 		case "response_bytes":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int32()
 				s.ResponseBytes = int32(v)
@@ -21003,7 +21092,7 @@ func (s *ScriptHTTPCall) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

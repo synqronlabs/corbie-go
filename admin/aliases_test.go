@@ -29,6 +29,9 @@ func TestGeneratedAliases(t *testing.T) {
 	if admin.DomainStatusVerified != api.DomainStatusVerified {
 		t.Errorf("DomainStatusVerified = %q, want %q", admin.DomainStatusVerified, api.DomainStatusVerified)
 	}
+	if admin.ConnectedAppInstallationStatusRevoked != api.ConnectedAppInstallationStatusRevoked {
+		t.Errorf("ConnectedAppInstallationStatusRevoked = %q, want %q", admin.ConnectedAppInstallationStatusRevoked, api.ConnectedAppInstallationStatusRevoked)
+	}
 	if admin.ListenerTypeSubmission != api.ListenerTypeSubmission {
 		t.Errorf("ListenerTypeSubmission = %q, want %q", admin.ListenerTypeSubmission, api.ListenerTypeSubmission)
 	}

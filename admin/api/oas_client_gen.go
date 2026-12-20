@@ -562,7 +562,8 @@ type Invoker interface {
 	ListAutoReplyTemplates(ctx context.Context, params ListAutoReplyTemplatesParams) (ListAutoReplyTemplatesRes, error)
 	// ListConnectedApps invokes listConnectedApps operation.
 	//
-	// The apps installed in the workspace, newest approval first.
+	// The apps installed in the workspace, newest approval first. Revoked installations stay in the list
+	// as history; `status` tells them apart from the active one.
 	//
 	// GET /v1/tenants/{slug}/connected-apps
 	ListConnectedApps(ctx context.Context, params ListConnectedAppsParams) (ListConnectedAppsRes, error)
@@ -743,7 +744,8 @@ type Invoker interface {
 	// RevokeConnectedApp invokes revokeConnectedApp operation.
 	//
 	// Ends the installation and every token it holds. The app's next request is refused; the installation
-	// stays as history.
+	// stays as history. Revoking an installation that is already revoked is a conflict
+	// (connected_app_already_revoked).
 	//
 	// DELETE /v1/tenants/{slug}/connected-apps/{installation_id}
 	RevokeConnectedApp(ctx context.Context, params RevokeConnectedAppParams) (RevokeConnectedAppRes, error)
@@ -868,8 +870,9 @@ type Invoker interface {
 	UpdateListenerRspamdScanning(ctx context.Context, request *UpdateListenerRspamdScanningRequest, params UpdateListenerRspamdScanningParams) (UpdateListenerRspamdScanningRes, error)
 	// UpdateListenerScriptBodyAccess invokes updateListenerScriptBodyAccess operation.
 	//
-	// Opts an MTA listener in or out of mail.body:text(), a capped text/plain read of the spooled message.
-	// Submission listeners cannot enable it.
+	// Opts an MTA listener in or out of the mail.body methods, the capped reads of the spooled message.
+	// Submission listeners cannot enable it, a script that uses mail.body cannot be published or simulated
+	// while it is off, and it cannot be turned off while the live script uses mail.body.
 	//
 	// PUT /v1/tenants/{slug}/listeners/{listener_id}/script/body-access
 	UpdateListenerScriptBodyAccess(ctx context.Context, request *UpdateListenerScriptBodyAccessRequest, params UpdateListenerScriptBodyAccessParams) (UpdateListenerScriptBodyAccessRes, error)
@@ -10331,7 +10334,8 @@ func (c *Client) sendListAutoReplyTemplates(ctx context.Context, params ListAuto
 
 // ListConnectedApps invokes listConnectedApps operation.
 //
-// The apps installed in the workspace, newest approval first.
+// The apps installed in the workspace, newest approval first. Revoked installations stay in the list
+// as history; `status` tells them apart from the active one.
 //
 // GET /v1/tenants/{slug}/connected-apps
 func (c *Client) ListConnectedApps(ctx context.Context, params ListConnectedAppsParams) (ListConnectedAppsRes, error) {
@@ -14353,7 +14357,8 @@ func (c *Client) sendRevokeAPIToken(ctx context.Context, params RevokeAPITokenPa
 // RevokeConnectedApp invokes revokeConnectedApp operation.
 //
 // Ends the installation and every token it holds. The app's next request is refused; the installation
-// stays as history.
+// stays as history. Revoking an installation that is already revoked is a conflict
+// (connected_app_already_revoked).
 //
 // DELETE /v1/tenants/{slug}/connected-apps/{installation_id}
 func (c *Client) RevokeConnectedApp(ctx context.Context, params RevokeConnectedAppParams) (RevokeConnectedAppRes, error) {
@@ -16638,8 +16643,9 @@ func (c *Client) sendUpdateListenerRspamdScanning(ctx context.Context, request *
 
 // UpdateListenerScriptBodyAccess invokes updateListenerScriptBodyAccess operation.
 //
-// Opts an MTA listener in or out of mail.body:text(), a capped text/plain read of the spooled message.
-// Submission listeners cannot enable it.
+// Opts an MTA listener in or out of the mail.body methods, the capped reads of the spooled message.
+// Submission listeners cannot enable it, a script that uses mail.body cannot be published or simulated
+// while it is off, and it cannot be turned off while the live script uses mail.body.
 //
 // PUT /v1/tenants/{slug}/listeners/{listener_id}/script/body-access
 func (c *Client) UpdateListenerScriptBodyAccess(ctx context.Context, request *UpdateListenerScriptBodyAccessRequest, params UpdateListenerScriptBodyAccessParams) (UpdateListenerScriptBodyAccessRes, error) {

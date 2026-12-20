@@ -236,6 +236,61 @@ func TestMembersList(t *testing.T) {
 	}
 }
 
+func TestConnectedAppsListIncludesStatus(t *testing.T) {
+	const (
+		activeID  = "88888888-8888-8888-8888-888888888888"
+		revokedID = "99999999-9999-9999-9999-999999999999"
+	)
+	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got, want := r.URL.Path, "/v1/tenants/acme/connected-apps"; got != want {
+			t.Errorf("path = %q, want %q", got, want)
+		}
+		writeJSON(w, http.StatusOK, `[
+			{
+				"id": "`+activeID+`",
+				"app_name": "Calendar",
+				"client_id": "client-calendar",
+				"scopes": ["mail.read"],
+				"status": "active",
+				"approved_at": "2026-12-01T00:00:00Z"
+			},
+			{
+				"id": "`+revokedID+`",
+				"app_name": "Legacy",
+				"client_id": "client-legacy",
+				"scopes": [],
+				"status": "revoked",
+				"approved_at": "2026-11-01T00:00:00Z",
+				"revoked_at": "2026-12-02T00:00:00Z"
+			}
+		]`)
+	}))
+
+	installations, err := client.Workspace("acme").ConnectedApps.List(context.Background())
+	if err != nil {
+		t.Fatalf("List() error: %v", err)
+	}
+	if got, want := len(installations), 2; got != want {
+		t.Fatalf("installations = %d, want %d", got, want)
+	}
+	if got, want := installations[0].Status, admin.ConnectedAppInstallationStatusActive; got != want {
+		t.Errorf("active status = %q, want %q", got, want)
+	}
+	if installations[0].RevokedAt.Set {
+		t.Error("active installation has revoked_at set")
+	}
+	revoked := installations[1]
+	if got, want := revoked.Status, admin.ConnectedAppInstallationStatusRevoked; got != want {
+		t.Errorf("revoked status = %q, want %q", got, want)
+	}
+	if !revoked.RevokedAt.Set {
+		t.Fatal("revoked installation has no revoked_at")
+	}
+	if got, want := revoked.RevokedAt.Value.Format(time.RFC3339), "2026-12-02T00:00:00Z"; got != want {
+		t.Errorf("revoked_at = %q, want %q", got, want)
+	}
+}
+
 func TestWebhookSubscriptionsService(t *testing.T) {
 	const (
 		subscriptionID = "77777777-7777-7777-7777-777777777777"

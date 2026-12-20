@@ -971,11 +971,14 @@ func (*ConflictHeaders) updateWebhookEndpointRes()                  {}
 
 // Ref: #/ConnectedAppInstallation
 type ConnectedAppInstallation struct {
-	ID         uuid.UUID   `json:"id"`
-	AppName    string      `json:"app_name"`
-	ClientID   string      `json:"client_id"`
-	Scopes     []string    `json:"scopes"`
-	ApprovedAt time.Time   `json:"approved_at"`
+	ID         uuid.UUID                      `json:"id"`
+	AppName    string                         `json:"app_name"`
+	ClientID   string                         `json:"client_id"`
+	Scopes     []string                       `json:"scopes"`
+	Status     ConnectedAppInstallationStatus `json:"status"`
+	ApprovedAt time.Time                      `json:"approved_at"`
+	// When the installation was revoked. Present only when status is revoked.
+	RevokedAt  OptDateTime `json:"revoked_at"`
 	LastUsedAt OptDateTime `json:"last_used_at"`
 }
 
@@ -999,9 +1002,19 @@ func (s *ConnectedAppInstallation) GetScopes() []string {
 	return s.Scopes
 }
 
+// GetStatus returns the value of Status.
+func (s *ConnectedAppInstallation) GetStatus() ConnectedAppInstallationStatus {
+	return s.Status
+}
+
 // GetApprovedAt returns the value of ApprovedAt.
 func (s *ConnectedAppInstallation) GetApprovedAt() time.Time {
 	return s.ApprovedAt
+}
+
+// GetRevokedAt returns the value of RevokedAt.
+func (s *ConnectedAppInstallation) GetRevokedAt() OptDateTime {
+	return s.RevokedAt
 }
 
 // GetLastUsedAt returns the value of LastUsedAt.
@@ -1029,14 +1042,68 @@ func (s *ConnectedAppInstallation) SetScopes(val []string) {
 	s.Scopes = val
 }
 
+// SetStatus sets the value of Status.
+func (s *ConnectedAppInstallation) SetStatus(val ConnectedAppInstallationStatus) {
+	s.Status = val
+}
+
 // SetApprovedAt sets the value of ApprovedAt.
 func (s *ConnectedAppInstallation) SetApprovedAt(val time.Time) {
 	s.ApprovedAt = val
 }
 
+// SetRevokedAt sets the value of RevokedAt.
+func (s *ConnectedAppInstallation) SetRevokedAt(val OptDateTime) {
+	s.RevokedAt = val
+}
+
 // SetLastUsedAt sets the value of LastUsedAt.
 func (s *ConnectedAppInstallation) SetLastUsedAt(val OptDateTime) {
 	s.LastUsedAt = val
+}
+
+// Active holds access to the workspace; revoked lost it, by a member revoking it or by a reused
+// refresh token, and stays listed as history.
+// Ref: #/ConnectedAppInstallationStatus
+type ConnectedAppInstallationStatus string
+
+const (
+	ConnectedAppInstallationStatusActive  ConnectedAppInstallationStatus = "active"
+	ConnectedAppInstallationStatusRevoked ConnectedAppInstallationStatus = "revoked"
+)
+
+// AllValues returns all ConnectedAppInstallationStatus values.
+func (ConnectedAppInstallationStatus) AllValues() []ConnectedAppInstallationStatus {
+	return []ConnectedAppInstallationStatus{
+		ConnectedAppInstallationStatusActive,
+		ConnectedAppInstallationStatusRevoked,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectedAppInstallationStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectedAppInstallationStatusActive:
+		return []byte(s), nil
+	case ConnectedAppInstallationStatusRevoked:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectedAppInstallationStatus) UnmarshalText(data []byte) error {
+	switch ConnectedAppInstallationStatus(data) {
+	case ConnectedAppInstallationStatusActive:
+		*s = ConnectedAppInstallationStatusActive
+		return nil
+	case ConnectedAppInstallationStatusRevoked:
+		*s = ConnectedAppInstallationStatusRevoked
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // ContentTooLargeHeaders wraps Problem with response headers.
@@ -6139,7 +6206,9 @@ func (s *ListenerScopedQuotaUsage) SetListenerDisplayName(val string) {
 type ListenerScript struct {
 	ListenerID   uuid.UUID    `json:"listener_id"`
 	ListenerType ListenerType `json:"listener_type"`
-	// MTA only. When true, mail.body:text() reads the spooled text/plain part.
+	// MTA only. When true, the mail.body methods read the spooled message. A script that uses mail.body
+	// cannot be published or simulated while this is false, and it cannot be turned off while the live
+	// script uses mail.body.
 	BodyAccess bool              `json:"body_access"`
 	Published  OptScriptRevision `json:"published"`
 }
@@ -14063,9 +14132,12 @@ func (s *ScriptFaultReason) UnmarshalText(data []byte) error {
 
 // Ref: #/ScriptHTTPCall
 type ScriptHTTPCall struct {
-	Endpoint      string    `json:"endpoint"`
-	Status        int32     `json:"status"`
-	DurationMs    int64     `json:"duration_ms"`
+	Endpoint   string `json:"endpoint"`
+	Status     int32  `json:"status"`
+	DurationMs int64  `json:"duration_ms"`
+	// The timeout actually applied to the call, after the 800 ms maximum and the remaining transaction
+	// budget.
+	TimeoutMs     int64     `json:"timeout_ms"`
 	RequestBytes  int32     `json:"request_bytes"`
 	ResponseBytes int32     `json:"response_bytes"`
 	Error         OptString `json:"error"`
@@ -14084,6 +14156,11 @@ func (s *ScriptHTTPCall) GetStatus() int32 {
 // GetDurationMs returns the value of DurationMs.
 func (s *ScriptHTTPCall) GetDurationMs() int64 {
 	return s.DurationMs
+}
+
+// GetTimeoutMs returns the value of TimeoutMs.
+func (s *ScriptHTTPCall) GetTimeoutMs() int64 {
+	return s.TimeoutMs
 }
 
 // GetRequestBytes returns the value of RequestBytes.
@@ -14114,6 +14191,11 @@ func (s *ScriptHTTPCall) SetStatus(val int32) {
 // SetDurationMs sets the value of DurationMs.
 func (s *ScriptHTTPCall) SetDurationMs(val int64) {
 	s.DurationMs = val
+}
+
+// SetTimeoutMs sets the value of TimeoutMs.
+func (s *ScriptHTTPCall) SetTimeoutMs(val int64) {
+	s.TimeoutMs = val
 }
 
 // SetRequestBytes sets the value of RequestBytes.

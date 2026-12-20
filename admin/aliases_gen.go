@@ -28,6 +28,9 @@ type AutoReplyTemplateContent = api.AutoReplyTemplateContent
 // ConnectedAppInstallation is an alias for [api.ConnectedAppInstallation].
 type ConnectedAppInstallation = api.ConnectedAppInstallation
 
+// ConnectedAppInstallationStatus is an alias for [api.ConnectedAppInstallationStatus].
+type ConnectedAppInstallationStatus = api.ConnectedAppInstallationStatus
+
 // CreatableListenerStreamType is an alias for [api.CreatableListenerStreamType].
 type CreatableListenerStreamType = api.CreatableListenerStreamType
 
@@ -441,6 +444,10 @@ const (
 	AutoReplySenderReadinessStatusReady = api.AutoReplySenderReadinessStatusReady
 	// AutoReplySenderReadinessStatusSendingNotEnabled is an alias for [api.AutoReplySenderReadinessStatusSendingNotEnabled].
 	AutoReplySenderReadinessStatusSendingNotEnabled = api.AutoReplySenderReadinessStatusSendingNotEnabled
+	// ConnectedAppInstallationStatusActive is an alias for [api.ConnectedAppInstallationStatusActive].
+	ConnectedAppInstallationStatusActive = api.ConnectedAppInstallationStatusActive
+	// ConnectedAppInstallationStatusRevoked is an alias for [api.ConnectedAppInstallationStatusRevoked].
+	ConnectedAppInstallationStatusRevoked = api.ConnectedAppInstallationStatusRevoked
 	// CreatableListenerStreamTypeMarketing is an alias for [api.CreatableListenerStreamTypeMarketing].
 	CreatableListenerStreamTypeMarketing = api.CreatableListenerStreamTypeMarketing
 	// CreatableListenerStreamTypeTransactional is an alias for [api.CreatableListenerStreamTypeTransactional].
